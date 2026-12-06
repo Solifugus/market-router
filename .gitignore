@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-gBASIC-exception
+state/
+*.gsql/
+tmp/
+*.log
+tests/*.diff
+settings.local.md
+dist/

@@ -1,0 +1,178 @@
+# Market Router — build plan
+
+Companion to `docs/design.md`. Milestones are `M<n>` under lettered phases so
+they never collide with the product's Stage 1–12. Each milestone ends with a
+working program and `make test` green; **Accept** says what proves it, and
+**Delivered.** is written afterwards with what actually happened. Built
+skeleton-first: a thin running whole before any part is thick.
+
+## Test strategy
+
+- Golden tests, `tests/NAME_test.bas` beside `NAME_test.out`, run by
+  `tests/run.sh` offscreen with a fresh `MARKET_ROUTER_STATE` each; no
+  network, no model, no `~/.config`.
+- Service tests call `ops.call` and `mcpserver.handle_line` in-process. One
+  loopback test spawns `serve --port 0` and connects with `mcp.connect`.
+- Run-engine tests drive providers with canned bytes and a fake child script.
+- Live checks (`make spikes`, `make live-*`) reach Claude Code or Ollama and
+  are never part of `make test`.
+
+## Phase A — Ground
+
+### M0 — Spikes ✅ DONE
+- `spikes/claude_schema.bas`: `claude -p --output-format json --json-schema`
+  with and without `--tools WebSearch,WebFetch`.
+- `spikes/mcp_ui_client.bas` + `mcp_mini_server.bas`: a `ui` window as an
+  MCP client over HTTP of a gBASIC server in another process.
+- `spikes/gsql_vector.bas`: v1 DDL subset, `vector`/HNSW, refusal codes.
+- `spikes/gpdf_table.bas`: byte-stable PDF with a pinned `created:`.
+- `spikes/ollama_json.bas`: `llm.request` → `http.start` → `llm.answer`, JSON mode.
+- **Accept:** each prints a `VERDICT:` line; findings logged.
+- **Delivered.** All five PASS on 2026-12-06. Claude's structured result is
+  the `structured_output` record (`result` holds its text); web tools worked
+  in 4 turns for about $0.03; `--max-turns 1` still reports `num_turns: 2`.
+  The window stayed responsive while calling; `mcp.tools_of` accepts dotted
+  names. `CHECK`, `DUPLICATE`, `FOREIGN_KEY` and `TYPE` are catchable by
+  code; NULL reads back as `unknown`; HNSW is used only when the ORDER BY is
+  over the embedding table alone. Two PDF builds are byte-identical. Ollama
+  JSON mode needs `response_format` spliced into `req.body`; the 3070 box was
+  unreachable that day, so localhost `llama3.2:3b` answered in 8.6 s.
+
+### M1 — Walking skeleton ✅ DONE
+- `config frontmatter result store migrations audit stages jsonschema
+  contracts findings providers(mock) runs ops mcpserver bootstrap main`.
+- Thread: `init` → `product.create` → `stage.run` (mock) → pump → findings →
+  `finding.list`, through `ops.call`, through `mcp.handle` in-process, and
+  over loopback via `mcp.connect`.
+- **Accept:** `make test` green with `store_test ops_test mcp_test
+  skeleton_test loopback_test`; `init` idempotent.
+- **Delivered.** 2026-12-06. Eleven catalog operations; a Stage 1 mock run
+  yields 16 findings in ten categories with one creator-evidence row each;
+  a rerun replaces Proposed findings instead of duplicating them; the
+  loopback test reaches the real server with the installation's token and
+  watches the pump finish the run.
+
+## Phase B — Service
+
+### M2 — Catalog, authorization, audit
+- Remaining ops: `product.revise product_version.approve run.cancel
+  finding.propose finding.decide contract.draft contract.update_draft
+  contract.activate event.recent audit.recent`; `actor` management for a
+  second token.
+- `ops_boundary_test` proves each op's least permission (a viewer is
+  refused on every command); `audit_test` shows one row per mutation with
+  actor, via and client; `make ops-doc` output committed and diff-clean.
+- **Accept:** the tests above green; `docs/ops.md` regenerated.
+
+### M3 — Run engine, providers, budgets
+- `providers.bas`: `claude_args/claude_prompt/claude_take` (from the spike:
+  `--json-schema`, `--max-budget-usd`, `--tools`, `structured_output`,
+  `total_cost_usd`, `usage`) and `ollama_request/ollama_take` (JSON mode
+  spliced into the body); `runs.start` launches `process.start` and
+  `http.start`; `runs.tick` polls children, honours `cancel_requested` and
+  `run_timeout`, retries transport and invalid-output failures with
+  backoff while `attempt < max_attempts`; `runs.on_http` completes Ollama
+  runs; the ladder maps task class → provider/model in settings.
+- `runs_test` drives the lifecycle with a fake child (`tests/fixtures/
+  fake_claude.bas` printing canned JSON after a delay): states, attempts,
+  cancel, timeout, idempotency. `make live-claude` and `make live-ollama`
+  complete one Stage 1 run on `tests/fixtures/brief_dbman.md` (manual).
+- **Accept:** `runs_test providers_test` green; one live run per provider
+  recorded in findings.
+
+### M4 — Stage 1 as the reference stage; contract workbench core
+- Corrective retry on an invalid output (the errors appended to the prompt);
+  `commit_run_output` upsert rules complete (an approved finding is never
+  touched; a new Proposed row with a `supersedes` link); `finding.decide`
+  state machine (§4.10 actions → §5.2 statuses) writing `decision` rows;
+  `stages.propagate` stale wave over `stage_dependency` and
+  `finding_link(depends_on)`; `product.revise` + `product_version.approve`
+  trigger it; `contract.draft` → `contract.update_draft` →
+  `contract.activate` (archives the former active in one transaction).
+- **Accept:** `contract_test jsonschema_test commit_test decide_test
+  stale_test` green (approve version 2 → dependent findings and stages Stale
+  with reasons).
+
+## Phase C — GUI
+
+### M5 — Shell and stage workspace
+- `src/gui.bas`: Products window; Stages menu with text status glyphs;
+  header "Step X of 12 — Name"; previous/next arrows and shortcuts;
+  findings table with kind and status columns; actions Run / Approve /
+  Reject / Postpone / Request evidence / Inspect contract, each one
+  `mcp.call`; a pump timer polling `run.status`; status bar. Keyboard
+  operation throughout; screen-reader support is a platform ask
+  (findings.md).
+- **Accept:** `gui.bas --self-test` against a spawned mock service,
+  offscreen, golden `tests/gui.out`; `parity_test` maps every GUI action
+  name in `gui.actions()` to a catalog op.
+
+## Phase D — Analysis loop
+
+### M6 — Stages 2–7 contracts, research provider, source policy
+- Seed contracts for Value Mapping, Audience Discovery, Market Validation,
+  Alternatives, Positioning, Channels; per-stage shapers in `findings.bas`;
+  `research.bas` (interface `{ name, args(cv, inputs), take(output) }` with
+  the claude-code web-tools implementation); `sources.bas` tiers copied from
+  gProperties into `docs/source_policy.md`; evidence validation (URL
+  allowed, title, retrieval date, bounded excerpt); typed side tables
+  `audience`, `alternative`, `channel`.
+- **Accept:** `research_test` (allowed, denied-tier and missing-URL
+  fixtures), `sources_test` (substring attack refused, dot boundary
+  accepted), each contract parses and validates its fixture;
+  `make live-claude STAGE=4` runs one research turn.
+
+### M7 — Opportunities, decisions, deduplication
+- Stage 9 contract and `opportunity` table; identity resolution by
+  normalised domain and name keys, plus optional Ollama embeddings in a
+  `vector(768)` column with HNSW (nearest-neighbour in a subquery, then the
+  join); `finding.decide merge`; a rejected key does not resurface unless a
+  `depends_on` input changed, and then with the reason.
+- **Accept:** `dedupe_test` green; the vector path skips when no embedding
+  model is configured.
+
+### M8 — MCP parity and hardening
+- Resource templates (`market-router://products/{id}/stages/{no}`), `output`
+  schemas on read ops, token rotation, `organization_id` scoping on every
+  list, request-size and timeout checks; a manual `claude mcp add` check
+  recorded in README.
+- **Accept:** `mcp_surface_test` lists tools against `ops.catalog()`.
+
+## Phase E — Outputs
+
+### M9 — Reports
+- `reports.bas`: `report_snapshot` rows (as-of, product and config versions,
+  contract versions, freshness); gpdf PDF and Markdown of the executive
+  summary and the audience, competition and channel sections;
+  `report.create`, `report.get`.
+- **Accept:** `report_test` byte-compares a PDF and a `.md` from a fixture
+  snapshot with a pinned `created:`.
+
+### M10 — WorkSplicer handoff
+- `handoff.bas`: `handoff.export` writes a WorkSplicer asset/task package
+  (`state/exports/<product>-<n>.json`, schema in `docs/handoff.md`: every
+  design §12.2 field); `handoff` table; `outcome.accept` stores outcome
+  summaries as evidence.
+- **Accept:** `handoff_test` golden; a grep test proves no prompt or
+  credential is in the package.
+
+## Phase F — Real use
+
+### M11 — Transward end to end
+- `make live-transward`: a brief from `~/development/transward/docs/
+  transward-design.md`; Stages 1–7, 9 and 10 live; decisions in the GUI; one
+  report; one handoff export. Contracts and shapers revised from what broke.
+- **Accept:** design §16.4 criteria ticked here, with at least one
+  non-obvious plausible route found and every material finding carrying
+  retrievable evidence.
+
+### M12 — Next increment
+- Choose from Stage 8 (commercialization), Stages 11–12, the gCorp
+  publication package, the Agent panel on `agent.bas` over our own catalog,
+  or funding the API adapters. Written as present-tense decisions.
+
+## What blocks on you, not on code
+
+- Creating `Solifugus/market-router` on GitHub (SSH remote, `master`).
+- The Ollama box being reachable for `make live-ollama`.
+- A real Transward brief and your decisions in M11.

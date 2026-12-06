@@ -1,0 +1,172 @@
+' SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-gBASIC-exception
+' Copyright 2026 Matthew C. Tedder
+'
+' findings -- the spine of the market model (design §3.3, §5.2, §8.1).
+'
+' A finding is one labelled statement: fact, inference, prediction, decision
+' or unknown, with a confidence, a status, and the evidence and links that
+' hold it up. A stage run's validated output becomes finding, evidence and
+' link rows here, in one transaction, so a run that fails halfway leaves
+' nothing behind.
+library findings
+
+    load store from "store.bas"
+    load stages from "stages.bas"
+
+    function statuses()
+        return ["Proposed", "Evidence Collected", "Needs Review", "Approved Internally", "Approved for Public Use", "Rejected", "Postponed", "Stale", "Withdrawn"]
+    end function
+
+    function kinds()
+        return ["fact", "inference", "prediction", "decision", "unknown"]
+    end function
+
+    ' ---- reading ----------------------------------------------------------------
+
+    function search(db, product_id, stage_no, status, kind)
+        sql = "select f.id, f.stage_no, f.stage_run_id, f.kind, f.category, f.key, f.title, f.body, f.confidence, f.status, f.status_reason, f.stale_reason, f.created_at, f.updated_at, (select count(*) from evidence e where e.finding_id = f.id) as evidence_count from finding f where f.product_id = $1"
+        params = [product_id]
+        if not is_nothing(stage_no) then
+            params = append(params, stage_no)
+            sql = sql + " and f.stage_no = $" + string(count(params))
+        end if
+        if not is_nothing(status) then
+            params = append(params, status)
+            sql = sql + " and f.status = $" + string(count(params))
+        end if
+        if not is_nothing(kind) then
+            params = append(params, kind)
+            sql = sql + " and f.kind = $" + string(count(params))
+        end if
+        return store.query(db, sql + " order by f.stage_no, f.category, f.id", params)
+    end function
+
+    function get(db, id)
+        f = store.one(db, "select id, product_id, product_version_id, stage_no, stage_run_id, contract_version_id, kind, category, key, title, body, confidence, status, status_reason, stale_reason, superseded_by, created_by, created_at, updated_at from finding where id = $1", [id])
+        if is_nothing(f) then
+            return nothing
+        end if
+        f.evidence = store.query(db, "select id, relation, url, title, publisher, source_type, tier, retrieved_at, excerpt, credibility, public_use_ok from evidence where finding_id = $1 order by id", [id])
+        f.links = store.query(db, "select from_id, to_id, relation from finding_link where from_id = $1 or to_id = $1 order by relation, from_id, to_id", [id])
+        f.decisions = store.query(db, "select id, action, reason, prior_status, new_status, decided_by, decided_at from decision where subject_kind = 'finding' and subject_id = $1 order by id", [id])
+        return f
+    end function
+
+    ' ---- writing ---------------------------------------------------------------
+
+    ' Insert or replace a Proposed finding by (product, stage, key). A finding
+    ' a person has already judged is never touched: the new one is inserted
+    ' beside it with a `supersedes` link, for the person to merge or reject.
+    function upsert(db, run, item)
+        t = store.now_epoch()
+        existing = store.one(db, "select id, status from finding where product_id = $1 and stage_no = $2 and key = $3 and status != 'Withdrawn' order by id desc limit 1", [run.product_id, run.stage_no, item.key])
+        if not is_nothing(existing) and existing.status = "Proposed" then
+            store.exec(db, "update finding set product_version_id = $1, stage_run_id = $2, contract_version_id = $3, kind = $4, category = $5, title = $6, body = $7, confidence = $8, updated_at = $9 where id = $10",
+                [run.product_version_id, run.id, run.contract_version_id, item.kind, item.category, item.title, item.body, item.confidence, t, existing.id])
+            store.exec(db, "delete from evidence where finding_id = $1 and source_type = 'creator'", [existing.id])
+            return existing.id
+        end if
+        id = store.insert_row(db, "insert into finding (product_id, product_version_id, stage_no, stage_run_id, contract_version_id, kind, category, key, title, body, confidence, status, created_by, created_at, updated_at) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'Proposed', $12, $13, $14)",
+            [run.product_id, run.product_version_id, run.stage_no, run.id, run.contract_version_id, item.kind, item.category, item.key, item.title, item.body, item.confidence, "run:" + string(run.id), t, t])
+        if not is_nothing(existing) then
+            store.exec(db, "insert into finding_link (from_id, to_id, relation) values ($1, $2, 'supersedes') on conflict (from_id, to_id, relation) do nothing", [id, existing.id])
+        end if
+        return id
+    end function
+
+    function add_evidence(db, run, finding_id, ev)
+        return store.insert_row(db, "insert into evidence (product_id, finding_id, model_run_id, relation, url, title, publisher, source_type, tier, retrieved_at, excerpt, credibility, public_use_ok, created_at) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)",
+            [run.product_id, finding_id, default(ev["model_run_id"], nothing), string(default(ev["relation"], "supports")), string(ev.url), string(ev.title), default(ev["publisher"], nothing), string(ev.source_type), number(ev.tier), number(default(ev["retrieved_at"], store.now_epoch())), default(ev["excerpt"], nothing), default(ev["credibility"], nothing), 0, store.now_epoch()])
+    end function
+
+    function link(db, from_id, to_id, relation)
+        store.exec(db, "insert into finding_link (from_id, to_id, relation) values ($1, $2, $3) on conflict (from_id, to_id, relation) do nothing", [from_id, to_id, relation])
+        return nothing
+    end function
+
+    ' A validated stage output into rows, in one transaction. `items` is the
+    ' flat list the stage's shaper produced: { key, category, kind, title,
+    ' body, confidence, based_on }. Answers { findings, evidence, status }.
+    function commit_run_output(db, run, items, stage_status, summary)
+        store.begin(db)
+        on error goto next
+        made = 0
+        ev_count = 0
+        for each item in items
+            fid = findings.upsert(db, run, item)
+            made = made + 1
+            eid = findings.add_evidence(db, run, fid, { url: "mr://product_version/" + string(run.product_version_id), title: "Creator's brief, product version " + string(run.product_version_id), source_type: "creator", tier: 0, excerpt: join(item.based_on, ", ") })
+            ev_count = ev_count + 1
+            for each b in item.based_on
+                if starts_with(string(b), "finding:") then
+                    findings.link(db, fid, number(mid(string(b), 8, len(string(b)))), "depends_on")
+                end if
+            end for
+        end for
+        t = store.now_epoch()
+        store.exec(db, "update stage_run set status = 'done', summary = $1, finished_at = $2 where id = $3", [summary, t, run.id])
+        stages.set_status(db, run.product_id, run.stage_no, stage_status, run.id)
+        event_id = store.insert_row(db, "insert into event (kind, subject_kind, subject_id, payload_json, at) values ($1, 'stage_run', $2, $3, $4)", ["stage.needs_review" if stage_status = "Needs Review" else "stage.blocked", run.id, json_encode({ product_id: run.product_id, stage_no: run.stage_no, findings: made }), t])
+        e = error
+        if e then
+            store.rollback(db)
+            on error stop
+            error e
+        end if
+        store.commit(db)
+        return { findings: made, evidence: ev_count, status: stage_status }
+    end function
+
+    ' ---- shaping stage output ---------------------------------------------------
+
+    ' Stage 1's output into the flat item list. Every list of statements maps
+    ' to a category; the summary, maturity and sufficiency are single items.
+    function shape_stage1(output)
+        items = []
+        items = append(items, { key: "summary", category: "summary", kind: "inference", title: "Product summary", body: string(output.product_summary), confidence: 0.8, based_on: ["brief"] })
+        for each pair in [["capabilities", "capability"], ["limitations", "limitation"], ["platforms_deployment", "platform"], ["operating_requirements", "operations"], ["pricing_constraints", "pricing_constraint"]]
+            for each s in default(output[pair[0]], [])
+                items = append(items, { key: string(s.key), category: pair[1], kind: string(s.kind), title: findings._title(s.statement), body: string(s.statement), confidence: number(s.confidence), based_on: s.based_on })
+            end for
+        end for
+        m = output["maturity"]
+        if is_record(m) then
+            items = append(items, { key: string(m.key), category: "maturity", kind: string(m.kind), title: findings._title(m.statement), body: string(m.statement), confidence: number(m.confidence), based_on: m.based_on })
+        end if
+        for each a in default(output["known_alternatives"], [])
+            items = append(items, { key: string(a.key), category: "known_alternative", kind: "fact", title: string(a.name) + " (" + string(a.relation) + ")", body: string(a.statement), confidence: 1, based_on: a.based_on })
+        end for
+        for each r in default(output["restrictions"], [])
+            items = append(items, { key: string(r.key), category: "restriction", kind: string(r.kind), title: string(r.domain) + ": " + findings._title(r.statement), body: string(r.statement), confidence: 1, based_on: r.based_on })
+        end for
+        for each p in default(output["proof_available"], [])
+            items = append(items, { key: string(p.key), category: "proof", kind: "fact", title: string(p.proof) + ": " + findings._title(p.statement), body: string(p.statement), confidence: 1, based_on: p.based_on })
+        end for
+        for each a in default(output["assumptions"], [])
+            items = append(items, { key: string(a.key), category: "assumption", kind: "inference", title: findings._title(a.statement), body: string(a.statement), confidence: number(a.confidence), based_on: a.based_on })
+        end for
+        for each q in default(output["open_questions"], [])
+            items = append(items, { key: string(q.key), category: "open_question", kind: "unknown", title: string(q.priority) + ": " + findings._title(q.question), body: string(q.question) + chr(10) + chr(10) + "Why it matters: " + string(q.why_it_matters), confidence: nothing, based_on: ["brief"] })
+        end for
+        return items
+    end function
+
+    ' The stage status a Stage 1 output earns: Blocked when research cannot
+    ' start, Needs Review otherwise.
+    function stage1_status(output)
+        suff = output["sufficiency"]
+        if is_record(suff) and string(default(suff["ready_for"], "")) = "none" then
+            return "Blocked"
+        end if
+        return "Needs Review"
+    end function
+
+    function _title(statement)
+        s = trim(string(statement))
+        if len(s) <= 80 then
+            return s
+        end if
+        return trim(mid(s, 0, 77)) + "..."
+    end function
+
+end library

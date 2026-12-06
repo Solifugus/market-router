@@ -1,0 +1,17 @@
+product 1 version 1
+bad provider: invalid provider is one of mock, claude-code, ollama
+run: ok run_id=1 existing=false
+while queued: conflict run 1 of stage 1 is still in progress
+same key: ok run_id=1 existing=true
+stage 2: unready stage 2 has no active contract
+status before pump: In Progress
+run after pump: done finished=true cost=0 model_runs=1 provider=mock
+summary: DBman is a desktop environment for engin...
+status after pump: Needs Review last_run=1 contract v1
+findings: 16 {"assumption":1,"capability":4,"known_alternative":2,"limitation":2,"maturity":1,"open_question":2,"platform":1,"pricing_constraint":1,"proof":1,"summary":1}
+unknowns: 2 first=important: Who supports users after purchase, and at what cost?
+finding: consultancy-fit inference Proposed evidence=1 creator mr://product_version/1
+bad status: invalid status is one of Proposed, Evidence Collected, Needs Review, Approved Internally, Approved for Public Use, Rejected, Postponed, Stale, Withdrawn
+after rerun: findings=16 evidence=16 jobs=[{"id":1,"state":"done","attempt":1},{"id":2,"state":"done","attempt":1}]
+health: schema 1 jobs {"done":2} contracts 1
+runs: 2

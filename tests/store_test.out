@@ -1,0 +1,10 @@
+migrated 0 -> 1, applied 1
+again applied 0
+stages 12
+edges 12
+organization 1
+enabled 1 token_hash nothing
+missing true
+bad role: CHECK
+duplicate name: DUPLICATE
+downstream of 7: [8,9,10,11,12]

@@ -1,0 +1,37 @@
+{
+  "product_summary": "DBman is a desktop environment for engineers working across several database systems: it connects to five engines, parses very large files, builds queries and data flows visually, inspects ETL jobs and draws data movement. It runs on Linux and Windows, is in beta at two consultancies, and has no cloud component.",
+  "capabilities": [
+    { "key": "multi-engine", "statement": "Connects to PostgreSQL, MySQL, SQL Server, Oracle and SQLite from one environment.", "kind": "fact", "confidence": 1, "based_on": ["brief"] },
+    { "key": "large-files", "statement": "Parses very large SQL and CSV files without loading them whole.", "kind": "fact", "confidence": 1, "based_on": ["brief"] },
+    { "key": "visual-flows", "statement": "Builds complex queries and data flows visually.", "kind": "fact", "confidence": 1, "based_on": ["brief"] },
+    { "key": "etl-inspection", "statement": "Inspects existing ETL jobs and draws how data moves between systems.", "kind": "fact", "confidence": 1, "based_on": ["brief"] }
+  ],
+  "limitations": [
+    { "key": "no-cloud", "statement": "No cloud service: everything runs on the user's machine, so there is no hosted or team-shared mode.", "kind": "inference", "confidence": 0.8, "based_on": ["brief"] },
+    { "key": "no-macos", "statement": "The brief names Linux and Windows only, so macOS users are not served.", "kind": "inference", "confidence": 0.7, "based_on": ["brief"] }
+  ],
+  "platforms_deployment": [
+    { "key": "desktop-linux-windows", "statement": "A desktop application on Linux and Windows.", "kind": "fact", "confidence": 1, "based_on": ["brief"] }
+  ],
+  "maturity": { "key": "beta", "statement": "A working beta in use at two consultancies.", "kind": "fact", "confidence": 1, "based_on": ["brief"] },
+  "operating_requirements": [],
+  "pricing_constraints": [
+    { "key": "perpetual-preferred", "statement": "A perpetual licence is preferred over a subscription; no price is decided.", "kind": "fact", "confidence": 1, "based_on": ["brief"] }
+  ],
+  "known_alternatives": [
+    { "key": "dbeaver", "name": "DBeaver", "relation": "competitor", "statement": "Named by the creator as an existing multi-database tool.", "based_on": ["brief"] },
+    { "key": "datagrip", "name": "DataGrip", "relation": "competitor", "statement": "Named by the creator as an existing multi-database tool.", "based_on": ["brief"] }
+  ],
+  "restrictions": [],
+  "proof_available": [
+    { "key": "beta-users", "proof": "customer", "statement": "Two consultancies use the beta.", "based_on": ["brief"] }
+  ],
+  "assumptions": [
+    { "key": "consultancy-fit", "statement": "The beta users being consultancies suggests the first audience inherits unfamiliar client systems.", "confidence": 0.6, "based_on": ["brief"] }
+  ],
+  "open_questions": [
+    { "key": "support-model", "question": "Who supports users after purchase, and at what cost?", "why_it_matters": "Support burden decides which channels and licences are viable.", "priority": "important" },
+    { "key": "price-range", "question": "What price range is acceptable for a perpetual licence?", "why_it_matters": "Positioning against DBeaver's free edition depends on it.", "priority": "important" }
+  ],
+  "sufficiency": { "score": 0.7, "ready_for": "standard", "blocking_question_keys": [] }
+}

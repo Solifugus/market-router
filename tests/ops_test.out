@@ -1,0 +1,18 @@
+prepared: token true, contracts 1
+unknown op: not_found no operation 'nothing.here' [] needs=
+nobody: unauthenticated  [] needs=view
+viewer creates: forbidden  [] needs=analyze
+bad input: invalid name is text ["name is text","'extra' is not an input of product.create"] needs=
+wrong type: invalid product_id is a whole number ["product_id is a whole number"] needs=
+fraction: invalid product_id is a whole number ["product_id is a whole number"] needs=
+create: ok {"product_id":1,"product_version_id":1,"slug":"dbman-pro"}
+again: conflict a product named 'dbman pro' (dbman-pro) exists [] needs=
+list: ok dbman-pro v1 touched=0
+get: ok versions=1 stages=12 first=Not Started
+missing: not_found no product 9 [] needs=
+stage: ok product-understanding Not Started contract v1 last_run=nothing
+contract: ok product-understanding v1 active task=judgment versions=1 tools=[]
+token caller: machine local-administrator administrator
+bad token: true
+bearer: abc||
+audit: [{"op":"product.create","actor":"system","via":"test","outcome":"ok","subject_kind":"product","subject_id":1}]

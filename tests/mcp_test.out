@@ -1,0 +1,11 @@
+initialize: market-router v1 protocol 2025-06-18
+tools: 11 health_readiness product_list product_get product_create stage_status stage_run run_status run_list finding_list finding_get contract_get
+stage_run schema: ["product_id","stage_no"] budget_usd,idempotency_key,product_id,provider,stage_no
+product_create keys: content,isError,structuredContent
+product_create: isError=false {"product_id":1,"product_version_id":1,"slug":"dbman"}
+viewer product_create: isError=true {"outcome":"forbidden","message":"This needs the analyze permission, which this caller does not have.","needed":"analyze","errors":[]}
+viewer product_get: isError=false stages=12
+missing: isError=true {"outcome":"not_found","message":"no product 42","needed":"","errors":[]}
+unknown tool: isError=true
+resources: market-router://health market-router://products
+health resource: application/json

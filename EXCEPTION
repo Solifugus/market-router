@@ -1,0 +1,28 @@
+Market Router — additional permission under GNU GPL version 2 section 2
+
+Copyright 2026 Matthew C. Tedder
+
+Market Router is licensed under the GNU General Public License, version 2 only
+(the file LICENSE). As an additional permission, the copyright holder grants
+the following.
+
+Market Router is written in gBASIC, and running it combines its source with
+the gBASIC interpreter and with gBASIC standard libraries that it loads. Those
+are licensed under the Apache License, Version 2.0, which is not compatible
+with version 2 of the GPL.
+
+You may therefore copy, modify and distribute Market Router, and works based
+on it, combined with:
+
+  (a) the gBASIC interpreter, and
+  (b) any gBASIC standard library, or any later version of one,
+
+whether or not those are distributed under the Apache License, Version 2.0,
+without the GPL applying to them and without the GPL's terms being required
+for them. For those parts you need only follow their own licenses. The GPL
+still applies to Market Router itself and to every other part of a work based
+on it.
+
+If you modify Market Router, you may extend this permission to your version of
+it, but you are not obliged to. If you do not wish to, delete this permission
+from your version.
