@@ -211,3 +211,21 @@ that repository's own process.
   through the whole suite.
 - **Workaround:** `store.exec` ends with `return nothing`; `store.run_sql`
   answers the record for a caller that counts rows.
+
+## 2026-12-06 — CC — while: clamping a list limit (M2, agent stumble)
+- **Type:** agent-stumble
+- **Severity:** low
+- **What:** wrote `max(1, min(n, 500))`; gBASIC's `max` and `min` take one
+  numeric array, and the call raised "max expects one numeric array, got 2
+  arguments" only when the handler ran. `--check` passed it.
+- **Workaround:** `max([1, min([n, 500])])`.
+
+## 2026-12-06 — CC — while: proving the permission boundary through MCP (M2)
+- **Type:** language-surprise
+- **Severity:** low
+- **What:** the stdlib `tools` layer checks a tool's required parameters before
+  its function runs, so a viewer's `tools/call` with empty arguments is refused
+  as a missing parameter (plain text, not our JSON refusal) before `ops.call`
+  can say forbidden. Through `ops.call` the order is authorization first.
+- **Workaround:** none needed (the schema is public in `tools/list`); the
+  boundary test sends well-typed arguments so the refusal it sees is ours.

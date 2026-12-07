@@ -1,0 +1,35 @@
+bad: invalid stage_no is 1 through 12 ["stage_no is 1 through 12","kind is one of fact, inference, prediction, decision, unknown","title is required","body is required","confidence is between 0 and 1"]
+no product: not_found no product 5 []
+propose: ok {"finding_id":1,"key":"manual-ships-for-linux-windows","status":"Proposed"}
+same title: conflict finding 1 already has the key 'manual-ships-for-linux-windows' in stage 1 []
+own key: ok {"finding_id":2,"key":"no-macos","status":"Proposed"}
+proposed: fact manual Proposed by ana run=nothing evidence=0
+key no-macos: [{"id":2,"created_by":"ana","status":"Proposed"},{"id":9,"created_by":"run:1","status":"Proposed"}] links [{"from_id":9,"to_id":2,"relation":"supersedes"}]
+analyst decides: forbidden  []
+unknown action: invalid action is one of approve, approve_public, reject, postpone, withdraw, request_evidence, mark_uncertain, merge, return_to_stage ["action is one of approve, approve_public, reject, postpone, withdraw, request_evidence, mark_uncertain, merge, return_to_stage"]
+not built: unready 'merge' is not built yet []
+missing: not_found no finding 999 []
+approve: ok {"finding_id":1,"decision_id":1,"prior_status":"Proposed","status":"Approved Internally"}
+approve again: conflict finding 1 is already Approved Internally []
+public: ok {"finding_id":1,"decision_id":2,"prior_status":"Approved Internally","status":"Approved for Public Use"}
+reject, no reason: invalid reason is required to reject ["reason is required to reject"]
+reject: ok {"finding_id":1,"decision_id":3,"prior_status":"Approved for Public Use","status":"Rejected"}
+postpone: ok {"finding_id":1,"decision_id":4,"prior_status":"Rejected","status":"Postponed"}
+withdraw: ok {"finding_id":1,"decision_id":5,"prior_status":"Postponed","status":"Withdrawn"}
+after withdraw: conflict finding 1 is withdrawn []
+status: Withdrawn reason: duplicate of the run's platform finding
+decision 1 approve Proposed -> Approved Internally by rex ''
+decision 2 approve_public Approved Internally -> Approved for Public Use by rex 'the release page says so'
+decision 3 reject Approved for Public Use -> Rejected by rex 'Windows build is a preview'
+decision 4 postpone Rejected -> Postponed by rex ''
+decision 5 withdraw Postponed -> Withdrawn by rex 'duplicate of the run's platform finding'
+withdrawn key is free again: ok
+filter Withdrawn: 1
+cancel done run: conflict run 1 has already ended: done []
+cancel missing: not_found no run 50 []
+cancel queued: ok {"run_id":2,"status":"cancelled","cancel_requested":false}
+stage after cancelling a rerun: Needs Review
+cancel twice: conflict run 2 has already ended: cancelled []
+cancel running: ok {"run_id":3,"status":"running","cancel_requested":true}
+after pump: cancelled finished=true error=cancelled while running
+jobs: [{"id":1,"state":"done","cancel_requested":0},{"id":2,"state":"cancelled","cancel_requested":0},{"id":3,"state":"cancelled","cancel_requested":1}]

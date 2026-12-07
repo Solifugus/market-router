@@ -16,6 +16,7 @@ library runs
     load findings from "findings.bas"
     load providers from "providers.bas"
     load config from "config.bas"
+    load result from "result.bas"
 
     ' ---- enqueue -----------------------------------------------------------
 
@@ -91,6 +92,9 @@ library runs
     ' One turn of the pump. Starts pending jobs up to the concurrency limit,
     ' advances live ones, and answers the updated handle table.
     function tick(db, G, cfg)
+        for each job in store.query(db, "select id, ref_id from job where state = 'running' and cancel_requested = 1")
+            runs._cancel_now(db, job.id, job.ref_id, "cancelled while running")
+        end for
         running = store.query(db, "select id from job where state = 'running'")
         room = cfg.concurrency - count(running)
         if room > 0 then
@@ -170,6 +174,40 @@ library runs
     ' ollama here). An event for a handle nobody here knows is ignored.
     function on_http(db, G, cfg, ev)
         return G
+    end function
+
+    ' ---- cancelling ----------------------------------------------------------
+
+    ' A queued run ends now; a running one is flagged for the pump, which
+    ' alone touches live children. Answers a result.
+    function cancel(db, run_id)
+        run = runs.get(db, run_id)
+        if is_nothing(run) then
+            return result.not_found("no run " + string(run_id))
+        end if
+        if run.finished then
+            return result.conflict("run " + string(run_id) + " has already ended: " + run.status)
+        end if
+        job = store.one(db, "select id, state from job where kind = 'stage_run' and ref_id = $1", [run_id])
+        if job.state = "pending" then
+            runs._cancel_now(db, job.id, run_id, "cancelled before it started")
+            return result.ok({ run_id: run_id, status: "cancelled", cancel_requested: false })
+        end if
+        store.exec(db, "update job set cancel_requested = 1, updated_at = $1 where id = $2", [store.now_epoch(), job.id])
+        return result.ok({ run_id: run_id, status: run.status, cancel_requested: true })
+    end function
+
+    ' The job, its live model run and the stage run all end cancelled; the
+    ' stage goes back to what its finished runs say.
+    function _cancel_now(db, job_id, run_id, message)
+        t = store.now_epoch()
+        store.exec(db, "update model_run set status = 'cancelled', error = $1, finished_at = $2 where job_id = $3 and status = 'running'", [message, t, job_id])
+        store.exec(db, "update job set state = 'cancelled', error = $1, updated_at = $2 where id = $3", [message, t, job_id])
+        store.exec(db, "update stage_run set status = 'cancelled', error = $1, finished_at = $2 where id = $3", [message, t, run_id])
+        run = store.one(db, "select product_id, stage_no from stage_run where id = $1", [run_id])
+        done = store.one(db, "select id from stage_run where product_id = $1 and stage_no = $2 and status = 'done' order by id desc limit 1", [run.product_id, run.stage_no])
+        stages.set_status(db, run.product_id, run.stage_no, "Needs Review" if not is_nothing(done) else "Not Started", run_id)
+        return nothing
     end function
 
     ' A job that cannot go on: the model run (if any), the job and the stage

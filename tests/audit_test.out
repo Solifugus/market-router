@@ -1,0 +1,24 @@
+product.create by ana: ok
+product.create by vic: forbidden
+product.revise by ana: ok
+product_version.approve by ana: forbidden
+product_version.approve by rex: ok
+finding.propose by ana: ok
+finding.decide by rex: ok
+finding.decide by rex: invalid
+actor.create by system: ok
+run_cancel over MCP: isError=true
+attempts: 10, audit rows: 10, last_id: 10
+1 product.create actor=ana via=gui client=workbench subject=product:1 ok {"name":"DBman","brief":"A desktop environment for engineers working across several databases."}
+2 product.create actor=vic via=mcp client=inspector subject=product:nothing forbidden {"name":"Other","brief":"A desktop environment for engineers working across several databases."}
+3 product.revise actor=ana via=gui client=workbench subject=product:1 ok {"product_id":1,"brief":"A desktop environment for engineers working across several databases. It also reads ETL logs."}
+4 product_version.approve actor=ana via=gui client=workbench subject=product_version:2 forbidden {"product_version_id":2}
+5 product_version.approve actor=rex via=mcp client=claude-code subject=product_version:2 ok {"product_version_id":2}
+6 finding.propose actor=ana via=gui client=workbench subject=finding:1 ok {"product_id":1,"stage_no":1,"kind":"fact","title":"Runs on Linux and Windows","body":"The creator ships builds for Linux and Windows."}
+7 finding.decide actor=rex via=mcp client=claude-code subject=finding:1 ok {"finding_id":1,"action":"approve"}
+8 finding.decide actor=rex via=mcp client=claude-code subject=finding:1 invalid {"finding_id":1,"action":"reject"}
+9 actor.create actor=system via=cli client= subject=actor:2 ok {"name":"pat","role":"reviewer"}
+10 run.cancel actor=rex via=mcp client=claude-code subject=run:99 not_found {"run_id":99}
+since 8, limit 1: "actor.create" last_id=9
+viewer reads audit: forbidden
+rows holding the token: 0

@@ -15,4 +15,4 @@ contract: ok product-understanding v1 active task=judgment versions=1 tools=[]
 token caller: machine local-administrator administrator
 bad token: true
 bearer: abc||
-audit: [{"op":"product.create","actor":"system","via":"test","outcome":"ok","subject_kind":"product","subject_id":1}]
+audit: [{"op":"product.create","actor":"v","via":"test","outcome":"forbidden","subject_kind":"product","subject_id":null},{"op":"product.create","actor":"system","via":"test","outcome":"invalid","subject_kind":"product","subject_id":null},{"op":"product.create","actor":"system","via":"test","outcome":"ok","subject_kind":"product","subject_id":1},{"op":"product.create","actor":"system","via":"test","outcome":"conflict","subject_kind":"product","subject_id":null}]

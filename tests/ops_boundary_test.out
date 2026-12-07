@@ -1,0 +1,30 @@
+health.readiness (view, read): viewer=pass analyst=pass reviewer=pass administrator=pass
+product.list (view, read): viewer=pass analyst=pass reviewer=pass administrator=pass
+product.get (view, read): viewer=pass analyst=pass reviewer=pass administrator=pass
+product.create (analyze, command): viewer=refused analyst=pass reviewer=pass administrator=pass
+stage.status (view, read): viewer=pass analyst=pass reviewer=pass administrator=pass
+stage.run (analyze, command): viewer=refused analyst=pass reviewer=pass administrator=pass
+run.status (view, read): viewer=pass analyst=pass reviewer=pass administrator=pass
+run.list (view, read): viewer=pass analyst=pass reviewer=pass administrator=pass
+finding.list (view, read): viewer=pass analyst=pass reviewer=pass administrator=pass
+finding.get (view, read): viewer=pass analyst=pass reviewer=pass administrator=pass
+contract.get (view, read): viewer=pass analyst=pass reviewer=pass administrator=pass
+product.revise (analyze, command): viewer=refused analyst=pass reviewer=pass administrator=pass
+product_version.approve (review, command): viewer=refused analyst=refused reviewer=pass administrator=pass
+run.cancel (analyze, command): viewer=refused analyst=pass reviewer=pass administrator=pass
+finding.propose (analyze, command): viewer=refused analyst=pass reviewer=pass administrator=pass
+finding.decide (review, command): viewer=refused analyst=refused reviewer=pass administrator=pass
+contract.draft (analyze, command): viewer=refused analyst=pass reviewer=pass administrator=pass
+contract.update_draft (analyze, command): viewer=refused analyst=pass reviewer=pass administrator=pass
+contract.activate (administer, command): viewer=refused analyst=refused reviewer=refused administrator=pass
+event.recent (view, event): viewer=pass analyst=pass reviewer=pass administrator=pass
+audit.recent (administer, read): viewer=refused analyst=refused reviewer=refused administrator=pass
+actor.list (administer, read): viewer=refused analyst=refused reviewer=refused administrator=pass
+actor.create (administer, command): viewer=refused analyst=refused reviewer=refused administrator=pass
+actor.disable (administer, command): viewer=refused analyst=refused reviewer=refused administrator=pass
+actor.enable (administer, command): viewer=refused analyst=refused reviewer=refused administrator=pass
+mismatches: []
+viewer refused on every command: true (13 of 13)
+viewer refused through MCP: 13 of 13
+no role: forbidden
+nobody: unauthenticated

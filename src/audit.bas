@@ -1,9 +1,11 @@
 ' SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-gBASIC-exception
 ' Copyright 2026 Matthew C. Tedder
 '
-' audit -- who did what, through which surface, with what outcome.
-' Written by ops.call for every mutating operation and by the run engine for
-' what it does on its own. Details are JSON text; never a secret.
+' audit -- who did what, through which surface, with what outcome; and the
+' event rows a client polls to learn what changed (design §10.2).
+' Audit rows are written by ops.call for every attempt at a mutating
+' operation and by the run engine for what it does on its own. Details are
+' JSON text; never a secret.
 library audit
 
     load store from "store.bas"
@@ -15,8 +17,33 @@ library audit
         return nothing
     end function
 
-    function recent(db, limit_rows)
-        return store.query(db, "select id, actor, via, client, op, subject_kind, subject_id, outcome, details_json, at from audit_event order by id desc limit $1", [limit_rows])
+    ' Audit rows after `since_id`, oldest first, with details decoded.
+    function recent(db, since_id, limit_rows)
+        rows = store.query(db, "select id, actor, via, client, op, subject_kind, subject_id, outcome, details_json, at from audit_event where id > $1 order by id limit $2", [since_id, limit_rows])
+        return audit._decoded(rows, "details_json", "details")
+    end function
+
+    ' ---- events ------------------------------------------------------------
+
+    ' An event row: what a polling client sees changed. Answers its id.
+    function emit(db, kind, subject_kind, subject_id, payload)
+        return store.insert_row(db, "insert into event (kind, subject_kind, subject_id, payload_json, at) values ($1, $2, $3, $4, $5)", [kind, subject_kind, subject_id, json_encode(payload), store.now_epoch()])
+    end function
+
+    ' Events after `since_id`, oldest first, with payloads decoded.
+    function events_since(db, since_id, limit_rows)
+        rows = store.query(db, "select id, kind, subject_kind, subject_id, payload_json, at from event where id > $1 order by id limit $2", [since_id, limit_rows])
+        return audit._decoded(rows, "payload_json", "payload")
+    end function
+
+    function _decoded(rows, from_field, to_field)
+        out = []
+        for each r in rows
+            r[to_field] = decode(r[from_field])
+            r = remove_key(r, from_field)
+            out = append(out, r)
+        end for
+        return out
     end function
 
 end library

@@ -1,9 +1,16 @@
 no token: 401
-tools: 11
+tools: 25
 health: is_error=false provider=mock
 product: {"product_id":1,"product_version_id":1,"slug":"dbman"}
 run queued: 1 queued
 run finished: true done
 findings: 16
 refused: is_error=true
+issued: gui-viewer viewer
+viewer lists: 1 product(s)
+viewer creates: is_error=true forbidden
+audit: product.create local-administrator via mcp client loopback-test ok
+audit: stage.run local-administrator via mcp client loopback-test ok
+audit: actor.create local-administrator via mcp client loopback-test ok
+audit: product.create gui-viewer via mcp client second-client forbidden
 server stopped: running=false

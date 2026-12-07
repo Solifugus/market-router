@@ -147,7 +147,6 @@ library mcpserver
         s = mcp.session_of(opts, req)
         if not is_nothing(s) then
             who.client = string(s.client)
-            who.actor = who.actor + " (MCP: " + who.client + ")"
         end if
         return mcp.handle_http(mcpserver.declaration(), opts, req, who)
     end function

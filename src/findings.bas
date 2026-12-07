@@ -12,6 +12,7 @@ library findings
 
     load store from "store.bas"
     load stages from "stages.bas"
+    load result from "result.bas"
 
     function statuses()
         return ["Proposed", "Evidence Collected", "Needs Review", "Approved Internally", "Approved for Public Use", "Rejected", "Postponed", "Stale", "Withdrawn"]
@@ -55,12 +56,13 @@ library findings
     ' ---- writing ---------------------------------------------------------------
 
     ' Insert or replace a Proposed finding by (product, stage, key). A finding
-    ' a person has already judged is never touched: the new one is inserted
-    ' beside it with a `supersedes` link, for the person to merge or reject.
+    ' a person has already judged, or proposed, is never touched: the new one
+    ' is inserted beside it with a `supersedes` link, for the person to merge
+    ' or reject.
     function upsert(db, run, item)
         t = store.now_epoch()
-        existing = store.one(db, "select id, status from finding where product_id = $1 and stage_no = $2 and key = $3 and status != 'Withdrawn' order by id desc limit 1", [run.product_id, run.stage_no, item.key])
-        if not is_nothing(existing) and existing.status = "Proposed" then
+        existing = store.one(db, "select id, status, created_by from finding where product_id = $1 and stage_no = $2 and key = $3 and status != 'Withdrawn' order by id desc limit 1", [run.product_id, run.stage_no, item.key])
+        if not is_nothing(existing) and existing.status = "Proposed" and starts_with(existing.created_by, "run:") then
             store.exec(db, "update finding set product_version_id = $1, stage_run_id = $2, contract_version_id = $3, kind = $4, category = $5, title = $6, body = $7, confidence = $8, updated_at = $9 where id = $10",
                 [run.product_version_id, run.id, run.contract_version_id, item.kind, item.category, item.title, item.body, item.confidence, t, existing.id])
             store.exec(db, "delete from evidence where finding_id = $1 and source_type = 'creator'", [existing.id])
@@ -115,6 +117,92 @@ library findings
         end if
         store.commit(db)
         return { findings: made, evidence: ev_count, status: stage_status }
+    end function
+
+    ' ---- a person's hand ------------------------------------------------------
+
+    ' A finding a person states, Proposed like any other until decided
+    ' (design §7.3). `f` is { product_id, stage_no, kind, category, key,
+    ' title, body, confidence }; the product's latest version is its basis.
+    function propose(db, f, by)
+        version = store.one(db, "select id from product_version where product_id = $1 order by version_no desc limit 1", [f.product_id])
+        if is_nothing(version) then
+            return result.not_found("no product " + string(f.product_id))
+        end if
+        taken = store.one(db, "select id from finding where product_id = $1 and stage_no = $2 and key = $3 and status != 'Withdrawn'", [f.product_id, f.stage_no, f.key])
+        if not is_nothing(taken) then
+            return result.conflict("finding " + string(taken.id) + " already has the key '" + f.key + "' in stage " + string(f.stage_no))
+        end if
+        t = store.now_epoch()
+        id = store.insert_row(db, "insert into finding (product_id, product_version_id, stage_no, kind, category, key, title, body, confidence, status, created_by, created_at, updated_at) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'Proposed', $10, $11, $12)",
+            [f.product_id, version.id, f.stage_no, f.kind, f.category, f.key, f.title, f.body, f.confidence, string(by), t, t])
+        return result.ok({ finding_id: id, key: f.key, status: "Proposed" })
+    end function
+
+    ' Design §4.10's actions and the §5.2 status each leads to. The actions
+    ' with no status here need machinery built later (docs/plan.md).
+    function decisions()
+        return [
+            ["approve", "Approved Internally"],
+            ["approve_public", "Approved for Public Use"],
+            ["reject", "Rejected"],
+            ["postpone", "Postponed"],
+            ["withdraw", "Withdrawn"],
+            ["request_evidence", ""],
+            ["mark_uncertain", ""],
+            ["merge", ""],
+            ["return_to_stage", ""]
+        ]
+    end function
+
+    ' A person's decision on a finding: a `decision` row and the finding's
+    ' new status, together or not at all. A rejection or withdrawal keeps its
+    ' reason (§5.2); a withdrawn finding is final.
+    function decide(db, finding_id, action, reason, by)
+        target = ""
+        known = false
+        names = []
+        for each d in findings.decisions()
+            names = append(names, d[0])
+            if d[0] = action then
+                known = true
+                target = d[1]
+            end if
+        end for
+        if not known then
+            return result.invalid(["action is one of " + join(names, ", ")])
+        end if
+        if target = "" then
+            return result.fail("unready", "'" + action + "' is not built yet")
+        end if
+        f = store.one(db, "select id, product_id, status from finding where id = $1", [finding_id])
+        if is_nothing(f) then
+            return result.not_found("no finding " + string(finding_id))
+        end if
+        why = trim(string(reason))
+        if contains(["reject", "withdraw"], action) and why = "" then
+            return result.invalid(["reason is required to " + action])
+        end if
+        if f.status = "Withdrawn" then
+            return result.conflict("finding " + string(finding_id) + " is withdrawn")
+        end if
+        if f.status = target then
+            return result.conflict("finding " + string(finding_id) + " is already " + target)
+        end if
+        t = store.now_epoch()
+        store.begin(db)
+        on error goto next
+        decision_id = store.insert_row(db, "insert into decision (product_id, subject_kind, subject_id, action, reason, prior_status, new_status, decided_by, decided_at) values ($1, 'finding', $2, $3, $4, $5, $6, $7, $8)",
+            [f.product_id, finding_id, action, why, f.status, target, string(by), t])
+        store.exec(db, "update finding set status = $1, status_reason = $2, updated_at = $3 where id = $4", [target, why if why != "" else nothing, t, finding_id])
+        e = error
+        if e then
+            store.rollback(db)
+            on error stop
+            error e
+        end if
+        store.commit(db)
+        return result.ok({ finding_id: finding_id, decision_id: decision_id, prior_status: f.status, status: target })
     end function
 
     ' ---- shaping stage output ---------------------------------------------------

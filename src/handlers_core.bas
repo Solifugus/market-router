@@ -74,6 +74,42 @@ library handlers_core
         return result.ok({ product_id: product_id, product_version_id: version_id, slug: slug })
     end function
 
+    ' A new draft version from a revised brief. An older draft nobody approved
+    ' is superseded by it; the approved version stays approved until
+    ' product_version.approve replaces it.
+    function product_revise(db, caller, input)
+        brief = trim(string(input.brief))
+        if len(brief) < 20 then
+            return result.invalid(["brief is the creator's description, at least a sentence"])
+        end if
+        latest = store.one(db, "select id, version_no, brief from product_version where product_id = $1 order by version_no desc limit 1", [input.product_id])
+        if is_nothing(latest) then
+            return result.not_found("no product " + string(input.product_id))
+        end if
+        if brief = latest.brief then
+            return result.conflict("the brief is unchanged from version " + string(latest.version_no))
+        end if
+        version_no = number(latest.version_no) + 1
+        t = store.now_epoch()
+        store.begin(db)
+        on error goto next
+        superseded = store.query(db, "select id from product_version where product_id = $1 and status = 'draft'", [input.product_id])
+        store.exec(db, "update product_version set status = 'superseded' where product_id = $1 and status = 'draft'", [input.product_id])
+        version_id = store.insert_row(db, "insert into product_version (product_id, version_no, label, brief, status, created_at) values ($1, $2, $3, $4, 'draft', $5)", [input.product_id, version_no, string(default(input["label"], "")), brief, t])
+        e = error
+        if e then
+            store.rollback(db)
+            on error stop
+            error e
+        end if
+        store.commit(db)
+        ids = []
+        for each s in superseded
+            ids = append(ids, s.id)
+        end for
+        return result.ok({ product_id: input.product_id, product_version_id: version_id, version_no: version_no, superseded_drafts: ids })
+    end function
+
     function slugify(name)
         s = lower(trim(string(name)))
         s = replace(s, regex("[^a-z0-9]+"), "-")
@@ -127,6 +163,10 @@ library handlers_core
             return result.not_found("no run " + string(input.run_id))
         end if
         return result.ok(r)
+    end function
+
+    function run_cancel(db, caller, input)
+        return runs.cancel(db, input.run_id)
     end function
 
     function run_list(db, caller, input)

@@ -60,6 +60,18 @@ fl = body(mcp.call(h, "finding_list", { product_id: 1, stage_no: 1 }))
 print "findings: " + string(count(fl.findings))
 refused = mcp.call(h, "product_get", { product_id: 77 })
 print "refused: is_error=" + string(refused.is_error)
+
+' A second token, issued over MCP, holding only the viewer's permission.
+issued = body(mcp.call(h, "actor_create", { name: "gui-viewer", role: "viewer" }))
+print "issued: " + issued.name + " " + issued.role
+h2 = mcp.connect({ transport: "http", url: url, headers: { Authorization: "Bearer " + issued.token }, client: "second-client", expect: ["product_list"] })
+print "viewer lists: " + string(count(body(mcp.call(h2, "product_list", {})).products)) + " product(s)"
+denied_create = mcp.call(h2, "product_create", { name: "Other", brief: read(brief) })
+print "viewer creates: is_error=" + string(denied_create.is_error) + " " + body(denied_create).outcome
+x = mcp.close(h2)
+for each row in body(mcp.call(h, "audit_recent", {})).audit
+    print "audit: " + row.op + " " + row.actor + " via " + row.via + " client " + row.client + " " + row.outcome
+end for
 x = mcp.close(h)
 s = process.stop(child, { force_after: 3 })
 print "server stopped: running=" + string(s.running)

@@ -46,7 +46,45 @@ rewritten, not narrated.
 - **MCP names.** Internal names are `noun.verb`; MCP publishes them with
   `.` spelled `_`, since not every client accepts a dot.
 - **Events are rows.** `event.recent(since_id)` is how a client learns what
-  changed; there is no server push in MVP.
+  changed; there is no server push in MVP. Written today: `stage.needs_review`,
+  `stage.blocked`, `product_version.approved`, `contract.activated`.
+- **Least permissions.** Reads and `event.recent` need `view`; creating,
+  revising, proposing, running, cancelling and drafting a contract need
+  `analyze`; approving a product version and deciding a finding need `review`;
+  activating a contract, reading the audit and managing actors need
+  `administer`. A draft contract changes nothing until it is activated, which
+  is why drafting sits below activation. `ops_boundary_test` pins the table.
+- **The audit records attempts, not only successes.** Every call of a mutating
+  operation by a known caller writes one `audit_event` row with its outcome
+  (`ok`, `forbidden`, `invalid`, `conflict`, ...), so a refused attempt is on
+  the record. Reads write none. An unauthenticated call has no actor to record
+  and never reaches `ops.call` over HTTP (401 first). `actor`, `via` and
+  `client` are separate columns; the MCP client's name is never folded into
+  the actor's.
+- **Tokens.** `actor.create` (or `main.bas actor-add`) answers a new actor's
+  bearer token once; the database keeps its SHA-256 hex. An actor cannot
+  disable itself, and the last enabled administrator cannot be disabled.
+
+## Versions and decisions
+
+- **A product revision is always a new draft version.** `product.revise`
+  inserts version n+1 as `draft` and supersedes any older draft; the approved
+  version stays approved until `product_version.approve` promotes a draft and
+  supersedes it. Only a draft is approved. A run is pinned to the latest
+  version when it is queued.
+- **Contract drafts are whole texts.** `contract.draft` clones the active
+  version's text with its front-matter `version:` set to the new number (an
+  open draft is answered instead of a second one); `contract.update_draft`
+  replaces the text, which must parse and keep its stage, key and version.
+- **`finding.decide` maps actions to statuses:** approve → Approved Internally,
+  approve_public → Approved for Public Use, reject → Rejected, postpone →
+  Postponed, withdraw → Withdrawn (final). Reject and withdraw need a reason.
+  Each decision is a `decision` row with the prior and new status.
+  `request_evidence`, `mark_uncertain`, `return_to_stage` (M4) and `merge`
+  (M7) answer `unready` until their machinery exists.
+- **A person's finding is never overwritten by a run.** A run replaces only a
+  Proposed finding a run made (`created_by` `run:N`); beside anything else
+  with the same key it inserts its own, linked `supersedes`.
 
 ## Runs
 

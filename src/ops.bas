@@ -22,6 +22,8 @@ library ops
     load audit from "audit.bas"
     load config from "config.bas"
     load handlers_core from "handlers_core.bas"
+    load handlers_review from "handlers_review.bas"
+    load handlers_admin from "handlers_admin.bas"
 
     ' ---- permissions ---------------------------------------------------------
 
@@ -139,7 +141,36 @@ library ops
             { name: "finding.get", perm: "view", class: "read", handler: handlers_core.finding_get, input: [["finding_id", "integer", true]],
               summary: "One finding with its evidence, links and decisions." },
             { name: "contract.get", perm: "view", class: "read", handler: handlers_core.contract_get, input: [["stage_no", "integer", true]],
-              summary: "A stage's active contract version and its version history." }
+              summary: "A stage's active contract version and its version history." },
+            { name: "product.revise", perm: "analyze", class: "command", handler: handlers_core.product_revise, input: [["product_id", "integer", true], ["brief", "text", true], ["label", "text", false]],
+              summary: "A new draft version of a product from a revised brief. An older unapproved draft is superseded." },
+            { name: "product_version.approve", perm: "review", class: "command", handler: handlers_review.product_version_approve, input: [["product_version_id", "integer", true]],
+              summary: "Approve a draft product version; the version approved before it is superseded." },
+            { name: "run.cancel", perm: "analyze", class: "command", handler: handlers_core.run_cancel, input: [["run_id", "integer", true]],
+              summary: "Cancel a run. A queued run ends at once; a running one is flagged and the pump stops it." },
+            { name: "finding.propose", perm: "analyze", class: "command", handler: handlers_review.finding_propose,
+              input: [["product_id", "integer", true], ["stage_no", "integer", true], ["kind", "text", true], ["title", "text", true], ["body", "text", true], ["category", "text", false], ["key", "text", false], ["confidence", "number", false]],
+              summary: "A person states a finding: fact, inference, prediction, decision or unknown. It is Proposed until decided." },
+            { name: "finding.decide", perm: "review", class: "command", handler: handlers_review.finding_decide, input: [["finding_id", "integer", true], ["action", "text", true], ["reason", "text", false]],
+              summary: "Decide a finding: approve, approve_public, reject, postpone or withdraw. Reject and withdraw need a reason." },
+            { name: "contract.draft", perm: "analyze", class: "command", handler: handlers_admin.contract_draft, input: [["stage_no", "integer", true]],
+              summary: "A draft cloned from a stage's active contract, or the draft already open." },
+            { name: "contract.update_draft", perm: "analyze", class: "command", handler: handlers_admin.contract_update_draft, input: [["contract_version_id", "integer", true], ["body_md", "text", true]],
+              summary: "Replace a draft contract's whole text. It must parse and keep its stage, key and version." },
+            { name: "contract.activate", perm: "administer", class: "command", handler: handlers_admin.contract_activate, input: [["contract_version_id", "integer", true]],
+              summary: "Make a draft the stage's active contract; the former active version is archived." },
+            { name: "event.recent", perm: "view", class: "event", handler: handlers_admin.event_recent, input: [["since_id", "integer", false], ["limit", "integer", false]],
+              summary: "Events after since_id, oldest first, and last_id to ask from next time." },
+            { name: "audit.recent", perm: "administer", class: "read", handler: handlers_admin.audit_recent, input: [["since_id", "integer", false], ["limit", "integer", false]],
+              summary: "Audit records after since_id, oldest first: who attempted which change, through what, with what outcome." },
+            { name: "actor.list", perm: "administer", class: "read", handler: handlers_admin.actor_list, input: [],
+              summary: "Every actor that can hold a token, with its role and whether it is enabled." },
+            { name: "actor.create", perm: "administer", class: "command", handler: handlers_admin.actor_create, input: [["name", "text", true], ["role", "text", true], ["kind", "text", false]],
+              summary: "A new person or machine with a role. Answers its bearer token, once; only the token's hash is kept." },
+            { name: "actor.disable", perm: "administer", class: "command", handler: handlers_admin.actor_disable, input: [["actor_id", "integer", true]],
+              summary: "Stop an actor's token working. Not oneself, and not the last enabled administrator." },
+            { name: "actor.enable", perm: "administer", class: "command", handler: handlers_admin.actor_enable, input: [["actor_id", "integer", true]],
+              summary: "Let a disabled actor's token work again." }
         ]
     end function
 
@@ -168,26 +199,42 @@ library ops
             return result.denied("unauthenticated", t.perm)
         end if
         if not ops.may(caller, t.perm) then
-            return result.denied("forbidden", t.perm)
+            return ops._audited(nothing, caller, t, input, result.denied("forbidden", t.perm))
         end if
         checked = ops.check_input(t, input)
         if count(checked.errors) > 0 then
-            return result.invalid(checked.errors)
+            return ops._audited(nothing, caller, t, input, result.invalid(checked.errors))
         end if
         cfg = config.build()
         db = store.connect(cfg)
         on error goto next
         r = t.handler(db, caller, checked.input)
         e = error
+        on error stop
         if e then
             print to error ("market-router: " + name + " failed: " + e.message)
-            store.close(db)
-            return result.fail("failed", name + " failed: " + e.message)
+            r = result.fail("failed", name + " failed: " + e.message)
         end if
-        if r.ok and ops.mutates(t) then
-            audit.record_event(db, caller, name, ops._subject_kind(name), ops._subject_id(r.data), "ok", ops._redacted(checked.input))
-        end if
+        r = ops._audited(db, caller, t, checked.input, r)
         store.close(db)
+        return r
+    end function
+
+    ' Every attempt at a change by a known caller leaves one audit row, with
+    ' its outcome, refusals included; a read leaves none. Answers `r`.
+    function _audited(db, caller, t, input, r)
+        if not ops.mutates(t) then
+            return r
+        end if
+        own = is_nothing(db)
+        if own then
+            db = store.connect(config.build())
+        end if
+        given = input if is_record(input) else {}
+        audit.record_event(db, caller, t.name, ops._subject_kind(t.name), ops._subject_id(t.name, r.data, given), r.outcome, ops._redacted(given))
+        if own then
+            store.close(db)
+        end if
         return r
     end function
 
@@ -245,14 +292,16 @@ library ops
         return split(name, ".")[0]
     end function
 
-    function _subject_id(data)
-        if not is_record(data) then
-            return nothing
-        end if
-        for each k in ["product_id", "run_id", "finding_id", "contract_version_id", "id"]
-            if has(data, k) and is_number(data[k]) then
-                return data[k]
-            end if
+    ' The id of what an operation acted on: `<kind>_id` from its answer or,
+    ' when it was refused, from its input; then the first id either names.
+    function _subject_id(name, data, input)
+        wanted = [ops._subject_kind(name) + "_id", "product_id", "run_id", "finding_id", "contract_version_id", "actor_id"]
+        for each k in wanted
+            for each source in [data, input]
+                if is_record(source) and has(source, k) and is_number(source[k]) and type(source[k]) != "boolean" then
+                    return round(source[k])
+                end if
+            end for
         end for
         return nothing
     end function

@@ -14,6 +14,8 @@ library contracts
     load store from "store.bas"
     load frontmatter from "frontmatter.bas"
     load jsonschema from "jsonschema.bas"
+    load result from "result.bas"
+    load audit from "audit.bas"
 
     function sections()
         return ["Purpose", "Required inputs", "Allowed tools and sources", "Questions the agent may ask",
@@ -154,11 +156,146 @@ library contracts
         if not is_nothing(top) and not is_nothing(top.v) then
             version_no = number(top.v) + 1
         end if
-        t = store.now_epoch()
-        s = c.sections
-        id = store.insert_row(db, "insert into contract_version (contract_id, version_no, status, task_class, body_md, checksum, purpose, inputs_md, tools_json, questions_md, instruction_md, params_json, output_schema_json, evidence_rules_md, validation_json, stopping_md, prohibited_md, escalation_md, max_cost_usd, max_turns, created_at, activated_at, activated_by) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23)",
-            [contract_id, version_no, status, c.meta.task_class, c.text, c.checksum, trim(s["Purpose"]), trim(s["Required inputs"]), json_encode(c.meta.tools), trim(s["Questions the agent may ask"]), c.instruction, json_encode(c.params), json_encode(c.output_schema), trim(s["Evidence and citation standards"]), json_encode(c.validation), trim(s["Stopping conditions"]), trim(s["Prohibited behavior"]), trim(s["Escalation conditions"]), c.meta.max_cost_usd, c.meta.max_turns, t, t if status = "active" else nothing, "seed" if status = "active" else nothing])
+        id = contracts._insert_version(db, contract_id, version_no, status, c, "seed" if status = "active" else nothing)
         return { key: c.meta.key, seeded: true, contract_version_id: id }
+    end function
+
+    ' The contract_version columns a parsed contract fills, as [column, value].
+    function _fields(c)
+        s = c.sections
+        return [["task_class", c.meta.task_class], ["body_md", c.text], ["checksum", c.checksum],
+                ["purpose", trim(s["Purpose"])], ["inputs_md", trim(s["Required inputs"])], ["tools_json", json_encode(c.meta.tools)],
+                ["questions_md", trim(s["Questions the agent may ask"])], ["instruction_md", c.instruction], ["params_json", json_encode(c.params)],
+                ["output_schema_json", json_encode(c.output_schema)], ["evidence_rules_md", trim(s["Evidence and citation standards"])],
+                ["validation_json", json_encode(c.validation)], ["stopping_md", trim(s["Stopping conditions"])],
+                ["prohibited_md", trim(s["Prohibited behavior"])], ["escalation_md", trim(s["Escalation conditions"])],
+                ["max_cost_usd", c.meta.max_cost_usd], ["max_turns", c.meta.max_turns]]
+    end function
+
+    ' A new version row; `activated_by` is nothing unless it starts active.
+    function _insert_version(db, contract_id, version_no, status, c, activated_by)
+        t = store.now_epoch()
+        cols = ["contract_id", "version_no", "status", "created_at", "activated_at", "activated_by"]
+        params = [contract_id, version_no, status, t, t if status = "active" else nothing, activated_by]
+        for each f in contracts._fields(c)
+            cols = append(cols, f[0])
+            params = append(params, f[1])
+        end for
+        marks = []
+        for i = 1 to count(params)
+            marks = append(marks, "$" + string(i))
+        end for
+        return store.insert_row(db, "insert into contract_version (" + join(cols, ", ") + ") values (" + join(marks, ", ") + ")", params)
+    end function
+
+    ' ---- the workbench (design §6.3, §6.4) --------------------------------------
+
+    ' A draft cloned from the stage's active version, its front matter's
+    ' version set to the new number. An open draft is answered as it is, so
+    ' asking twice does not fork the work.
+    function draft(db, stage_no)
+        cv = contracts.active(db, stage_no)
+        if is_nothing(cv) then
+            return result.fail("unready", "stage " + string(stage_no) + " has no active contract to draft from")
+        end if
+        unfinished = store.one(db, "select id, version_no from contract_version where contract_id = $1 and status = 'draft' order by version_no desc limit 1", [cv.contract_id])
+        if not is_nothing(unfinished) then
+            return result.ok({ contract_version_id: unfinished.id, version_no: unfinished.version_no, existing: true })
+        end if
+        top = store.one(db, "select max(version_no) as v from contract_version where contract_id = $1", [cv.contract_id])
+        version_no = number(top.v) + 1
+        body = store.one(db, "select body_md from contract_version where id = $1", [cv.id]).body_md
+        c = contracts.parse(contracts._with_version(body, version_no))
+        if not c.ok then
+            return result.fail("failed", "the active contract no longer parses: " + c.error)
+        end if
+        id = contracts._insert_version(db, cv.contract_id, version_no, "draft", c, nothing)
+        return result.ok({ contract_version_id: id, version_no: version_no, existing: false })
+    end function
+
+    ' Replace a draft's whole text. It must parse, and name the same stage,
+    ' key and version as the row it replaces. Only a draft is ever edited.
+    function update_draft(db, contract_version_id, text)
+        row = store.one(db, "select cv.id, cv.version_no, cv.status, c.stage_no, c.key from contract_version cv inner join contract c on c.id = cv.contract_id where cv.id = $1", [contract_version_id])
+        if is_nothing(row) then
+            return result.not_found("no contract version " + string(contract_version_id))
+        end if
+        if row.status != "draft" then
+            return result.conflict("version " + string(row.version_no) + " is " + row.status + "; only a draft is edited (contract.draft makes one)")
+        end if
+        c = contracts.parse(text)
+        if not c.ok then
+            return result.invalid([c.error])
+        end if
+        errors = []
+        if c.meta.stage != row.stage_no then
+            errors = append(errors, "front matter says stage " + string(c.meta.stage) + "; this draft is stage " + string(row.stage_no))
+        end if
+        if c.meta.key != row.key then
+            errors = append(errors, "front matter says key '" + c.meta.key + "'; this draft is '" + row.key + "'")
+        end if
+        if c.meta.version != row.version_no then
+            errors = append(errors, "front matter says version " + string(c.meta.version) + "; this draft is version " + string(row.version_no))
+        end if
+        if count(errors) > 0 then
+            return result.invalid(errors)
+        end if
+        sets = []
+        params = []
+        for each f in contracts._fields(c)
+            params = append(params, f[1])
+            sets = append(sets, f[0] + " = $" + string(count(params)))
+        end for
+        params = append(params, contract_version_id)
+        store.exec(db, "update contract_version set " + join(sets, ", ") + " where id = $" + string(count(params)), params)
+        return result.ok({ contract_version_id: contract_version_id, version_no: row.version_no, checksum: c.checksum })
+    end function
+
+    ' Promote a draft. The former active version is archived in the same
+    ' transaction, since G-SQL has no partial unique index to hold the rule.
+    function activate(db, contract_version_id, by)
+        row = store.one(db, "select cv.id, cv.contract_id, cv.version_no, cv.status, c.stage_no from contract_version cv inner join contract c on c.id = cv.contract_id where cv.id = $1", [contract_version_id])
+        if is_nothing(row) then
+            return result.not_found("no contract version " + string(contract_version_id))
+        end if
+        if row.status != "draft" then
+            return result.conflict("version " + string(row.version_no) + " is " + row.status + "; only a draft is activated")
+        end if
+        former = store.one(db, "select id, version_no from contract_version where contract_id = $1 and status = 'active'", [row.contract_id])
+        t = store.now_epoch()
+        store.begin(db)
+        on error goto next
+        if not is_nothing(former) then
+            store.exec(db, "update contract_version set status = 'archived' where id = $1", [former.id])
+        end if
+        store.exec(db, "update contract_version set status = 'active', activated_at = $1, activated_by = $2 where id = $3", [t, string(by), contract_version_id])
+        event_id = audit.emit(db, "contract.activated", "contract_version", contract_version_id, { stage_no: row.stage_no, version_no: row.version_no, archived: former.id if not is_nothing(former) else nothing })
+        e = error
+        if e then
+            store.rollback(db)
+            on error stop
+            error e
+        end if
+        store.commit(db)
+        return result.ok({ contract_version_id: contract_version_id, version_no: row.version_no, stage_no: row.stage_no, archived_id: former.id if not is_nothing(former) else nothing })
+    end function
+
+    ' The text with its front matter's `version:` line set to `n`.
+    function _with_version(text, n)
+        lines = split(text, chr(10))
+        fences = 0
+        for each line, i in lines
+            if trim(line) = "---" then
+                fences = fences + 1
+                if fences = 2 then
+                    break
+                end if
+            else if fences = 1 and starts_with(line, "version:") then
+                lines[i] = "version: " + string(n)
+                break
+            end if
+        end for
+        return join(lines, chr(10))
     end function
 
     function seed_all(db, dir)

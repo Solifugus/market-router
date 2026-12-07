@@ -54,7 +54,7 @@ skeleton-first: a thin running whole before any part is thick.
 
 ## Phase B — Service
 
-### M2 — Catalog, authorization, audit
+### M2 — Catalog, authorization, audit ✅ DONE
 - Remaining ops: `product.revise product_version.approve run.cancel
   finding.propose finding.decide contract.draft contract.update_draft
   contract.activate event.recent audit.recent`; `actor` management for a
@@ -63,6 +63,18 @@ skeleton-first: a thin running whole before any part is thick.
   refused on every command); `audit_test` shows one row per mutation with
   actor, via and client; `make ops-doc` output committed and diff-clean.
 - **Accept:** the tests above green; `docs/ops.md` regenerated.
+- **Delivered.** 2026-12-06. 25 catalog operations: the ten above plus
+  `actor.list actor.create actor.disable actor.enable` and a `main.bas
+  actor-add NAME ROLE` command. `make test` runs 11 golden tests:
+  `ops_boundary_test` checks all 25 operations against all four roles, with no
+  mismatches, and refuses a viewer on all 13 commands through `ops.call` and
+  through MCP; `audit_test` gets 10 rows for 10 attempts (refusals included)
+  and finds the issued token in none; `versions_test contract_test
+  decide_test actor_test` cover the new operations' behaviour; and the
+  loopback test issues a viewer token over MCP and is refused with it. Thin
+  where M4 thickens: `finding.decide` does five of the nine actions; product
+  approval does not yet start the stale wave; contract activation archives
+  but has no side-by-side test or rollback.
 
 ### M3 — Run engine, providers, budgets
 - `providers.bas`: `claude_args/claude_prompt/claude_take` (from the spike:
@@ -173,6 +185,7 @@ skeleton-first: a thin running whole before any part is thick.
 
 ## What blocks on you, not on code
 
-- Creating `Solifugus/market-router` on GitHub (SSH remote, `master`).
+- ~~Creating `Solifugus/market-router` on GitHub (SSH remote, `master`).~~
+  Done 2026-12-06: `git@github.com:Solifugus/market-router.git`.
 - The Ollama box being reachable for `make live-ollama`.
 - A real Transward brief and your decisions in M11.

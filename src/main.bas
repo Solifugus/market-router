@@ -8,6 +8,8 @@
 '   gbasic src/main.bas seed-contracts
 '   gbasic src/main.bas ops-doc       docs/ops.md from the catalog
 '   gbasic src/main.bas check         configuration and database, no listener
+'   gbasic src/main.bas actor-add NAME ROLE [--kind person|machine]
+'                                     a second token, printed once
 '
 ' The server block and the watches live here because a library may hold only
 ' declarations. Every route goes through `guarded`: with one worker, a raise
@@ -85,7 +87,7 @@ function report_prepare(cfg, say)
 end function
 
 function usage()
-    print "usage: gbasic src/main.bas init | serve [--port N] [--address A] | seed-contracts | ops-doc | check"
+    print "usage: gbasic src/main.bas init | serve [--port N] [--address A] | seed-contracts | ops-doc | check | actor-add NAME ROLE [--kind person|machine]"
     return 64
 end function
 
@@ -123,6 +125,20 @@ program main( args )
         report_prepare(cfg, true)
         r = ops.call(ops.system_caller("cli"), "health.readiness", {})
         print json_encode(r.data)
+        exit(0)
+    else if command = "actor-add" then
+        if count(args) < 3 then
+            exit(usage())
+        end if
+        report_prepare(cfg, false)
+        r = ops.call(ops.system_caller("cli"), "actor.create", { name: args[1], role: args[2], kind: flag_value(args, "--kind", "person") })
+        if not r.ok then
+            print to error ("actor-add: " + r.outcome + ": " + r.message)
+            exit(65)
+        end if
+        print "actor:  " + r.data.name + " (" + r.data.kind + ", " + r.data.role + ")"
+        print "token:  " + r.data.token
+        print "The token is shown once; only its hash is kept."
         exit(0)
     else if command != "serve" then
         exit(usage())

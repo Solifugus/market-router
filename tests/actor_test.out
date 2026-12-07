@@ -1,0 +1,22 @@
+bad: invalid name is required ["name is required","role is one of viewer, analyst, reviewer, administrator","kind is person or machine"]
+create viewer: ok {"actor_id":2,"kind":"person","name":"vic","role":"viewer"}
+same name: conflict an actor named 'vic' exists []
+create machine: ok {"actor_id":3,"kind":"machine","name":"ci","role":"analyst"}
+token: 43 characters, differs from the other: true
+kept as its hash: true, never itself: true
+vic's token: person vic viewer id=2
+vic lists products: ok
+vic creates a product: forbidden
+vic lists actors: forbidden
+actor 1 machine local-administrator administrator enabled=1 fields=id,kind,name,role,enabled,created_at
+actor 2 person vic viewer enabled=1 fields=id,kind,name,role,enabled,created_at
+actor 3 machine ci analyst enabled=1 fields=id,kind,name,role,enabled,created_at
+disable vic: ok {"actor_id":2,"name":"vic","enabled":false}
+disable again: conflict actor 'vic' is already disabled []
+vic's token after: true
+enable vic: ok {"actor_id":2,"name":"vic","enabled":true}
+enable again: conflict actor 'vic' is already enabled []
+no actor: not_found no actor 40 []
+disable oneself: conflict an actor cannot disable itself []
+last administrator: conflict 'local-administrator' is the last enabled administrator []
+with a second administrator: ok {"actor_id":1,"name":"local-administrator","enabled":false}
