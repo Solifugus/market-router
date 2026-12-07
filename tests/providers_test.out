@@ -3,6 +3,7 @@ system: You are one stage of Market Router, a market intelligence sy
 command: claude
 flags: -p --output-format --json-schema --system-prompt --tools --max-turns --max-budget-usd --strict-mcp-config --setting-sources --no-session-persistence
 env: {"ANTHROPIC_API_KEY":null}
+research: --tools WebSearch,WebFetch, --allowedTools WebSearch,WebFetch, --max-turns 25
 fake: gbasic tests/fixtures/fake_claude.bas ... --model claude-opus-5-5
 claude ok: ok=true retryable=false cost=0.031416 tokens=10/20/30/40 model=claude-haiku-5-5,claude-sonnet-5-5 ref=s-1 text={"product_summary":"x"}
 claude refused: ok=false retryable=false cost=0.2 tokens=nothing/nothing/nothing/nothing model= ref= text= error=claude reported error_max_turns: Reached max turns

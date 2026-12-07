@@ -88,7 +88,8 @@ rewritten, not narrated.
 ## The stale wave
 
 - **What starts it.** Approving a product version starts it from every live
-  Stage 1 finding made on an earlier version (Stage 1 restates the brief);
+  finding made on an earlier version that rests on the brief: all of Stage 1,
+  and any later finding with a creator evidence row;
   a revision alone does not, since a draft is not yet the product's truth.
   `return_to_stage` starts it from the returned finding.
 - **How it travels.** A live finding (Proposed, Evidence Collected, Needs
@@ -135,7 +136,29 @@ rewritten, not narrated.
 - **Research** runs through Claude Code's `WebSearch`/`WebFetch` tools
   behind a `research` interface, so a search API or a self-hosted SearXNG
   can slot in later. Every cited URL passes `sources.classify` before it is
-  stored.
+  stored. The contract's tools are passed as both `--tools` (available) and
+  `--allowedTools` (approved): a headless run cannot ask, and without the
+  approval it refuses some calls.
+- **The source policy** (`docs/source_policy.md`) is gProperties' four tiers
+  with one change of default: the open web is tier 3, permitted unless
+  `web_sources: off`, because market research cites vendor pages, forums and
+  job postings that no allowlist could name in advance. Tier 4 refusals are
+  checked first; the host is parsed, never searched for. A citation also
+  needs a title; its excerpt is held to `excerpt_chars` (500). Every web
+  evidence row starts internal (`public_use_ok` 0) with a content hash.
+- **What a stage is given.** The live findings of every stage upstream of it
+  over `stage_dependency` (Proposed through Approved for Public Use; not
+  Postponed, Stale or Withdrawn), one line each with its `finding:<id>` and
+  key, and the rejected ones with their reasons so they are not resurfaced
+  without cause. An answer citing a `finding:<id>` it was not given is
+  refused like any contract violation.
+- **What a research answer must carry.** A `fact` cites at least one page
+  (`evidence_required`); a research stage cites something somewhere
+  (`research_cites`); a fact whose every citation the policy refused fails.
+  Refused citations are rows in `citation_refused`. Each failure gets the
+  corrective retry.
+- **A run's budget** is the settings' budget for its task class, never above
+  its contract's `max_cost_usd`; Stages 2-7 carry $1.50.
 - **Budgets:** `--max-budget-usd` for Claude Code; Ollama is unpriced and
   bounded by a timeout. A cost is never estimated when no price is known.
   A run's budget is shared by its attempts: each claude-code attempt is given
@@ -162,7 +185,9 @@ rewritten, not narrated.
   provider's own model setting. `claude_command` names the CLI (tests point it
   at `tests/fixtures/fake_claude.bas`).
 - **The finding is the spine.** Audiences, alternatives, channels and
-  opportunities are typed side tables keyed by `finding_id`, added in Phase D.
+  opportunities are typed side tables keyed by `finding_id` (migration 2
+  added `audience`, `alternative` and `channel`); a finding's body carries the
+  same facts in words, so a report or the GUI needs no side table to read it.
   Dependencies are `finding_link(depends_on)` rows written from each output
   item's `based_on`, and the stale wave follows them.
 

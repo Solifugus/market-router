@@ -31,7 +31,7 @@ library providers
 
     function _taken()
         return { ok: true, text: "", cost_usd: nothing, tokens_input: nothing, tokens_output: nothing, tokens_cache_read: nothing,
-                 tokens_cache_write: nothing, model: "", external_ref: "", error: "", retryable: false }
+                 tokens_cache_write: nothing, turns: nothing, model: "", external_ref: "", error: "", retryable: false }
     end function
 
     function refused(message, retryable)
@@ -114,6 +114,12 @@ library providers
                        "--strict-mcp-config", "--setting-sources", "", "--no-session-persistence"]
             args = append(args, a)
         end for
+        ' --tools makes the contract's tools available; --allowedTools approves
+        ' them, since a headless run cannot ask and otherwise denies some calls.
+        if count(tools) > 0 then
+            args = append(args, "--allowedTools")
+            args = append(args, join(tools, ","))
+        end if
         if model != "" and model != "default" then
             args = append(args, "--model")
             args = append(args, model)
@@ -149,6 +155,7 @@ library providers
             t.model = join(sort(keys(mu)), ",")
         end if
         t.external_ref = string(default(v["session_id"], ""))
+        t.turns = providers._count(v["num_turns"])
         if default(v["is_error"], false) = true or string(default(v["subtype"], "success")) != "success" then
             t.ok = false
             said = trim(string(default(v["result"], "")))

@@ -385,6 +385,18 @@ library contracts
             end for
             return out
         end if
+        if name = "research_cites" then
+            for each k in keys(value)
+                v = value[k]
+                items = v if is_array(v) else [v]
+                for each item in items
+                    if is_record(item) and is_array(item["evidence"]) and count(item.evidence) > 0 then
+                        return []
+                    end if
+                end for
+            end for
+            return ["$: a research stage must cite at least one page it fetched; run WebSearch and WebFetch, then cite what the pages say in each item's evidence"]
+        end if
         if name = "evidence_required" then
             out = []
             for each k in keys(value)

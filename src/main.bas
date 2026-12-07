@@ -141,7 +141,7 @@ function report_live_run(db, run_id)
     r = runs.get(db, run_id)
     print "run " + string(r.id) + ": " + r.status + ", provider " + r.provider + ", cost " + string(default(r.cost_usd, "unpriced")) + " of " + r.budget_usd + ", " + string(default(r.finished_at, 0) - default(r.started_at, 0)) + " s"
     for each m in r.model_runs
-        print "  attempt " + string(m.attempt) + ": " + m.status + " " + m.model + " tokens " + string(m.tokens_input) + "/" + string(m.tokens_output) + " cost " + string(m.cost_usd) + (" -- " + m.error if not is_nothing(m.error) else "")
+        print "  attempt " + string(m.attempt) + ": " + m.status + " " + m.model + " turns " + string(m.turns) + " tokens " + string(m.tokens_input) + "/" + string(m.tokens_output) + " cost " + string(m.cost_usd) + (" -- " + m.error if not is_nothing(m.error) else "")
     end for
     if r.status = "done" then
         kinds = {}

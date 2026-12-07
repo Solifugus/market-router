@@ -163,7 +163,7 @@ skeleton-first: a thin running whole before any part is thick.
 
 ## Phase D — Analysis loop
 
-### M6 — Stages 2–7 contracts, research provider, source policy
+### M6 — Stages 2–7 contracts, research provider, source policy ✅ DONE
 - Seed contracts for Value Mapping, Audience Discovery, Market Validation,
   Alternatives, Positioning, Channels; per-stage shapers in `findings.bas`;
   `research.bas` (interface `{ name, args(cv, inputs), take(output) }` with
@@ -175,6 +175,24 @@ skeleton-first: a thin running whole before any part is thick.
   fixtures), `sources_test` (substring attack refused, dot boundary
   accepted), each contract parses and validates its fixture;
   `make live-claude STAGE=4` runs one research turn.
+- **Delivered.** 2026-12-06. Six contracts (generated once for valid JSON,
+  then plain markdown), each stage given its upstream findings and the
+  rejected ones; `findings.shape` for every stage; migration 2 (`audience`,
+  `alternative`, `channel`, `citation_refused`) and 3 (`model_run.turns`);
+  `research.bas`, `sources.bas`, `docs/source_policy.md`. `make test` runs
+  21 golden tests: `sources_test` refuses every lookalike and authority
+  trick (including `evil.test\@sec.gov`, which gProperties' parser would
+  have read as sec.gov); `research_test` vets nine citations and fails a
+  run whose only fact cites LinkedIn, after the corrective retry;
+  `pipeline_test` runs Stages 1-7 on the mock (each fixture validating
+  against its contract) and a version approval then turns all 50 findings
+  Stale. Live, on DBman: Stages 1-7 completed for $3.89 in all (Stage 4,
+  $0.71 and 32 turns, 15 cited facts and 9 contradicting citations kept;
+  Stage 5, 12 alternatives; Stage 6 recommends delaying a broad launch until
+  the two beta consultancies are interviewed; Stage 7, 11 channels). The
+  first two live Stage 4 runs cited nothing because Claude Code refused the
+  web tools without `--allowedTools` (findings.md); `research_cites` now
+  refuses such an answer.
 
 ### M7 — Opportunities, decisions, deduplication
 - Stage 9 contract and `opportunity` table; identity resolution by

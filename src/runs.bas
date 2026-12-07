@@ -85,7 +85,7 @@ library runs
             return nothing
         end if
         r.finished = contains(["done", "failed", "cancelled"], r.status)
-        r.model_runs = store.query(db, "select id, provider, model, attempt, status, tokens_input, tokens_output, cost_usd, external_ref, started_at, finished_at, error from model_run where stage_run_id = $1 order by id", [run_id])
+        r.model_runs = store.query(db, "select id, provider, model, attempt, status, turns, tokens_input, tokens_output, cost_usd, external_ref, started_at, finished_at, error from model_run where stage_run_id = $1 order by id", [run_id])
         return r
     end function
 
@@ -391,6 +391,9 @@ library runs
     function _record_attempt(db, model_run_id, status, message, taken)
         store.exec(db, "update model_run set status = $1, error = $2, response_text = $3, cost_usd = $4, tokens_input = $5, tokens_output = $6, tokens_cache_read = $7, tokens_cache_write = $8, finished_at = $9 where id = $10",
             [status, message if message != "" else nothing, taken.text if taken.text != "" else nothing, taken.cost_usd, taken.tokens_input, taken.tokens_output, taken.tokens_cache_read, taken.tokens_cache_write, store.now_epoch(), model_run_id])
+        if not is_nothing(taken.turns) then
+            store.exec(db, "update model_run set turns = $1 where id = $2", [taken.turns, model_run_id])
+        end if
         if taken.model != "" then
             store.exec(db, "update model_run set model = $1 where id = $2", [taken.model, model_run_id])
         end if

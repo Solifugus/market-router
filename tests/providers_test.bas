@@ -12,6 +12,7 @@ cfg = config.build()
 b = bootstrap.prepare(cfg)
 db = store.connect(cfg)
 cv = contracts.active(db, 1)
+cv4 = contracts.active(db, 4)
 store.close(db)
 
 function taken(label, t)
@@ -35,6 +36,9 @@ for each a in spec.args
 end for
 print "flags: " + join(flags, " ")
 print "env: " + json_encode(spec.env)
+research = providers.claude_spec(cfg, cv4, p, "default", "1.5")
+at = find(research.args, "--allowedTools")
+print "research: --tools " + research.args[find(research.args, "--tools") + 1] + ", --allowedTools " + research.args[at + 1] + ", --max-turns " + research.args[find(research.args, "--max-turns") + 1]
 named = providers.claude_spec({ claude_command: "gbasic  tests/fixtures/fake_claude.bas" }, cv, p, "claude-opus-5-5", "2")
 print "fake: " + named.command + " " + named.args[0] + " ... " + join(slice(named.args, count(named.args) - 2, count(named.args)), " ")
 

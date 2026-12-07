@@ -48,6 +48,12 @@ Rules:
   hyphenated, and unique within each list.
 - Where the inputs are silent on something this stage needs, write an open
   question instead of a guess.
+- This is a research stage: work from the web, not from the inputs alone.
+  First run WebSearch for each item in scope and WebFetch the most relevant
+  results; then write each item from what a fetched page says. The inputs
+  say what to look for; `based_on` names the input finding an item is about
+  (an audience, a value, a segment), and the page that supports it goes in
+  `evidence`. An answer that cites no fetched page is refused.
 - Research with WebSearch and WebFetch. Every `fact` cites at least one
   source in `evidence`: its URL exactly as fetched, its title, the publisher
   where known, and an excerpt of no more than two sentences quoted from the
@@ -326,6 +332,10 @@ run is retried once with the reason.
   {
     "rule": "evidence_required",
     "message": "every item labelled fact cites at least one source in evidence"
+  },
+  {
+    "rule": "research_cites",
+    "message": "a research stage cites at least one fetched page somewhere in its answer"
   }
 ]
 ```

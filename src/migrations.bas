@@ -8,13 +8,14 @@
 library migrations
 
     function version()
-        return 2
+        return 3
     end function
 
     function steps()
         return [
             { version: 1, name: "skeleton", statements: migrations._v1() },
-            { version: 2, name: "research", statements: migrations._v2() }
+            { version: 2, name: "research", statements: migrations._v2() },
+            { version: 3, name: "turns", statements: ["alter table model_run add column turns integer"] }
         ]
     end function
 

@@ -307,3 +307,30 @@ that repository's own process.
   reserved.
 - **Workaround:** `run.status` answers the run's error as `failure`. Any
   catalog answer must keep `error` out of its top level.
+
+## 2026-12-06 — CC — while: the first live research run (M6; not gBASIC)
+- **Type:** surprise
+- **Severity:** high
+- **What:** `claude -p --tools WebSearch,WebFetch` makes the tools available
+  but does not approve them. A short prompt's single search went through, but
+  the Stage 4 prompt's searches and fetches were denied
+  (`permission_denials`: 6-7 per run): a headless run cannot ask, so it
+  refuses. The first live Stage 4 run then produced 12 signals from the
+  inputs alone, all `inference`, citing nothing; the second, after the
+  `research_cites` rule was added, failed twice saying its searches had been
+  refused. M0's spike passed because its prompt made one search.
+- **Workaround:** `claude_spec` adds `--allowedTools` with the contract's
+  tools. The same call then ran 20 turns with no denials and cited 14 pages.
+  `model_run.turns` now records each attempt's turns, and a research stage
+  that cites nothing is refused (`research_cites`).
+
+## 2026-12-06 — CC — while: reading the first live Stage 5 answer (M6; contract)
+- **Type:** surprise
+- **Severity:** low
+- **What:** Stage 5 listed "Positioning gap across alternatives" as an
+  alternative (`alt_type: partial`): the model used the list to carry a
+  conclusion that belongs to Stage 6. The schema cannot tell an alternative
+  from a remark about alternatives.
+- **Workaround:** none yet; for M11's contract revision: say in Stage 5's
+  instruction that every entry names a product, service or practice a buyer
+  could choose instead, and give conclusions to open questions or Stage 6.

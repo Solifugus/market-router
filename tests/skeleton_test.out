@@ -13,5 +13,5 @@ unknowns: 2 first=important: Who supports users after purchase, and at what cost
 finding: consultancy-fit inference Proposed evidence=1 creator mr://product_version/1
 bad status: invalid status is one of Proposed, Evidence Collected, Needs Review, Approved Internally, Approved for Public Use, Rejected, Postponed, Stale, Withdrawn
 after rerun: findings=16 evidence=16 jobs=[{"id":1,"state":"done","attempt":1},{"id":2,"state":"done","attempt":1}]
-health: schema 2 jobs {"done":2} contracts 7
+health: schema 3 jobs {"done":2} contracts 7
 runs: 2
