@@ -13,6 +13,12 @@ cfg = config.build()
 b = bootstrap.prepare(cfg)
 roles = ["viewer", "analyst", "reviewer", "administrator"]
 
+' Commands anyone may do to themselves; the handler refuses them for
+' another actor below administer (mcp_surface_test shows it).
+function own_only()
+    return ["actor.rotate_token"]
+end function
+
 function caller_as(role, via)
     return { kind: "person", name: role, actor: role, role: role, via: via, client: "" }
 end function
@@ -31,7 +37,7 @@ for each t in ops.catalog()
         if allowed != ops.may({ role: role }, t.perm) then
             mismatches = append(mismatches, t.name + " as " + role)
         end if
-        if role = "viewer" and ops.mutates(t) then
+        if role = "viewer" and ops.mutates(t) and not contains(own_only(), t.name) then
             viewer_commands = viewer_commands + 1
             viewer_refused = viewer_refused + (0 if allowed else 1)
         end if
@@ -39,7 +45,7 @@ for each t in ops.catalog()
     print t.name + " (" + t.perm + ", " + t.class + "): " + join(cells, " ")
 end for
 print "mismatches: " + json_encode(mismatches)
-print "viewer refused on every command: " + string(viewer_commands = viewer_refused) + " (" + string(viewer_refused) + " of " + string(viewer_commands) + ")"
+print "viewer refused on every command but its own token's rotation: " + string(viewer_commands = viewer_refused) + " (" + string(viewer_refused) + " of " + string(viewer_commands) + ")"
 
 ' The same through MCP: a viewer's tools/call on any command is an error
 ' whose outcome is forbidden. The stdlib checks required parameters before
@@ -57,7 +63,7 @@ end function
 viewer = caller_as("viewer", "mcp")
 through_mcp = 0
 for each t in ops.catalog()
-    if ops.mutates(t) then
+    if ops.mutates(t) and not contains(own_only(), t.name) then
         line = json_encode({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: mcpserver.mcp_name(t.name), arguments: typed_args(t) } })
         reply = decode(mcpserver.handle_line(cfg, line, viewer))
         if reply.result.isError and decode(reply.result.content[0].text).outcome = "forbidden" then

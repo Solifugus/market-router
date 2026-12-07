@@ -84,11 +84,11 @@ library workbench
     ' The line under the header: status, why it is stale, contract, last run.
     function stage_line(st)
         parts = [workbench.glyph(st.status) + " " + st.status]
-        if not is_nothing(st["stale_reason"]) then
-            parts = append(parts, "stale: " + string(st.stale_reason))
+        if not is_nothing(default(st["stale_reason"], nothing)) then
+            parts = append(parts, "stale: " + string(st["stale_reason"]))
         end if
-        if not is_nothing(st["contract_version_no"]) then
-            parts = append(parts, "contract v" + string(st.contract_version_no))
+        if not is_nothing(default(st["contract_version_no"], nothing)) then
+            parts = append(parts, "contract v" + string(st["contract_version_no"]))
         else
             parts = append(parts, "no active contract")
         end if
@@ -125,11 +125,11 @@ library workbench
     ' The detail pane for one finding.
     function finding_text(f)
         lines = [f.title, "", f.kind + " · " + f.status + " · " + f.category + " · key " + f.key + " · confidence " + string(default(f["confidence"], "—"))]
-        if not is_nothing(f["status_reason"]) then
-            lines = append(lines, "Reason: " + string(f.status_reason))
+        if not is_nothing(default(f["status_reason"], nothing)) then
+            lines = append(lines, "Reason: " + string(f["status_reason"]))
         end if
-        if not is_nothing(f["stale_reason"]) and f.status = "Stale" then
-            lines = append(lines, "Stale: " + string(f.stale_reason))
+        if not is_nothing(default(f["stale_reason"], nothing)) and f.status = "Stale" then
+            lines = append(lines, "Stale: " + string(f["stale_reason"]))
         end if
         lines = append(lines, "")
         lines = append(lines, f.body)

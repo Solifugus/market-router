@@ -57,7 +57,7 @@ library ops
 
     ' The program itself, from the command line: an administrator.
     function system_caller(via)
-        return { kind: "system", name: "system", actor: "system", role: "administrator", via: string(via), client: "" }
+        return { kind: "system", name: "system", actor: "system", role: "administrator", via: string(via), client: "", organization_id: 1 }
     end function
 
     ' The actor a bearer token stands for, or nothing.
@@ -66,11 +66,11 @@ library ops
         if token = "" then
             return nothing
         end if
-        row = store.one(db, "select id, kind, name, role, enabled from actor where token_hash = $1", [hex_encode(sha256(token))])
+        row = store.one(db, "select id, organization_id, kind, name, role, enabled from actor where token_hash = $1", [hex_encode(sha256(token))])
         if is_nothing(row) or number(row.enabled) != 1 then
             return nothing
         end if
-        return { kind: string(row.kind), name: string(row.name), actor: string(row.name), role: string(row.role), via: string(via), client: "", actor_id: row.id }
+        return { kind: string(row.kind), name: string(row.name), actor: string(row.name), role: string(row.role), via: string(via), client: "", actor_id: row.id, organization_id: row.organization_id }
     end function
 
     ' The bearer token of an HTTP request, or "".
@@ -117,31 +117,41 @@ library ops
 
     ' `perm` is the least permission the operation needs; `input` lists
     ' [field, type, required] with types integer, number, text, record and
-    ' integers (a list of whole numbers);
+    ' integers (a list of whole numbers); a read's `output` lists [field,
+    ' type, required] of its answer, a field that may be empty not required;
     ' `class` is design §10.2's: read, command, integration, event.
     function catalog()
         return [
             { name: "health.readiness", perm: "view", class: "read", handler: handlers_core.health_readiness, input: [],
+              output: [["schema_version", "number", true], ["code_version", "number", true], ["provider", "string", true], ["jobs", "record", true], ["active_contracts", "number", true], ["settings_problem", "string", true]],
               summary: "Whether the database is open and migrated, which provider is configured, and what is queued or running." },
             { name: "product.list", perm: "view", class: "read", handler: handlers_core.product_list, input: [],
+              output: [["products", "array", true]],
               summary: "Every product, with its latest version number and how many stages have been touched." },
             { name: "product.get", perm: "view", class: "read", handler: handlers_core.product_get, input: [["product_id", "integer", true]],
+              output: [["id", "number", true], ["slug", "string", true], ["name", "string", true], ["created_at", "number", true], ["created_by", "string", true], ["versions", "array", true], ["stages", "array", true], ["brief", "string", true]],
               summary: "One product: its versions, its latest brief and the state of each of the twelve stages." },
             { name: "product.create", perm: "analyze", class: "command", handler: handlers_core.product_create, input: [["name", "text", true], ["brief", "text", true], ["label", "text", false]],
               summary: "Create a product from a name and the creator's brief. Version 1 is a draft; every stage starts Not Started." },
             { name: "stage.status", perm: "view", class: "read", handler: handlers_core.stage_status, input: [["product_id", "integer", true], ["stage_no", "integer", true]],
+              output: [["product_id", "number", true], ["stage_no", "number", true], ["key", "string", true], ["name", "string", true], ["status", "string", true], ["stale_reason", "string", false], ["stale_source_kind", "string", false], ["stale_source_id", "number", false], ["last_run_id", "number", false], ["last_run", "record", false], ["contract_version_id", "number", false], ["contract_version_no", "number", false], ["updated_at", "number", true]],
               summary: "One stage of one product: status, stale reason, active contract version and last run." },
             { name: "stage.run", perm: "analyze", class: "command", handler: handlers_core.stage_run, input: [["product_id", "integer", true], ["stage_no", "integer", true], ["idempotency_key", "text", false], ["provider", "text", false], ["budget_usd", "text", false]],
               summary: "Queue a run of a stage against its active contract. Returns at once with the run id; poll run.status." },
             { name: "run.status", perm: "view", class: "read", handler: handlers_core.run_status, input: [["run_id", "integer", true]],
+              output: [["id", "number", true], ["product_id", "number", true], ["product_version_id", "number", true], ["stage_no", "number", true], ["contract_version_id", "number", true], ["status", "string", true], ["finished", "boolean", true], ["idempotency_key", "string", false], ["requested_by", "string", true], ["via", "string", true], ["provider", "string", true], ["budget_usd", "string", true], ["cost_usd", "string", false], ["summary", "string", false], ["failure", "string", false], ["created_at", "number", true], ["started_at", "number", false], ["finished_at", "number", false], ["model_runs", "array", true]],
               summary: "A run's status, provider, cost and model attempts; finished is true once it has ended, and failure says why it failed." },
             { name: "run.list", perm: "view", class: "read", handler: handlers_core.run_list, input: [["product_id", "integer", true], ["limit", "integer", false]],
+              output: [["runs", "array", true]],
               summary: "The most recent runs of a product." },
             { name: "finding.list", perm: "view", class: "read", handler: handlers_core.finding_list, input: [["product_id", "integer", true], ["stage_no", "integer", false], ["status", "text", false], ["kind", "text", false]],
+              output: [["findings", "array", true]],
               summary: "A product's findings, optionally one stage, status or kind, each with its evidence count." },
             { name: "finding.get", perm: "view", class: "read", handler: handlers_core.finding_get, input: [["finding_id", "integer", true]],
+              output: [["id", "number", true], ["product_id", "number", true], ["product_version_id", "number", true], ["stage_no", "number", true], ["stage_run_id", "number", false], ["contract_version_id", "number", false], ["kind", "string", true], ["category", "string", true], ["key", "string", true], ["title", "string", true], ["body", "string", true], ["confidence", "number", false], ["status", "string", true], ["status_reason", "string", false], ["stale_reason", "string", false], ["superseded_by", "number", false], ["created_by", "string", true], ["created_at", "number", true], ["updated_at", "number", true], ["evidence", "array", true], ["links", "array", true], ["decisions", "array", true]],
               summary: "One finding with its evidence, links and decisions." },
             { name: "contract.get", perm: "view", class: "read", handler: handlers_core.contract_get, input: [["stage_no", "integer", true]],
+              output: [["stage_no", "number", true], ["active", "record", false], ["versions", "array", true]],
               summary: "A stage's active contract version and its version history." },
             { name: "product.revise", perm: "analyze", class: "command", handler: handlers_core.product_revise, input: [["product_id", "integer", true], ["brief", "text", true], ["label", "text", false]],
               summary: "A new draft version of a product from a revised brief. An older unapproved draft is superseded." },
@@ -161,17 +171,22 @@ library ops
             { name: "contract.activate", perm: "administer", class: "command", handler: handlers_admin.contract_activate, input: [["contract_version_id", "integer", true]],
               summary: "Make a draft the stage's active contract; the former active version is archived." },
             { name: "event.recent", perm: "view", class: "event", handler: handlers_admin.event_recent, input: [["since_id", "integer", false], ["limit", "integer", false]],
+              output: [["events", "array", true], ["last_id", "number", true]],
               summary: "Events after since_id, oldest first, and last_id to ask from next time." },
             { name: "audit.recent", perm: "administer", class: "read", handler: handlers_admin.audit_recent, input: [["since_id", "integer", false], ["limit", "integer", false]],
+              output: [["audit", "array", true], ["last_id", "number", true]],
               summary: "Audit records after since_id, oldest first: who attempted which change, through what, with what outcome." },
             { name: "actor.list", perm: "administer", class: "read", handler: handlers_admin.actor_list, input: [],
+              output: [["actors", "array", true]],
               summary: "Every actor that can hold a token, with its role and whether it is enabled." },
             { name: "actor.create", perm: "administer", class: "command", handler: handlers_admin.actor_create, input: [["name", "text", true], ["role", "text", true], ["kind", "text", false]],
               summary: "A new person or machine with a role. Answers its bearer token, once; only the token's hash is kept." },
             { name: "actor.disable", perm: "administer", class: "command", handler: handlers_admin.actor_disable, input: [["actor_id", "integer", true]],
               summary: "Stop an actor's token working. Not oneself, and not the last enabled administrator." },
             { name: "actor.enable", perm: "administer", class: "command", handler: handlers_admin.actor_enable, input: [["actor_id", "integer", true]],
-              summary: "Let a disabled actor's token work again." }
+              summary: "Let a disabled actor's token work again." },
+            { name: "actor.rotate_token", perm: "view", class: "command", handler: handlers_admin.actor_rotate_token, input: [["actor_id", "integer", true]],
+              summary: "A new bearer token for an actor, answered once; the old one stops working. Anyone may rotate their own; another's needs administer." }
         ]
     end function
 
@@ -208,6 +223,12 @@ library ops
         end if
         cfg = config.build()
         db = store.connect(cfg)
+        outside = ops._outside(db, caller, checked.input)
+        if outside != "" then
+            r = ops._audited(db, caller, t, checked.input, result.not_found(outside))
+            store.close(db)
+            return r
+        end if
         on error goto next
         r = t.handler(db, caller, checked.input)
         e = error
@@ -219,6 +240,34 @@ library ops
         r = ops._audited(db, caller, t, checked.input, r)
         store.close(db)
         return r
+    end function
+
+    ' The organization a caller acts in; the program itself and a test's
+    ' hand-made caller act in the installation's first.
+    function org_of(caller)
+        return number(default(caller["organization_id"], 1))
+    end function
+
+    ' An id in the input that belongs to another organization reads as not
+    ' found, so one tenant cannot learn what another holds (design §13.2).
+    ' Answers "" when every id is the caller's.
+    function _outside(db, caller, input)
+        org = ops.org_of(caller)
+        checks = [["product_id", "select organization_id as o from product where id = $1"],
+                  ["product_version_id", "select p.organization_id as o from product_version v inner join product p on p.id = v.product_id where v.id = $1"],
+                  ["run_id", "select p.organization_id as o from stage_run r inner join product p on p.id = r.product_id where r.id = $1"],
+                  ["finding_id", "select p.organization_id as o from finding f inner join product p on p.id = f.product_id where f.id = $1"],
+                  ["into", "select p.organization_id as o from finding f inner join product p on p.id = f.product_id where f.id = $1"],
+                  ["actor_id", "select organization_id as o from actor where id = $1"]]
+        for each c in checks
+            if has(input, c[0]) then
+                row = store.one(db, c[1], [input[c[0]]])
+                if not is_nothing(row) and number(row.o) != org then
+                    return "no " + replace(replace(c[0], "_id", ""), "_", " ") + " " + string(input[c[0]])
+                end if
+            end if
+        end for
+        return ""
     end function
 
     ' Every attempt at a change by a known caller leaves one audit row, with
@@ -270,6 +319,8 @@ library ops
             else if f[1] = "text" then
                 if not is_string(v) then
                     errors = append(errors, f[0] + " is text")
+                else if len(v) > ops.max_text() then
+                    errors = append(errors, f[0] + " is longer than " + string(ops.max_text()) + " characters")
                 else
                     out[f[0]] = v
                 end if
@@ -305,6 +356,12 @@ library ops
             end if
         end for
         return { input: out, errors: errors }
+    end function
+
+    ' The longest text any input field takes: a brief or a contract is well
+    ' under it, and nothing larger belongs in one request.
+    function max_text()
+        return 200000
     end function
 
     function _subject_kind(name)

@@ -37,6 +37,7 @@ library config
             web_sources: "on",
             excerpt_chars: "500",
             embed_model: "",
+            max_request_bytes: "1048576",
             budget_judgment: "2.00",
             budget_bulk: "0.50",
             budget_research: "5.00"
@@ -126,6 +127,7 @@ library config
             web_sources: lower(s.web_sources) != "off",
             excerpt_chars: number(s.excerpt_chars),
             embed_model: s.embed_model,
+            max_request_bytes: number(s.max_request_bytes),
             budgets: { judgment: s.budget_judgment, bulk: s.budget_bulk, research: s.budget_research },
             problem: s.problem
         }

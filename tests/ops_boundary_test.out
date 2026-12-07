@@ -23,8 +23,9 @@ actor.list (administer, read): viewer=refused analyst=refused reviewer=refused a
 actor.create (administer, command): viewer=refused analyst=refused reviewer=refused administrator=pass
 actor.disable (administer, command): viewer=refused analyst=refused reviewer=refused administrator=pass
 actor.enable (administer, command): viewer=refused analyst=refused reviewer=refused administrator=pass
+actor.rotate_token (view, command): viewer=pass analyst=pass reviewer=pass administrator=pass
 mismatches: []
-viewer refused on every command: true (13 of 13)
+viewer refused on every command but its own token's rotation: true (13 of 13)
 viewer refused through MCP: 13 of 13
 no role: forbidden
 nobody: unauthenticated

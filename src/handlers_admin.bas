@@ -34,13 +34,13 @@ library handlers_admin
     ' What changed since `since_id`, and the id to ask from next time.
     function event_recent(db, caller, input)
         since = number(default(input["since_id"], 0))
-        rows = audit.events_since(db, since, handlers_admin._limit(input))
+        rows = audit.events_since(db, number(default(caller["organization_id"], 1)), since, handlers_admin._limit(input))
         return result.ok({ events: rows, last_id: rows[count(rows) - 1].id if count(rows) > 0 else since })
     end function
 
     function audit_recent(db, caller, input)
         since = number(default(input["since_id"], 0))
-        rows = audit.recent(db, since, handlers_admin._limit(input))
+        rows = audit.recent(db, number(default(caller["organization_id"], 1)), since, handlers_admin._limit(input))
         return result.ok({ audit: rows, last_id: rows[count(rows) - 1].id if count(rows) > 0 else since })
     end function
 
@@ -56,7 +56,7 @@ library handlers_admin
     end function
 
     function actor_list(db, caller, input)
-        return result.ok({ actors: store.query(db, "select id, kind, name, role, enabled, created_at from actor order by id") })
+        return result.ok({ actors: store.query(db, "select id, kind, name, role, enabled, created_at from actor where organization_id = $1 order by id", [number(default(caller["organization_id"], 1))]) })
     end function
 
     ' A new actor and its bearer token. The token is answered here once and
@@ -79,7 +79,7 @@ library handlers_admin
         end if
         token = secure_token(43)
         on error goto next
-        id = store.insert_row(db, "insert into actor (organization_id, kind, name, role, token_hash, enabled, created_at) values (1, $1, $2, $3, $4, 1, $5)", [kind, name, input.role, hex_encode(sha256(token)), store.now_epoch()])
+        id = store.insert_row(db, "insert into actor (organization_id, kind, name, role, token_hash, enabled, created_at) values ($1, $2, $3, $4, $5, 1, $6)", [number(default(caller["organization_id"], 1)), kind, name, input.role, hex_encode(sha256(token)), store.now_epoch()])
         e = error
         if e then
             if store.refusal_code(e) = "DUPLICATE" then
@@ -112,6 +112,21 @@ library handlers_admin
         end if
         store.exec(db, "update actor set enabled = 0 where id = $1", [a.id])
         return result.ok({ actor_id: a.id, name: a.name, enabled: false })
+    end function
+
+    ' A new token for an actor, answered once; the old one stops working at
+    ' once. Anyone may rotate their own; another actor's needs administer.
+    function actor_rotate_token(db, caller, input)
+        a = store.one(db, "select id, name from actor where id = $1", [input.actor_id])
+        if is_nothing(a) then
+            return result.not_found("no actor " + string(input.actor_id))
+        end if
+        if number(default(caller["actor_id"], 0)) != a.id and string(default(caller["role"], "")) != "administrator" then
+            return result.denied("forbidden", "administer")
+        end if
+        token = secure_token(43)
+        store.exec(db, "update actor set token_hash = $1 where id = $2", [hex_encode(sha256(token)), a.id])
+        return result.ok({ actor_id: a.id, name: a.name, token: token })
     end function
 
     function actor_enable(db, caller, input)

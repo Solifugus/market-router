@@ -345,3 +345,25 @@ that repository's own process.
 - **Workaround:** `identity.platforms()` lists shared hosts whose domain
   gives no key (the name key decides), and the Stage 9 contract asks for the
   organization's own domain.
+
+## 2026-12-07 — CC — while: declaring outputs for the read tools (M8)
+- **Type:** language-surprise
+- **Severity:** low
+- **What:** a `tools.define` output field is checked with the parameter type
+  predicates, so a field whose value is `nothing` fails "should be a string"
+  even when the field is declared not required; there is no nullable type.
+  Most of our read answers have nullable top-level fields.
+- **Workaround:** the MCP edge leaves a top-level field with no value out of
+  the answer, and such fields are declared not required. The GUI then met
+  absent fields where it had met nulls, and `is_nothing(r["x"])` is false
+  for an absent field (it is `unknown`): its reads became
+  `default(r["x"], nothing)` (agent stumble, RULES card item 11).
+
+## 2026-12-07 — CC — while: proving a third-party MCP client (M8)
+- **Type:** doc-gap
+- **Severity:** low
+- **Status:** the 2026-12-06 entry "no third-party MCP client has been
+  proven against a gBASIC server" is answered for this server: Claude Code
+  (`claude -p --mcp-config`, HTTP transport, bearer header) listed the tools,
+  created a product and read two others, with no denials once the tools were
+  in `--allowedTools`.

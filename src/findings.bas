@@ -169,7 +169,7 @@ library findings
         end for
         store.exec(db, "update stage_run set status = 'done', summary = $1, finished_at = $2 where id = $3", [summary, t, run.id])
         stages.set_status(db, run.product_id, run.stage_no, stage_status, run.id)
-        event_id = store.insert_row(db, "insert into event (kind, subject_kind, subject_id, payload_json, at) values ($1, 'stage_run', $2, $3, $4)", ["stage.needs_review" if stage_status = "Needs Review" else "stage.blocked", run.id, json_encode({ product_id: run.product_id, stage_no: run.stage_no, findings: made }), t])
+        event_id = audit.emit(db, "stage.needs_review" if stage_status = "Needs Review" else "stage.blocked", "stage_run", run.id, { product_id: run.product_id, stage_no: run.stage_no, findings: made })
         e = error
         if e then
             store.rollback(db)

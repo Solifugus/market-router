@@ -27,16 +27,38 @@ The service token is written to `state/service.token` (mode 0600). Any MCP
 client presents it as `Authorization: Bearer <token>`; `health.readiness`
 needs only the view permission.
 
+Any MCP client can use it. Claude Code, for one, with a config file naming
+the server and the token (nothing is added to your Claude settings):
+
+    {"mcpServers": {"market-router": {"type": "http",
+      "url": "http://127.0.0.1:7420/mcp",
+      "headers": {"Authorization": "Bearer <token>"}}}}
+
+    claude -p --mcp-config mcp.json --strict-mcp-config \
+      --allowedTools "mcp__market-router__product_list,mcp__market-router__health_readiness" \
+      "List the products and say which provider runs the stages."
+
+Checked on 2026-12-07: Claude Code created a product and read
+`health_readiness` and `product_list` through the tools, in 5 turns. The
+tools, their inputs and the read operations' outputs are in `docs/ops.md`;
+resources are `market-router://health`, `market-router://products`,
+`market-router://products/{product_id}` and
+`market-router://products/{product_id}/stages/{stage_no}`.
+`gbasic src/main.bas rotate-token` replaces the local token.
+
 Settings live in `~/.config/market-router/settings.md` (YAML front matter;
 see `config.defaults()` in `src/config.bas` for the names) or the environment
 as `MARKET_ROUTER_<NAME>`; `MARKET_ROUTER_STATE` names the state directory.
 
 ## Status
 
-Phase A (M0 spikes, M1 walking skeleton) is built: a product is created from a
-brief, Stage 1 runs on the mock provider through the run pump, and its
-findings and evidence are read back through the catalog, in-process MCP and
-MCP over loopback. See `docs/plan.md` for what comes next.
+Built through M8 (`docs/plan.md`): the service and its catalog of 26
+operations, the run engine on Claude Code (the default) and Ollama, Stages
+1-7 and 9 with web research under a source policy (`docs/source_policy.md`),
+the stale wave, identity resolution and rejections that stay down without
+cause, the desktop workbench (`make gui`), and the MCP surface with output
+schemas, resource templates and organization scoping. Reports (M9) and the
+WorkSplicer handoff (M10) are next.
 
 ## License
 

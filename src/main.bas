@@ -90,6 +90,7 @@ end function
 function usage()
     print "usage: gbasic src/main.bas init | serve [--port N] [--address A] | seed-contracts | ops-doc | check | actor-add NAME ROLE [--kind person|machine]"
     print "       gbasic src/main.bas run-stage --brief FILE [--name NAME] [--stage N] [--provider P]"
+    print "       gbasic src/main.bas rotate-token     a new local administrator token in the token file"
     return 64
 end function
 
@@ -203,6 +204,16 @@ program main( args )
         print "actor:  " + r.data.name + " (" + r.data.kind + ", " + r.data.role + ")"
         print "token:  " + r.data.token
         print "The token is shown once; only its hash is kept."
+        exit(0)
+    else if command = "rotate-token" then
+        report_prepare(cfg, false)
+        db = store.connect(cfg)
+        me = ops.caller_for_token(db, bootstrap.local_token(cfg), "cli")
+        store.close(db)
+        r = ops.call(ops.system_caller("cli"), "actor.rotate_token", { actor_id: me.actor_id })
+        f{file} = cfg.token_path
+        write(f, r.data.token + chr(10))
+        print "rotated the token of " + r.data.name + " in " + cfg.token_path + "; the old one no longer works"
         exit(0)
     else if command != "serve" and command != "run-stage" then
         exit(usage())

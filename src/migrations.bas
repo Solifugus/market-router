@@ -8,7 +8,7 @@
 library migrations
 
     function version()
-        return 4
+        return 5
     end function
 
     function steps()
@@ -16,7 +16,8 @@ library migrations
             { version: 1, name: "skeleton", statements: migrations._v1() },
             { version: 2, name: "research", statements: migrations._v2() },
             { version: 3, name: "turns", statements: ["alter table model_run add column turns integer"] },
-            { version: 4, name: "opportunities", statements: migrations._v4() }
+            { version: 4, name: "opportunities", statements: migrations._v4() },
+            { version: 5, name: "event organization", statements: ["alter table event add column organization_id integer", "update event set organization_id = 1"] }
         ]
     end function
 

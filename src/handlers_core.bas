@@ -27,7 +27,7 @@ library handlers_core
     ' ---- products ----------------------------------------------------------
 
     function product_list(db, caller, input)
-        rows = store.query(db, "select p.id, p.slug, p.name, p.created_at, (select max(version_no) from product_version v where v.product_id = p.id) as version_no, (select count(*) from stage_state s where s.product_id = p.id and s.status != 'Not Started') as stages_touched from product p order by p.id")
+        rows = store.query(db, "select p.id, p.slug, p.name, p.created_at, (select max(version_no) from product_version v where v.product_id = p.id) as version_no, (select count(*) from stage_state s where s.product_id = p.id and s.status != 'Not Started') as stages_touched from product p where p.organization_id = $1 order by p.id", [number(default(caller["organization_id"], 1))])
         return result.ok({ products: rows })
     end function
 
@@ -62,7 +62,7 @@ library handlers_core
         t = store.now_epoch()
         store.begin(db)
         on error goto next
-        product_id = store.insert_row(db, "insert into product (organization_id, slug, name, created_at, created_by) values (1, $1, $2, $3, $4)", [slug, name, t, string(caller.actor)])
+        product_id = store.insert_row(db, "insert into product (organization_id, slug, name, created_at, created_by) values ($1, $2, $3, $4, $5)", [number(default(caller["organization_id"], 1)), slug, name, t, string(caller.actor)])
         version_id = store.insert_row(db, "insert into product_version (product_id, version_no, label, brief, status, created_at) values ($1, 1, $2, $3, 'draft', $4)", [product_id, string(default(input["label"], "")), brief, t])
         stages.init_states(db, product_id)
         e = error

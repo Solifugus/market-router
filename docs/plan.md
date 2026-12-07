@@ -216,12 +216,21 @@ skeleton-first: a thin running whole before any part is thick.
   which led to ignoring platform domains. Embeddings are stored and searched
   but not yet computed: nothing calls Ollama for them.
 
-### M8 — MCP parity and hardening
+### M8 — MCP parity and hardening ✅ DONE
 - Resource templates (`market-router://products/{id}/stages/{no}`), `output`
   schemas on read ops, token rotation, `organization_id` scoping on every
   list, request-size and timeout checks; a manual `claude mcp add` check
   recorded in README.
 - **Accept:** `mcp_surface_test` lists tools against `ops.catalog()`.
+- **Delivered.** 2026-12-07. 26 operations (`actor.rotate_token` added), 12
+  reads with declared outputs, two resource templates, organization scoping
+  on every id and list, a 1 MiB request limit and a 200 000-character text
+  limit, `main.bas rotate-token`. `mcp_surface_test` (23 golden tests in
+  all) checks every tool against the catalog, calls every read over MCP so a
+  real answer that did not fit its output would fail, reads both templates,
+  and shows a second organization seeing none of the first's products,
+  findings, runs or events. Claude Code itself was run as an MCP client of
+  the service and created and read through the tools (README).
 
 ## Phase E — Outputs
 

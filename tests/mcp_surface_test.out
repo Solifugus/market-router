@@ -1,0 +1,43 @@
+-- tools against the catalog
+published 26 of 26; 12 declare an output; problems: []
+-- every read answers what it declares
+health_readiness {}: ok, 6 fields
+product_list {}: ok, 1 fields
+product_get {"product_id":1}: ok, 8 fields
+stage_status {"product_id":1,"stage_no":1}: ok, 10 fields
+stage_status {"product_id":1,"stage_no":2}: ok, 8 fields
+run_status {"run_id":1}: ok, 17 fields
+run_list {"product_id":1}: ok, 1 fields
+finding_list {"product_id":1}: ok, 1 fields
+finding_get {"finding_id":1}: ok, 19 fields
+contract_get {"stage_no":1}: ok, 3 fields
+contract_get {"stage_no":8}: ok, 2 fields
+event_recent {}: ok, 2 fields
+audit_recent {}: ok, 2 fields
+actor_list {}: ok, 1 fields
+-- resource templates
+template market-router://products/{product_id} (product)
+template market-router://products/{product_id}/stages/{stage_no} (stage)
+stage 1: Needs Review, 16 findings, application/json
+product 1: dbman
+market-router://products/99: error -32603
+market-router://products/x/stages/1: error -32603
+market-router://products/1/stages/13: error -32603
+-- organizations
+products: 0
+product 1: no product 1
+finding 1: no finding 1
+run 1: no run 1
+revise product 1: no product 1
+events: 0; home events: 1
+partner product: 2; the home list still has 1
+home admin sees partner product: not_found
+partner audit: 2 rows, ["product.revise not_found","product.create ok"]
+-- tokens
+vic rotates wes: forbidden
+vic rotates own: ok; old token works false, new works true
+admin rotates wes: ok
+partner rotates wes: no actor 3
+-- limits
+a 200001-character brief: brief is longer than 200000 characters
+a request over 1048576 bytes: 413 too_large

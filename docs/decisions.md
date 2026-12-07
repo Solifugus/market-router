@@ -64,6 +64,24 @@ rewritten, not narrated.
 - **Tokens.** `actor.create` (or `main.bas actor-add`) answers a new actor's
   bearer token once; the database keeps its SHA-256 hex. An actor cannot
   disable itself, and the last enabled administrator cannot be disabled.
+  `actor.rotate_token` replaces a token at once: anyone may rotate their own
+  (the one command a viewer may run), another actor's needs administer.
+  `main.bas rotate-token` rotates the local administrator's token file.
+- **Organizations scope everything** (design §13.2). A caller carries its
+  actor's `organization_id`; an id in any input belonging to another
+  organization answers `not_found`, exactly as a missing one does, and every
+  list (products, actors, audit, events) is filtered to the caller's. Events
+  record the organization of the product they concern (migration 5).
+  Contracts are the installation's, shared by all.
+- **What MCP publishes.** Every read declares its output (`output` in the
+  catalog); the stdlib checks each answer against it. A top-level field with
+  no value is left out of the answer rather than sent as null, so a field
+  that may be empty is declared not required. No answer has a top-level
+  `error` field (the stdlib reads one as a failed call).
+- **Limits.** A request body over `max_request_bytes` (1 MiB) is refused with
+  413 before anything reads it; a text input over 200 000 characters is
+  invalid. No request handler waits on anything but the database, so no
+  per-request timeout is needed (§6.5).
 
 ## Versions and decisions
 

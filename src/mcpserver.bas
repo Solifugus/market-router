@@ -43,7 +43,12 @@ library mcpserver
                 { uri: "market-router://products", name: "products", mime: "application/json", fn: mcpserver._resource,
                   describe: "Every product with its latest version." }
             ],
-            templates: [],
+            templates: [
+                { uri: "market-router://products/{product_id}", name: "product", mime: "application/json", fn: mcpserver._template,
+                  describe: "One product: its versions, latest brief and the state of each stage." },
+                { uri: "market-router://products/{product_id}/stages/{stage_no}", name: "stage", mime: "application/json", fn: mcpserver._template,
+                  describe: "One stage of one product: its status and its findings." }
+            ],
             prompts: []
         })
     end function
@@ -70,7 +75,15 @@ library mcpserver
             mutates = [area]
         end if
         describe = t.summary + " Needs the " + t.perm + " permission."
-        return { name: mcpserver.mcp_name(t.name), describe: describe, fn: mcpserver._tool, params: params, reads: reads, mutates: mutates }
+        e = { name: mcpserver.mcp_name(t.name), describe: describe, fn: mcpserver._tool, params: params, reads: reads, mutates: mutates }
+        if has(t, "output") then
+            out = []
+            for each o in t.output
+                out = append(out, { name: o[0], type: o[1], required: o[2], describe: o[0] })
+            end for
+            e.output = out
+        end if
+        return e
     end function
 
     ' Every tool. `this` is the stdlib entry being served; the caller is the
@@ -85,7 +98,7 @@ library mcpserver
     ' branch on it and a model can still read it.
     function _answer(r)
         if r.ok then
-            return r.data
+            return mcpserver._present(r.data)
         end if
         message = r.message
         if r.outcome = "forbidden" then
@@ -96,12 +109,50 @@ library mcpserver
         return { error: json_encode({ outcome: r.outcome, message: message, needed: r.needed, errors: r.errors }) }
     end function
 
+    ' An answer as MCP carries it: a top-level field with no value is left
+    ' out rather than sent as null, which is what a declared output that may
+    ' be empty means (the stdlib checks a present field's type).
+    function _present(data)
+        if not is_record(data) then
+            return data
+        end if
+        out = {}
+        for each k in keys(data)
+            if not is_nothing(data[k]) and not is_unknown(data[k]) then
+                out[k] = data[k]
+            end if
+        end for
+        return out
+    end function
+
     function _resource(parts)
         c = principal()
         if this.name = "health" then
             return mcpserver._data(ops.call(c, "health.readiness", {}))
         end if
         return mcpserver._data(ops.call(c, "product.list", {}))
+    end function
+
+    ' A template's {parts} arrive as text; a part that is not a whole number
+    ' is not found, as a missing product is.
+    function _template(parts)
+        c = principal()
+        pid = mcpserver._whole(parts["product_id"])
+        if this.name = "product" then
+            return mcpserver._data(ops.call(c, "product.get", { product_id: pid }))
+        end if
+        no = mcpserver._whole(parts["stage_no"])
+        st = mcpserver._data(ops.call(c, "stage.status", { product_id: pid, stage_no: no }))
+        st.findings = mcpserver._data(ops.call(c, "finding.list", { product_id: pid, stage_no: no })).findings
+        return mcpserver._present(st)
+    end function
+
+    function _whole(text)
+        t = trim(string(default(text, "")))
+        if is_unknown(match(t, "^[0-9]{1,9}$")) then
+            return 0
+        end if
+        return number(t)
     end function
 
     function _data(r)
@@ -139,6 +190,12 @@ library mcpserver
     ' POST, GET and DELETE on /mcp. Who is asking is settled first; the
     ' protocol, sessions and Origin are the library's.
     function answer_http(cfg, req)
+        size = byte_count(string(default(req["body"], "")))
+        if size > cfg.max_request_bytes then
+            h = {}
+            h["content-type"] = "application/json"
+            return { status: 413, headers: h, body: json_encode({ error: "too_large", message: "A request is at most " + string(cfg.max_request_bytes) + " bytes; this one is " + string(size) + "." }) }
+        end if
         who = ops.http_caller(req)
         if is_nothing(who) then
             h = {}

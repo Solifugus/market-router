@@ -425,7 +425,7 @@ function poll()
         done = G.run_id
         G.run_id = 0
         show_stage(G.stage_no)
-        say("Run " + string(done) + " " + s.data.status + (": " + string(s.data.failure) if not is_nothing(s.data.failure) else "") + ".")
+        say("Run " + string(done) + " " + s.data.status + (": " + string(s.data["failure"]) if not is_nothing(default(s.data["failure"], nothing)) else "") + ".")
     else
         say("Run " + string(G.run_id) + " " + s.data.status + "…")
     end if

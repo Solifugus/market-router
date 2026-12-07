@@ -29,4 +29,5 @@ Generated from `ops.catalog()` by `make ops-doc`; do not edit. MCP publishes eac
 | `actor.create` | `actor_create` | command | administer | name:text, role:text, kind:text? | A new person or machine with a role. Answers its bearer token, once; only the token's hash is kept. |
 | `actor.disable` | `actor_disable` | command | administer | actor_id:integer | Stop an actor's token working. Not oneself, and not the last enabled administrator. |
 | `actor.enable` | `actor_enable` | command | administer | actor_id:integer | Let a disabled actor's token work again. |
+| `actor.rotate_token` | `actor_rotate_token` | command | view | actor_id:integer | A new bearer token for an actor, answered once; the old one stops working. Anyone may rotate their own; another's needs administer. |
 

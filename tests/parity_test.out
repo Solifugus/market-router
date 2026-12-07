@@ -16,4 +16,4 @@ approve_version (Ctrl+Shift+V): product_version.approve, product.get as product_
 actions naming an operation the catalog lacks: []
 GUI and server spell tools alike: true
 commands the workbench reaches: product.create, stage.run, product.revise, product_version.approve, run.cancel, finding.decide
-commands with no GUI action yet: finding.propose, contract.draft, contract.update_draft, contract.activate, actor.create, actor.disable, actor.enable
+commands with no GUI action yet: finding.propose, contract.draft, contract.update_draft, contract.activate, actor.create, actor.disable, actor.enable, actor.rotate_token
