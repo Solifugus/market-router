@@ -7,6 +7,7 @@ set -u
 cd "$(dirname "$0")/.." || exit 2
 export QT_QPA_PLATFORM=offscreen
 export MARKET_ROUTER_SETTINGS=/nonexistent/settings.md
+export MARKET_ROUTER_PROVIDER=mock
 pass=0
 fail=0
 for bas in tests/*_test.bas; do

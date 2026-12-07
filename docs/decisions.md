@@ -122,6 +122,12 @@ rewritten, not narrated.
   `retry_backoff × 2^(attempt−1)` seconds; a provider's own refusal (budget,
   max turns, 4xx) and the run timeout are not. Every attempt is a `model_run`
   row with its answer, four token counts, cost and actual model.
+- **Claude Code is the default provider for every task class.** The analysis
+  is judgment-heavy and the operator's subscription carries a stronger model
+  than the local hardware does, so `provider` defaults to `claude-code` and
+  the bulk rung is not moved to Ollama by default. Ollama stays configured
+  for an operator who sets `provider_bulk`, and for embeddings (M7).
+  `tests/run.sh` sets `MARKET_ROUTER_PROVIDER=mock`.
 - **Settings for the ladder** are `provider_<class>` and `model_<class>` for
   `judgment`, `bulk` and `research`; empty falls back to `provider` and that
   provider's own model setting. `claude_command` names the CLI (tests point it
