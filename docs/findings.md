@@ -262,3 +262,15 @@ that repository's own process.
   cache write, so `tokens_input` alone understates what was sent.
 - **Workaround:** all four counts are stored on `model_run`; read input as the
   sum of input, cache read and cache write.
+
+## 2026-12-06 — CC — while: testing the JSON Schema validator (M4, agent stumble)
+- **Type:** agent-stumble
+- **Severity:** medium
+- **What:** M1's `jsonschema.bas` tested `s["additionalProperties"] = false`; on a
+  schema without that key the read is `unknown`, the comparison is `unknown`,
+  and `else if` raised "unknown cannot be used as a condition" on the first
+  extra field. Every shipped contract sets the key, so no run met it; a new
+  contract would have crashed its run in validation. RULES card item 10, met
+  anyway.
+- **Workaround:** `default(s["additionalProperties"], true) = false`;
+  `jsonschema_test` pins the open-object case.

@@ -116,7 +116,8 @@ library ops
     ' ---- the catalog ---------------------------------------------------------
 
     ' `perm` is the least permission the operation needs; `input` lists
-    ' [field, type, required] with types integer, number, text and record;
+    ' [field, type, required] with types integer, number, text, record and
+    ' integers (a list of whole numbers);
     ' `class` is design §10.2's: read, command, integration, event.
     function catalog()
         return [
@@ -149,10 +150,10 @@ library ops
             { name: "run.cancel", perm: "analyze", class: "command", handler: handlers_core.run_cancel, input: [["run_id", "integer", true]],
               summary: "Cancel a run. A queued run ends at once; a running one is flagged and the pump stops it." },
             { name: "finding.propose", perm: "analyze", class: "command", handler: handlers_review.finding_propose,
-              input: [["product_id", "integer", true], ["stage_no", "integer", true], ["kind", "text", true], ["title", "text", true], ["body", "text", true], ["category", "text", false], ["key", "text", false], ["confidence", "number", false]],
-              summary: "A person states a finding: fact, inference, prediction, decision or unknown. It is Proposed until decided." },
+              input: [["product_id", "integer", true], ["stage_no", "integer", true], ["kind", "text", true], ["title", "text", true], ["body", "text", true], ["category", "text", false], ["key", "text", false], ["confidence", "number", false], ["depends_on", "integers", false]],
+              summary: "A person states a finding: fact, inference, prediction, decision or unknown, resting on the findings in depends_on. It is Proposed until decided." },
             { name: "finding.decide", perm: "review", class: "command", handler: handlers_review.finding_decide, input: [["finding_id", "integer", true], ["action", "text", true], ["reason", "text", false]],
-              summary: "Decide a finding: approve, approve_public, reject, postpone or withdraw. Reject and withdraw need a reason." },
+              summary: "Decide a finding: approve, approve_public, reject, postpone, withdraw, request_evidence, mark_uncertain or return_to_stage (which marks it and what rests on it Stale). All but approve, approve_public and postpone need a reason." },
             { name: "contract.draft", perm: "analyze", class: "command", handler: handlers_admin.contract_draft, input: [["stage_no", "integer", true]],
               summary: "A draft cloned from a stage's active contract, or the draft already open." },
             { name: "contract.update_draft", perm: "analyze", class: "command", handler: handlers_admin.contract_update_draft, input: [["contract_version_id", "integer", true], ["body_md", "text", true]],
@@ -277,6 +278,24 @@ library ops
                     errors = append(errors, f[0] + " is a record")
                 else
                     out[f[0]] = v
+                end if
+            else if f[1] = "integers" then
+                whole = is_array(v)
+                if whole then
+                    for each n in v
+                        if not is_number(n) or type(n) = "boolean" or floor(n) != n then
+                            whole = false
+                        end if
+                    end for
+                end if
+                if not whole then
+                    errors = append(errors, f[0] + " is a list of whole numbers")
+                else
+                    ids = []
+                    for each n in v
+                        ids = append(ids, round(n))
+                    end for
+                    out[f[0]] = ids
                 end if
             end if
         end for

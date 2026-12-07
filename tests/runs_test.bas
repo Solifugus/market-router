@@ -140,5 +140,5 @@ store.close(db)
 ' What each child was given: the flags, the budget left, stdin, no API key.
 for each line in split(trim(read(log)), chr(10))
     e = decode(line)
-    print "child " + e.mode + ": p=" + string(e.p) + " schema=" + string(e.schema) + " tools='" + e.tools + "' turns=" + e.max_turns + " budget=" + e.budget + " model=" + e.model + " stdin>1000=" + string(e.stdin_chars > 1000) + " key_unset=" + string(e.api_key_unset)
+    print "child " + e.mode + ": p=" + string(e.p) + " schema=" + string(e.schema) + " tools='" + e.tools + "' turns=" + e.max_turns + " budget=" + e.budget + " model=" + e.model + " stdin>1000=" + string(e.stdin_chars > 1000) + " corrective=" + string(e.corrective) + " key_unset=" + string(e.api_key_unset)
 end for

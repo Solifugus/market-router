@@ -1,0 +1,13 @@
+run 1: {"findings":16,"evidence":16,"supersedes":0,"decisions":0}
+run 2: {"findings":19,"evidence":19,"supersedes":3,"decisions":3}
+  multi-engine: #2 Proposed run 2 ev 1
+  beta: #10 Approved Internally run 1 ev 1, #18 Proposed run 2 ev 1
+  dbeaver: #11 Rejected run 1 ev 1, #19 Proposed run 2 ev 1
+  large-files: #3 Postponed run 1 ev 1, #17 Proposed run 2 ev 1
+  approved row unchanged: true
+  links of beta's new row: [{"from_id":18,"to_id":10,"relation":"supersedes"}]
+run 3: {"findings":19,"evidence":19,"supersedes":3,"decisions":3}
+  multi-engine: #2 Proposed run 3 ev 1
+  beta: #10 Approved Internally run 1 ev 1, #18 Proposed run 3 ev 1
+broken output: raised CHECK, k1 rows 0, run summary DBman is a desktop e
+after: {"findings":19,"evidence":19,"supersedes":3,"decisions":3}

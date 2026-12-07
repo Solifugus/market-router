@@ -45,7 +45,7 @@ library jsonschema
                 for each k in keys(value)
                     if has(props, k) then
                         out = concat(out, jsonschema._check(props[k], value[k], path + "." + k, root))
-                    else if s["additionalProperties"] = false then
+                    else if default(s["additionalProperties"], true) = false then
                         out = append(out, path + ": unexpected field '" + k + "'")
                     end if
                 end for

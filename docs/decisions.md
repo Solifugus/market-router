@@ -78,10 +78,39 @@ rewritten, not narrated.
   replaces the text, which must parse and keep its stage, key and version.
 - **`finding.decide` maps actions to statuses:** approve → Approved Internally,
   approve_public → Approved for Public Use, reject → Rejected, postpone →
-  Postponed, withdraw → Withdrawn (final). Reject and withdraw need a reason.
-  Each decision is a `decision` row with the prior and new status.
-  `request_evidence`, `mark_uncertain`, `return_to_stage` (M4) and `merge`
-  (M7) answer `unready` until their machinery exists.
+  Postponed, withdraw → Withdrawn (final), request_evidence → Proposed (back
+  to research, so the next run may replace a run's finding), mark_uncertain →
+  Needs Review, return_to_stage → Stale with the wave below. All but approve,
+  approve_public and postpone need a reason. Each decision is a `decision`
+  row with the prior and new status. `merge` answers `unready` until identity
+  resolution (M7).
+
+## The stale wave
+
+- **What starts it.** Approving a product version starts it from every live
+  Stage 1 finding made on an earlier version (Stage 1 restates the brief);
+  a revision alone does not, since a draft is not yet the product's truth.
+  `return_to_stage` starts it from the returned finding.
+- **How it travels.** A live finding (Proposed, Evidence Collected, Needs
+  Review, either Approved, Postponed) that `depends_on` a stale one goes
+  Stale, however far back; a Rejected or Withdrawn finding stays as it is and
+  stops the wave. Every stage holding a stale finding, and every stage
+  downstream of one over `stage_dependency`, goes Stale unless it was never
+  started. Findings reach other stages only through `depends_on` links
+  (`based_on` from a run, `depends_on` on `finding.propose`).
+- **What it says.** Each stale finding and stage carries its reason: the
+  cause itself, "rests on a stale finding: …", "a finding here rests on a
+  stale finding: …" or "an upstream stage is stale: …", and the stage keeps
+  the source kind and id. Events: `stage.stale` per stage, and
+  `finding.public_stale` for a finding that was Approved for Public Use.
+- **How it ends.** A rerun inserts fresh Proposed rows beside stale ones,
+  linked `supersedes`. A stage keeps its stale reason while In Progress and if
+  the rerun fails; a cancelled rerun returns it to Stale; a run that settles
+  it (Needs Review, Blocked) clears it.
+- **Corrective retry.** When an attempt's answer is not JSON or does not fit
+  the contract, the next attempt's prompt ends with the refusal and an
+  instruction to correct exactly those problems. It is the job's second and
+  last attempt (`max_attempts` 2).
 - **A person's finding is never overwritten by a run.** A run replaces only a
   Proposed finding a run made (`created_by` `run:N`); beside anything else
   with the same key it inserts its own, linked `supersedes`.

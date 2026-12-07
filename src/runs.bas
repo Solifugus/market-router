@@ -134,6 +134,10 @@ library runs
         store.exec(db, "update stage_run set status = 'running' where id = $1", [run.id])
         version = store.one(db, "select brief from product_version where id = $1", [run.product_version_id])
         p = providers.prompt(cv, { brief: string(version.brief), answers: "(none)" })
+        refused = store.one(db, "select error from model_run where job_id = $1 and status = 'failed' order by id desc limit 1", [job.id])
+        if not is_nothing(refused) and runs.correctable(string(refused.error)) then
+            p = providers.corrected(p, string(refused.error))
+        end if
         model = config.model_for(cfg, run.provider, cv.task_class)
         model_run_id = store.insert_row(db, "insert into model_run (stage_run_id, job_id, provider, model, task_class, contract_version_id, attempt, request_json, status, started_at) values ($1, $2, $3, $4, $5, $6, $7, $8, 'running', $9)",
             [run.id, job.id, run.provider, model, cv.task_class, cv.id, attempt, json_encode(p), t])
@@ -269,6 +273,12 @@ library runs
 
     ' ---- settling an attempt -----------------------------------------------
 
+    ' The refusals the model can fix by being told: an answer that is not
+    ' JSON or does not fit the contract. Every such message starts so.
+    function correctable(message)
+        return starts_with(message, "the answer is not JSON") or starts_with(message, "the answer does not fit the contract")
+    end function
+
     ' What an attempt came to. A good answer that fits the contract becomes
     ' findings; anything else is a failed attempt, retried or final.
     function settle(db, cfg, job_id, model_run_id, taken)
@@ -373,7 +383,7 @@ library runs
     end function
 
     ' The job, its live model run and the stage run all end cancelled; the
-    ' stage goes back to what its finished runs say.
+    ' stage goes back to Stale if it was, else to what its finished runs say.
     function _cancel_now(db, job_id, run_id, message)
         t = store.now_epoch()
         store.exec(db, "update model_run set status = 'cancelled', error = $1, finished_at = $2 where job_id = $3 and status = 'running'", [message, t, job_id])
@@ -381,7 +391,12 @@ library runs
         store.exec(db, "update stage_run set status = 'cancelled', error = $1, finished_at = $2 where id = $3", [message, t, run_id])
         run = store.one(db, "select product_id, stage_no from stage_run where id = $1", [run_id])
         done = store.one(db, "select id from stage_run where product_id = $1 and stage_no = $2 and status = 'done' order by id desc limit 1", [run.product_id, run.stage_no])
-        stages.set_status(db, run.product_id, run.stage_no, "Needs Review" if not is_nothing(done) else "Not Started", run_id)
+        st = stages.state(db, run.product_id, run.stage_no)
+        if not is_nothing(st.stale_reason) then
+            stages.set_status(db, run.product_id, run.stage_no, "Stale", run_id)
+        else
+            stages.set_status(db, run.product_id, run.stage_no, "Needs Review" if not is_nothing(done) else "Not Started", run_id)
+        end if
         return nothing
     end function
 

@@ -1,0 +1,30 @@
+approve v1: stale findings 0, stages []
+bad depends_on: invalid depends_on: no finding 999 in this product
+before: 1:Needs Review 2:Needs Review 3:Needs Review
+after revise (a draft): 1:Needs Review 2:Needs Review 3:Needs Review
+approve v2: stale findings 17, stages [1,2,3]
+after: 1:Stale 2:Stale 3:Stale
+findings: engines/etl/no-macos 2:Stale 5:Stale 7:Rejected; stage 2 17:Stale 18:Proposed; stage 3 19:Stale
+stage 1: Stale source=product_version:2 reason=product version 2 was approved; this rested on an earlier version
+stage 2: Stale source=product_version:2 reason=a finding here rests on a stale finding: product version 2 was approved; this rested on an earlier version
+stage 3: Stale source=product_version:2 reason=a finding here rests on a stale finding: product version 2 was approved; this rested on an earlier version
+stage 4: Not Started source=nothing:nothing reason=nothing
+finding 2: product version 2 was approved; this rested on an earlier version
+finding 19: rests on a stale finding: product version 2 was approved; this rested on an earlier version
+stale in stage 1: 15 of 16
+after rerun: stage 1 rows 32, supersedes links 16
+stage 1: Needs Review reason=nothing; 1:Needs Review 2:Stale 3:Stale
+return, no reason: invalid
+return: ok Proposed -> Stale stale findings [36] stages [1]
+  22:Stale 36:Stale; 1:Stale 2:Stale 3:Stale
+  stage 1 reason: returned to stage 1 by rex: the limit on file size is unclear
+  finding 36: rests on a stale finding: returned to stage 1 by rex: the limit on file size is unclear
+event stage.needs_review stage_run:1
+event product_version.approved product_version:1
+event product_version.approved product_version:2
+event finding.public_stale finding:2
+event stage.stale stage:1 Needs Review
+event stage.stale stage:2 Needs Review
+event stage.stale stage:3 Needs Review
+event stage.needs_review stage_run:2
+event stage.stale stage:1 Needs Review

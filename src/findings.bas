@@ -123,7 +123,8 @@ library findings
 
     ' A finding a person states, Proposed like any other until decided
     ' (design §7.3). `f` is { product_id, stage_no, kind, category, key,
-    ' title, body, confidence }; the product's latest version is its basis.
+    ' title, body, confidence, depends_on }; the product's latest version is
+    ' its basis, and each depends_on id becomes a link the stale wave follows.
     function propose(db, f, by)
         version = store.one(db, "select id from product_version where product_id = $1 order by version_no desc limit 1", [f.product_id])
         if is_nothing(version) then
@@ -133,40 +134,70 @@ library findings
         if not is_nothing(taken) then
             return result.conflict("finding " + string(taken.id) + " already has the key '" + f.key + "' in stage " + string(f.stage_no))
         end if
+        errors = []
+        for each d in f.depends_on
+            basis = store.one(db, "select id, status from finding where id = $1 and product_id = $2", [d, f.product_id])
+            if is_nothing(basis) then
+                errors = append(errors, "depends_on: no finding " + string(d) + " in this product")
+            else if basis.status = "Withdrawn" then
+                errors = append(errors, "depends_on: finding " + string(d) + " is withdrawn")
+            end if
+        end for
+        if count(errors) > 0 then
+            return result.invalid(errors)
+        end if
         t = store.now_epoch()
+        store.begin(db)
+        on error goto next
         id = store.insert_row(db, "insert into finding (product_id, product_version_id, stage_no, kind, category, key, title, body, confidence, status, created_by, created_at, updated_at) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'Proposed', $10, $11, $12)",
             [f.product_id, version.id, f.stage_no, f.kind, f.category, f.key, f.title, f.body, f.confidence, string(by), t, t])
-        return result.ok({ finding_id: id, key: f.key, status: "Proposed" })
+        for each d in f.depends_on
+            findings.link(db, id, d, "depends_on")
+        end for
+        e = error
+        if e then
+            store.rollback(db)
+            on error stop
+            error e
+        end if
+        store.commit(db)
+        return result.ok({ finding_id: id, key: f.key, status: "Proposed", depends_on: f.depends_on })
     end function
 
-    ' Design §4.10's actions and the §5.2 status each leads to. The actions
-    ' with no status here need machinery built later (docs/plan.md).
+    ' Design §4.10's actions and the §5.2 status each leads to, and whether
+    ' the action needs a reason. request_evidence sends a finding back to be
+    ' researched (Proposed, so the next run may replace it); mark_uncertain
+    ' holds it for review; return_to_stage makes it and what rests on it
+    ' Stale. merge needs identity resolution (M7).
     function decisions()
         return [
-            ["approve", "Approved Internally"],
-            ["approve_public", "Approved for Public Use"],
-            ["reject", "Rejected"],
-            ["postpone", "Postponed"],
-            ["withdraw", "Withdrawn"],
-            ["request_evidence", ""],
-            ["mark_uncertain", ""],
-            ["merge", ""],
-            ["return_to_stage", ""]
+            ["approve", "Approved Internally", false],
+            ["approve_public", "Approved for Public Use", false],
+            ["reject", "Rejected", true],
+            ["postpone", "Postponed", false],
+            ["withdraw", "Withdrawn", true],
+            ["request_evidence", "Proposed", true],
+            ["mark_uncertain", "Needs Review", true],
+            ["return_to_stage", "Stale", true],
+            ["merge", "", true]
         ]
     end function
 
     ' A person's decision on a finding: a `decision` row and the finding's
-    ' new status, together or not at all. A rejection or withdrawal keeps its
-    ' reason (§5.2); a withdrawn finding is final.
+    ' new status, together or not at all, with the stale wave when the
+    ' finding goes back to its stage. A reason is kept (§5.2); a withdrawn
+    ' finding is final.
     function decide(db, finding_id, action, reason, by)
         target = ""
         known = false
+        needs_reason = false
         names = []
         for each d in findings.decisions()
             names = append(names, d[0])
             if d[0] = action then
                 known = true
                 target = d[1]
+                needs_reason = d[2]
             end if
         end for
         if not known then
@@ -175,12 +206,12 @@ library findings
         if target = "" then
             return result.fail("unready", "'" + action + "' is not built yet")
         end if
-        f = store.one(db, "select id, product_id, status from finding where id = $1", [finding_id])
+        f = store.one(db, "select id, product_id, stage_no, status from finding where id = $1", [finding_id])
         if is_nothing(f) then
             return result.not_found("no finding " + string(finding_id))
         end if
         why = trim(string(reason))
-        if contains(["reject", "withdraw"], action) and why = "" then
+        if needs_reason and why = "" then
             return result.invalid(["reason is required to " + action])
         end if
         if f.status = "Withdrawn" then
@@ -195,6 +226,12 @@ library findings
         decision_id = store.insert_row(db, "insert into decision (product_id, subject_kind, subject_id, action, reason, prior_status, new_status, decided_by, decided_at) values ($1, 'finding', $2, $3, $4, $5, $6, $7, $8)",
             [f.product_id, finding_id, action, why, f.status, target, string(by), t])
         store.exec(db, "update finding set status = $1, status_reason = $2, updated_at = $3 where id = $4", [target, why if why != "" else nothing, t, finding_id])
+        wave = { findings: [], stages: [] }
+        if action = "return_to_stage" then
+            told = "returned to stage " + string(f.stage_no) + " by " + string(by) + ": " + why
+            store.exec(db, "update finding set stale_reason = $1 where id = $2", [told, finding_id])
+            wave = stages.propagate(db, f.product_id, [finding_id], [f.stage_no], told, "decision", decision_id)
+        end if
         e = error
         if e then
             store.rollback(db)
@@ -202,7 +239,7 @@ library findings
             error e
         end if
         store.commit(db)
-        return result.ok({ finding_id: finding_id, decision_id: decision_id, prior_status: f.status, status: target })
+        return result.ok({ finding_id: finding_id, decision_id: decision_id, prior_status: f.status, status: target, stale_findings: wave.findings, stale_stages: wave.stages })
     end function
 
     ' ---- shaping stage output ---------------------------------------------------

@@ -1,5 +1,5 @@
 create: ok {"product_id":1,"product_version_id":1,"slug":"dbman"}
-approve v1: ok {"product_version_id":1,"product_id":1,"version_no":1,"superseded_id":null}
+approve v1: ok {"product_version_id":1,"product_id":1,"version_no":1,"superseded_id":null,"stale_findings":[],"stale_stages":[]}
 approve v1 again: conflict version 1 is approved; only a draft is approved
 after v1: v1:approved/system
 unchanged: conflict the brief is unchanged from version 1
@@ -9,7 +9,7 @@ revise: ok {"product_id":1,"product_version_id":2,"version_no":2,"superseded_dra
 revise again: ok {"product_id":1,"product_version_id":3,"version_no":3,"superseded_drafts":[2]}
 after two drafts: v1:approved/system v2:superseded v3:draft
 approve superseded v2: conflict version 2 is superseded; only a draft is approved
-approve v3: ok {"product_version_id":3,"product_id":1,"version_no":3,"superseded_id":1}
+approve v3: ok {"product_version_id":3,"product_id":1,"version_no":3,"superseded_id":1,"stale_findings":[],"stale_stages":[]}
 no version: not_found no product version 42
 after v3: v1:superseded/system v2:superseded v3:approved/system
 run pinned to version id 3

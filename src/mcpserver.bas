@@ -58,6 +58,9 @@ library mcpserver
             if f[1] = "record" then
                 kind = "record"
             end if
+            if f[1] = "integers" then
+                kind = "array"
+            end if
             params = append(params, { name: f[0], type: kind, required: f[2], describe: f[0] })
         end for
         area = split(t.name, ".")[0]

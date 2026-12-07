@@ -34,6 +34,18 @@ library handlers_review
         end if
         store.exec(db, "update product_version set status = 'approved', approved_at = $1, approved_by = $2 where id = $3", [t, string(caller.actor), v.id])
         event_id = audit.emit(db, "product_version.approved", "product_version", v.id, { product_id: v.product_id, version_no: v.version_no, superseded: former_id })
+        ' Stage 1 restates the brief, so its findings from an earlier version
+        ' start the wave; everything else is reached through what rests on them.
+        older = []
+        for each f in store.query(db, "select id, status from finding where product_id = $1 and stage_no = 1 and product_version_id != $2 order by id", [v.product_id, v.id])
+            if contains(stages.live_statuses(), f.status) then
+                older = append(older, f.id)
+            end if
+        end for
+        wave = { findings: [], stages: [] }
+        if count(older) > 0 then
+            wave = stages.propagate(db, v.product_id, older, [1], "product version " + string(v.version_no) + " was approved; this rested on an earlier version", "product_version", v.id)
+        end if
         e = error
         if e then
             store.rollback(db)
@@ -41,7 +53,7 @@ library handlers_review
             error e
         end if
         store.commit(db)
-        return result.ok({ product_version_id: v.id, product_id: v.product_id, version_no: v.version_no, superseded_id: former_id })
+        return result.ok({ product_version_id: v.id, product_id: v.product_id, version_no: v.version_no, superseded_id: former_id, stale_findings: wave.findings, stale_stages: wave.stages })
     end function
 
     function finding_propose(db, caller, input)
@@ -73,7 +85,7 @@ library handlers_review
         end if
         category = trim(string(default(input["category"], "")))
         f = { product_id: input.product_id, stage_no: input.stage_no, kind: input.kind, category: category if category != "" else "manual",
-              key: key, title: title, body: body, confidence: confidence }
+              key: key, title: title, body: body, confidence: confidence, depends_on: default(input["depends_on"], []) }
         return findings.propose(db, f, caller.actor)
     end function
 

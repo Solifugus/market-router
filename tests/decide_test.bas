@@ -70,6 +70,20 @@ end for
 print "withdrawn key is free again: " + ops.call(analyst, "finding.propose", { product_id: 1, stage_no: 1, kind: "fact", title: "Ships for Linux & Windows", body: "Restated." }).outcome
 print "filter Withdrawn: " + string(count(ops.call(reviewer, "finding.list", { product_id: 1, status: "Withdrawn" }).data.findings))
 
+' The actions that send a finding back.
+db = store.connect(cfg)
+beta = store.one(db, "select id from finding where key = 'beta'").id
+store.close(db)
+show("evidence, no reason", ops.call(reviewer, "finding.decide", { finding_id: beta, action: "request_evidence" }))
+show("approve beta", ops.call(reviewer, "finding.decide", { finding_id: beta, action: "approve" }))
+show("request evidence", ops.call(reviewer, "finding.decide", { finding_id: beta, action: "request_evidence", reason: "which two consultancies?" }))
+show("mark uncertain", ops.call(reviewer, "finding.decide", { finding_id: beta, action: "mark_uncertain", reason: "the beta may have ended" }))
+show("return to stage", ops.call(reviewer, "finding.decide", { finding_id: beta, action: "return_to_stage", reason: "re-ask the creator" }))
+show("return again", ops.call(reviewer, "finding.decide", { finding_id: beta, action: "return_to_stage", reason: "again" }))
+g = ops.call(reviewer, "finding.get", { finding_id: beta })
+print "beta: " + g.data.status + " reason=" + g.data.status_reason + " stale=" + g.data.stale_reason + " decisions=" + string(count(g.data.decisions))
+print "stage 1 now: " + ops.call(analyst, "stage.status", { product_id: 1, stage_no: 1 }).data.status
+
 ' ---- cancelling ----
 show("cancel done run", ops.call(analyst, "run.cancel", { run_id: r.data.run_id }))
 show("cancel missing", ops.call(analyst, "run.cancel", { run_id: 50 }))

@@ -6,6 +6,7 @@
 library stages
 
     load store from "store.bas"
+    load audit from "audit.bas"
 
     function defs()
         return [
@@ -76,7 +77,95 @@ library stages
             error { message: "'" + string(status) + "' is not a stage status", source: "stages", code: 65 }
         end if
         store.exec(db, "update stage_state set status = $1, last_run_id = $2, updated_at = $3 where product_id = $4 and stage_no = $5", [status, last_run_id, store.now_epoch(), product_id, stage_no])
+        ' Why a stage was stale stays while it is rerun, and if the rerun
+        ' fails; a run that settles the stage, or a fresh start, clears it.
+        if contains(["Needs Review", "Approved", "Blocked", "Not Started"], status) then
+            store.exec(db, "update stage_state set stale_reason = null, stale_source_kind = null, stale_source_id = null where product_id = $1 and stage_no = $2", [product_id, stage_no])
+        end if
         return nothing
+    end function
+
+    ' ---- the wave (design §3.2) ----------------------------------------------
+
+    ' The statuses a wave turns Stale. A rejected or withdrawn finding stays
+    ' as it is, and the wave does not pass through it.
+    function live_statuses()
+        return ["Proposed", "Evidence Collected", "Needs Review", "Approved Internally", "Approved for Public Use", "Postponed"]
+    end function
+
+    ' From `seed_findings` and `seed_stages`, mark Stale every live finding
+    ' that rests on a stale one through finding_link(depends_on), however far
+    ' back, and every touched stage and every stage downstream of one over
+    ' stage_dependency, unless it was never started. Each says why and what
+    ' caused it. The caller holds the transaction. Answers
+    ' { findings: [ids], stages: [numbers] }.
+    function propagate(db, product_id, seed_findings, seed_stages, reason, source_kind, source_id)
+        t = store.now_epoch()
+        stale_ids = []
+        touched = []
+        why_stage = {}
+        for each s in seed_stages
+            touched = append(touched, s)
+            why_stage[string(s)] = reason
+        end for
+        seen = []
+        frontier = []
+        for each f in seed_findings
+            frontier = append(frontier, f)
+        end for
+        while count(frontier) > 0
+            fid = take_first(frontier)
+            if not contains(seen, fid) then
+                seen = append(seen, fid)
+                seed = contains(seed_findings, fid)
+                f = store.one(db, "select id, stage_no, status, title from finding where id = $1 and product_id = $2", [fid, product_id])
+                live = not is_nothing(f) and contains(stages.live_statuses(), f.status)
+                ' A seed already Stale (a finding returned to its stage) passes
+                ' the wave on without being marked again.
+                if live or (seed and not is_nothing(f) and f.status = "Stale") then
+                    why = reason if seed else "rests on a stale finding: " + reason
+                    if live then
+                        store.exec(db, "update finding set status = 'Stale', stale_reason = $1, updated_at = $2 where id = $3", [why, t, fid])
+                        if f.status = "Approved for Public Use" then
+                            x = audit.emit(db, "finding.public_stale", "finding", fid, { product_id: product_id, stage_no: f.stage_no, title: f.title, reason: why })
+                        end if
+                        stale_ids = append(stale_ids, fid)
+                    end if
+                    if not contains(touched, f.stage_no) then
+                        touched = append(touched, f.stage_no)
+                        why_stage[string(f.stage_no)] = reason if seed else "a finding here rests on a stale finding: " + reason
+                    end if
+                    for each d in store.query(db, "select from_id from finding_link where to_id = $1 and relation = 'depends_on'", [fid])
+                        frontier = append(frontier, d.from_id)
+                    end for
+                end if
+            end if
+        end while
+        queue = []
+        for each s in touched
+            queue = append(queue, s)
+        end for
+        while count(queue) > 0
+            here = take_first(queue)
+            for each e in store.query(db, "select to_no from stage_dependency where from_no = $1 order by to_no", [here])
+                if not contains(touched, e.to_no) then
+                    touched = append(touched, e.to_no)
+                    why_stage[string(e.to_no)] = "an upstream stage is stale: " + reason
+                    queue = append(queue, e.to_no)
+                end if
+            end for
+        end while
+        changed = []
+        for each s in sort(touched)
+            st = stages.state(db, product_id, s)
+            if not is_nothing(st) and st.status != "Not Started" and st.status != "Stale" then
+                why = why_stage[string(s)]
+                store.exec(db, "update stage_state set status = 'Stale', stale_reason = $1, stale_source_kind = $2, stale_source_id = $3, updated_at = $4 where product_id = $5 and stage_no = $6", [why, source_kind, source_id, t, product_id, s])
+                x = audit.emit(db, "stage.stale", "stage", s, { product_id: product_id, stage_no: s, prior_status: st.status, reason: why })
+                changed = append(changed, s)
+            end if
+        end for
+        return { findings: stale_ids, stages: changed }
     end function
 
     ' Downstream stage numbers of `stage_no`, transitively, in order.

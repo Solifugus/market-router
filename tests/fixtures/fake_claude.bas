@@ -45,15 +45,19 @@ program main(args)
     dir = default(env("MARKET_ROUTER_STATE"), ".")
     mode = next_mode(dir)
     chars = 0
+    corrective = false
     line = input()
     while not is_nothing(line)
         chars = chars + len(line) + 1
+        if contains(line, "Your previous answer was refused") then
+            corrective = true
+        end if
         line = input()
     end while
     log{file} = join_path(dir, "fake_claude.log")
     entry = { mode: mode, p: contains(args, "-p"), schema: flag(args, "--json-schema") != "(absent)", tools: flag(args, "--tools"),
               max_turns: flag(args, "--max-turns"), budget: flag(args, "--max-budget-usd"), model: flag(args, "--model"),
-              stdin_chars: chars, api_key_unset: is_unknown(env("ANTHROPIC_API_KEY")) }
+              stdin_chars: chars, corrective: corrective, api_key_unset: is_unknown(env("ANTHROPIC_API_KEY")) }
     append(log, json_encode(entry) + chr(10))
 
     fixture{file} = "tests/fixtures/mock/product-understanding.json"

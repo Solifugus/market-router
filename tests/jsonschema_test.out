@@ -1,0 +1,21 @@
+fits: ok
+missing: ["$: missing required field 'a'"]
+extra: ["$: unexpected field 'c'"]
+open object: ok
+enum: ["$.b: 'z' is not one of [\"x\",\"y\"]"]
+range: ["$.a: 4 is above 3"]
+fraction for integer: ["$.a: expected integer, got number"]
+boolean is no number: ["$: expected number, got boolean"]
+wrong type stops there: ["$: expected object, got array"]
+null: ok
+items: ok
+too many, too short: ["$: more than 2 items","$[1]: shorter than 2","$[2]: longer than 4"]
+empty: ["$: fewer than 1 items"]
+ref: ok
+ref missing: ["$.s: missing required field 'key'"]
+foreign ref: jsonschema: only #/$defs/<name> references are read, not http://elsewhere/schema
+unknown keyword ignored: ok
+fixture: []
+broken: ["$.capabilities[0].kind: 'rumour' is not one of [\"fact\",\"inference\"]","$.sufficiency: missing required field 'ready_for'"]
+repeated key: ["$.capabilities: key 'multi-engine' repeats"]
+blocking question: ["$.sufficiency.ready_for: a blocking question allows only none or quick"]

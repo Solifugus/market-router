@@ -15,16 +15,16 @@ after restart: done cost=0.02 attempts=["1:failed (the service stopped while thi
 idempotent: same run true existing=true status=running
 k1: done cost=0.02 attempts=["1:done"]
 jobs: [{"state":"cancelled","n":1},{"state":"done","n":5},{"state":"failed","n":3}]
-child ok: p=true schema=true tools='' turns=1 budget=2 model=(absent) stdin>1000=true key_unset=true
-child crash: p=true schema=true tools='' turns=1 budget=2 model=(absent) stdin>1000=true key_unset=true
-child ok: p=true schema=true tools='' turns=1 budget=2 model=(absent) stdin>1000=true key_unset=true
-child invalid: p=true schema=true tools='' turns=1 budget=2 model=(absent) stdin>1000=true key_unset=true
-child ok: p=true schema=true tools='' turns=1 budget=1.99 model=(absent) stdin>1000=true key_unset=true
-child invalid: p=true schema=true tools='' turns=1 budget=2 model=(absent) stdin>1000=true key_unset=true
-child invalid: p=true schema=true tools='' turns=1 budget=1.99 model=(absent) stdin>1000=true key_unset=true
-child budget: p=true schema=true tools='' turns=1 budget=2 model=(absent) stdin>1000=true key_unset=true
-child hang: p=true schema=true tools='' turns=1 budget=2 model=(absent) stdin>1000=true key_unset=true
-child slow: p=true schema=true tools='' turns=1 budget=2 model=(absent) stdin>1000=true key_unset=true
-child slow: p=true schema=true tools='' turns=1 budget=2 model=(absent) stdin>1000=true key_unset=true
-child ok: p=true schema=true tools='' turns=1 budget=2 model=(absent) stdin>1000=true key_unset=true
-child slow: p=true schema=true tools='' turns=1 budget=2 model=(absent) stdin>1000=true key_unset=true
+child ok: p=true schema=true tools='' turns=1 budget=2 model=(absent) stdin>1000=true corrective=false key_unset=true
+child crash: p=true schema=true tools='' turns=1 budget=2 model=(absent) stdin>1000=true corrective=false key_unset=true
+child ok: p=true schema=true tools='' turns=1 budget=2 model=(absent) stdin>1000=true corrective=false key_unset=true
+child invalid: p=true schema=true tools='' turns=1 budget=2 model=(absent) stdin>1000=true corrective=false key_unset=true
+child ok: p=true schema=true tools='' turns=1 budget=1.99 model=(absent) stdin>1000=true corrective=true key_unset=true
+child invalid: p=true schema=true tools='' turns=1 budget=2 model=(absent) stdin>1000=true corrective=false key_unset=true
+child invalid: p=true schema=true tools='' turns=1 budget=1.99 model=(absent) stdin>1000=true corrective=true key_unset=true
+child budget: p=true schema=true tools='' turns=1 budget=2 model=(absent) stdin>1000=true corrective=false key_unset=true
+child hang: p=true schema=true tools='' turns=1 budget=2 model=(absent) stdin>1000=true corrective=false key_unset=true
+child slow: p=true schema=true tools='' turns=1 budget=2 model=(absent) stdin>1000=true corrective=false key_unset=true
+child slow: p=true schema=true tools='' turns=1 budget=2 model=(absent) stdin>1000=true corrective=false key_unset=true
+child ok: p=true schema=true tools='' turns=1 budget=2 model=(absent) stdin>1000=true corrective=false key_unset=true
+child slow: p=true schema=true tools='' turns=1 budget=2 model=(absent) stdin>1000=true corrective=false key_unset=true

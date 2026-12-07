@@ -104,7 +104,7 @@ skeleton-first: a thin running whole before any part is thick.
   http path is proven only live; no golden test serves a fake Ollama yet.
   Corrective retry (the errors in the next prompt) remains M4's.
 
-### M4 — Stage 1 as the reference stage; contract workbench core
+### M4 — Stage 1 as the reference stage; contract workbench core ✅ DONE
 - Corrective retry on an invalid output (the errors appended to the prompt);
   `commit_run_output` upsert rules complete (an approved finding is never
   touched; a new Proposed row with a `supersedes` link); `finding.decide`
@@ -116,6 +116,20 @@ skeleton-first: a thin running whole before any part is thick.
 - **Accept:** `contract_test jsonschema_test commit_test decide_test
   stale_test` green (approve version 2 → dependent findings and stages Stale
   with reasons).
+- **Delivered.** 2026-12-06. `make test` runs 16 golden tests. `stale_test`
+  approves version 2 of DBman: 15 live Stage 1 findings, the Stage 2
+  finding resting on one and the Stage 3 finding resting on that go Stale,
+  a rejected and an independent finding do not, stages 1–3 go Stale with
+  their own reasons while stage 4 (never started) stays, a public claim
+  raises `finding.public_stale`, and a rerun supersedes rather than
+  duplicates; `return_to_stage` sends its own wave. `commit_test` proves the
+  upsert rules and an all-or-nothing commit; `jsonschema_test` covers the
+  validator and found an M1 bug (an object schema without
+  `additionalProperties` raised on an extra field); `decide_test` covers all
+  eight built actions; `runs_test` shows the corrective prompt reaching the
+  retry after an invalid answer and not after a crash. `finding.propose`
+  takes `depends_on`. The contract workbench (draft, update, activate) was
+  delivered in M2; side-by-side test runs and rollback are not built yet.
 
 ## Phase C — GUI
 

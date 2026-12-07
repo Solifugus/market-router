@@ -55,6 +55,13 @@ library providers
         return { system: system, user: user, schema: decode(cv.output_schema_json) }
     end function
 
+    ' The prompt again, with why the last answer was refused: the one
+    ' corrective turn a stage run gets (docs/decisions.md).
+    function corrected(p, refusal)
+        p.user = p.user + chr(10) + chr(10) + "Your previous answer was refused: " + refusal + chr(10) + "Answer again in full, correcting exactly these problems and changing nothing else."
+        return p
+    end function
+
     ' ---- mock ------------------------------------------------------------------
 
     ' The fixture a mock run answers with: <mock_dir>/<stage key>.json, or an
