@@ -1,5 +1,5 @@
 no token: 401
-tools: 26
+tools: 29
 health: is_error=false provider=mock
 product: {"product_id":1,"product_version_id":1,"slug":"dbman"}
 run queued: 1 queued

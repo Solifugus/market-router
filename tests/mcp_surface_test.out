@@ -1,5 +1,5 @@
 -- tools against the catalog
-published 26 of 26; 12 declare an output; problems: []
+published 29 of 29; 14 declare an output; problems: []
 -- every read answers what it declares
 health_readiness {}: ok, 6 fields
 product_list {}: ok, 1 fields

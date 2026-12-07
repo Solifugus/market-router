@@ -367,3 +367,16 @@ that repository's own process.
   (`claude -p --mcp-config`, HTTP transport, bearer header) listed the tools,
   created a product and read two others, with no denials once the tools were
   in `--allowedTools`.
+
+## 2026-12-07 — CC — while: making the first live report (M9; design)
+- **Type:** surprise
+- **Severity:** medium
+- **What:** the first report of the live DBman model held 253 conclusions,
+  many twice or three times: a rerun replaced only findings whose key it
+  reproduced, and a live model picks fresh keys every run, so Stage 1's
+  three runs (Claude, Ollama, Claude) and Stage 4's two sat side by side.
+  The mock never showed it because its keys never change.
+- **Workaround:** a committing run withdraws the earlier runs' undecided
+  findings in its stage that it did not reproduce ("superseded by run N");
+  anything a person proposed or decided is left alone. Applied once to the
+  live state with the same function; the second report holds 203.

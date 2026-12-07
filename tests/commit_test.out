@@ -11,3 +11,11 @@ run 3: {"findings":18,"evidence":18,"supersedes":2,"decisions":3}
   beta: #10 Approved Internally run 1 ev 1, #18 Proposed run 3 ev 1
 broken output: raised CHECK, k1 rows 0, run summary DBman is a desktop e
 after: {"findings":18,"evidence":18,"supersedes":2,"decisions":3}
+run 4 without visual-flows and etl-inspection:
+  visual-flows: #4 Withdrawn run 3 ev 1
+  etl-inspection: #5 Withdrawn run 3 ev 1
+  multi-engine: #2 Proposed run 4 ev 1
+  beta: #10 Approved Internally run 1 ev 1, #18 Proposed run 4 ev 1
+  dbeaver: #11 Rejected run 1 ev 1
+  manual-a-person-s-own-note: #19 Proposed run nothing ev 0
+  reasons: [{"key":"visual-flows","status_reason":"superseded by run 4"},{"key":"etl-inspection","status_reason":"superseded by run 4"}]

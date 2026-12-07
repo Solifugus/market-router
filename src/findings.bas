@@ -84,6 +84,18 @@ library findings
              hex_encode(sha256(string(ev.url) + chr(10) + string(default(ev["excerpt"], "")))), store.now_epoch()])
     end function
 
+    ' A run's output is the stage's current proposal: an earlier run's
+    ' finding in this stage that this run did not reproduce, and that no
+    ' person has proposed or decided on, is withdrawn as superseded. Keys are
+    ' the model's to choose, so without this a rerun piles up beside the
+    ' last. The caller holds the transaction.
+    function retire_unreproduced(db, run)
+        for each f in store.query(db, "select f.id from finding f where f.product_id = $1 and f.stage_no = $2 and f.stage_run_id != $3 and f.created_by like 'run:%' and f.status in ('Proposed', 'Stale') and not exists (select 1 from decision d where d.subject_kind = 'finding' and d.subject_id = f.id)", [run.product_id, run.stage_no, run.id])
+            store.exec(db, "update finding set status = 'Withdrawn', status_reason = $1, updated_at = $2 where id = $3", ["superseded by run " + string(run.id), store.now_epoch(), f.id])
+        end for
+        return nothing
+    end function
+
     ' A typed side-table row for a finding (Phase D): `side` is
     ' { table, fields }, replaced whole when the finding is.
     function _side(db, run, finding_id, side)
@@ -163,6 +175,7 @@ library findings
                 findings._side(db, run, fid, item.side)
             end if
         end for
+        findings.retire_unreproduced(db, run)
         t = store.now_epoch()
         for each r in default(refused, [])
             store.exec(db, "insert into citation_refused (stage_run_id, finding_key, url, host, tier, reason, at) values ($1, $2, $3, $4, $5, $6, $7)", [run.id, r.key, r.url, r.host, r.tier, r.reason, t])

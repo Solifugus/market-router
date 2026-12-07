@@ -44,7 +44,7 @@ end function
 
 function key_id(admin, key)
     for each f in ops.call(admin, "finding.list", { product_id: 1, stage_no: 1 }).data.findings
-        if f.key = key and f.status != "Stale" then
+        if f.key = key and f.status != "Stale" and f.status != "Withdrawn" then
             return f.id
         end if
     end for

@@ -29,5 +29,8 @@ Generated from `ops.catalog()` by `make ops-doc`; do not edit. MCP publishes eac
 | `actor.create` | `actor_create` | command | administer | name:text, role:text, kind:text? | A new person or machine with a role. Answers its bearer token, once; only the token's hash is kept. |
 | `actor.disable` | `actor_disable` | command | administer | actor_id:integer | Stop an actor's token working. Not oneself, and not the last enabled administrator. |
 | `actor.enable` | `actor_enable` | command | administer | actor_id:integer | Let a disabled actor's token work again. |
+| `report.create` | `report_create` | command | analyze | product_id:integer | A dated report of a product as it stands now, as Markdown and PDF: the executive summary, audiences and validation, competition, channels and opportunities, every conclusion labelled, with freshness and numbered sources. |
+| `report.get` | `report_get` | read | view | report_id:integer | One report: where its files are, their hashes, and its Markdown. |
+| `report.list` | `report_list` | read | view | product_id:integer | A product's reports, newest first. |
 | `actor.rotate_token` | `actor_rotate_token` | command | view | actor_id:integer | A new bearer token for an actor, answered once; the old one stops working. Anyone may rotate their own; another's needs administer. |
 

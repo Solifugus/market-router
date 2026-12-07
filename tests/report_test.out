@@ -1,0 +1,139 @@
+-- from the fixture snapshot
+# Market report: DBman
+
+As of 2026-12-07 · product version 1 (draft) · provider claude-code · web sources on
+
+Contracts: stage 1 product-understanding v1, stage 2 value-mapping v1, stage 3 audience-discovery v1, stage 4 market-validation v1, stage 5 alternatives-and-competition v1, stage 6 positioning-and-segment-selection v1, stage 7 channel-and-route-discovery v1, stage 9 opportunity-discovery v1
+
+Conclusions: 1 approved, 46 provisional, 6 unresolved, 1 rejected, 0 stale. Each is labelled fact, inference, prediction, decision or unknown, with its status; only approved ones are a person's decision.
+
+## Executive summary
+
+- **Product summary** — DBman is a desktop environment for engineers working across several database systems: it connects to five engines, parses very large files, builds queries and data flows visually, inspects ETL jobs and draws data movement. It runs on Linux and Windows, is in beta at two consultancies, and has no cloud component. _(inference · Approved Internally)_
+- **Recommendation: proceed** — Proceed with consultancies, and test willingness to pay before building more. _(inference · Proposed)_
+- DBman is the desktop environment for understanding complex and inherited data systems. _(inference · Proposed)_
+- **primary:** Data consultancies first: the evidence is clearest and the buyer can act. _(inference · Proposed)_
+- **secondary:** Independent DBAs second, as a route to adoption rather than revenue. _(inference · Proposed)_
+- The environment for understanding inherited and mixed data estates, not another SQL editor. _(inference · Proposed)_
+- **excluded:** Post-acquisition migration teams are excluded for now: integrators bring their own tools. _(inference · Proposed)_
+- There is no macOS build, which many consultants use. _(fact · Proposed)_
+- A macOS build would widen the consultancy audience. _(prediction · Proposed)_
+
+## Audiences and validation
+
+- **Data consultancies (business)** — Data consultancies that inherit client systems need to understand them before they can quote. _(inference · Proposed)_
+- **Post-acquisition migration teams (business)** — Companies consolidating databases after an acquisition need to map both estates. _(inference · Proposed)_
+- **Regulated data teams (business)** — Regulated firms with weak lineage documentation must show auditors how data moves. _(prediction · Proposed)_
+- **Independent DBAs (professional)** — Independent DBAs and freelancers who work across clients' engines. _(inference · Proposed)_
+- **#1:** Data consultancies have the clearest evidence of the problem and a buyer who can act. _(inference · Proposed)_
+- **#2:** Independent DBAs show the problem but little willingness to pay. _(inference · Proposed)_
+- **#3:** Migration teams are reached through integrators who prefer their own tools. _(inference · Proposed)_
+- **supports, job posting:** Consultancies advertise roles for engineers who must work across several client databases. _(fact · Proposed)_ [1]
+- **supports, complaint:** Users of the leading free tool complain that it is slow on very large files. _(fact · Proposed)_ [2]
+- **contradicts, service offering:** Systems integrators running migrations tend to bring their own tooling. _(inference · Proposed)_ [3 against]
+
+## Value
+
+- **Connects to five database engines → Days saved on a new engagement** — A consultant who inherits a client's mixed database estate understands it faster with one tool across five engines. _(inference · Proposed)_
+- **Inspects ETL jobs and draws data movement → Faster audits and migrations** — Teams that must explain how data moves can show it from the ETL jobs themselves rather than from stale diagrams. _(inference · Proposed)_
+- **Parses very large SQL and CSV files → Work continues without a server** — Engineers handling very large exports avoid loading them whole and keep working on a laptop. _(inference · Proposed)_
+- **Understand an unfamiliar estate** — Understand an unfamiliar data estate quickly enough to quote and start work. _(inference · Proposed)_
+- **Plan a database migration** — Plan a migration by seeing what moves where today. _(inference · Proposed)_
+- **A new client engagement** — A consultancy wins a client whose systems it has never seen. _(prediction · Proposed)_
+- **An acquisition or merger** — An acquisition leaves two companies' databases to consolidate. _(prediction · Proposed)_
+
+## Competition
+
+- **DBeaver (direct)** — DBeaver is a free, widely used multi-engine database tool. _(fact · Proposed)_ [4]
+- **DataGrip (direct)** — DataGrip is a commercial multi-engine IDE from JetBrains. _(fact · Proposed)_ [5]
+- **Scripts and spreadsheets (status quo)** — Many teams understand an estate with ad-hoc scripts and spreadsheets. _(inference · Proposed)_
+
+## Channels
+
+- **Direct to consultancy practice leads (direct)** — Consultancies can be reached directly through their practice leads and adopt per engagement. _(inference · Proposed)_
+  - scores (1-5): access difficulty 3, compatibility 5, competitive conflict 4, concentration 4, credibility 4, economics 4, reach 2, scalability 2, support burden 3, time to first evidence 4
+- **Database forums and Q&A (forum)** — Database forums and Q&A sites gather DBAs who hit the large-file problem. _(fact · Proposed)_ [6]
+  - scores (1-5): access difficulty 4, compatibility 4, competitive conflict 5, concentration 3, credibility 3, economics 3, reach 4, scalability 4, support burden 4, time to first evidence 4
+
+## Opportunities
+
+- **Acme Data Consulting (direct buyer)** — Acme Data Consulting inherits client estates on every engagement and advertises migration discovery. _(fact · Proposed)_ [7]
+- **ACME Data Consulting (migrations) (direct buyer)** — ACME Data Consulting runs database migrations for mid-sized firms. _(inference · Proposed)_
+- **Data Saturday (regional) (conference)** — A regional Data Saturday gathers DBAs and data consultants. _(inference · Proposed)_
+- **Database Administrators Stack Exchange (community)** — Database Administrators Stack Exchange hosts questions about opening huge dump files. _(fact · Proposed)_ [8]
+
+## Product understanding
+
+- Parses very large SQL and CSV files without loading them whole. _(fact · Proposed)_
+- Builds complex queries and data flows visually. _(fact · Proposed)_
+- Inspects existing ETL jobs and draws how data moves between systems. _(fact · Proposed)_
+- No cloud service: everything runs on the user's machine, so there is no hosted or team-shared mode. _(inference · Proposed)_
+- The brief names Linux and Windows only, so macOS users are not served. _(inference · Proposed)_
+- A desktop application on Linux and Windows. _(fact · Proposed)_
+- A working beta in use at two consultancies. _(fact · Proposed)_
+- A perpetual licence is preferred over a subscription; no price is decided. Buyers expect ≥ 2 seats; one prospect is 数据咨询. _(fact · Proposed)_
+- **DBeaver (competitor)** — Named by the creator as an existing multi-database tool. _(fact · Proposed)_
+- **DataGrip (competitor)** — Named by the creator as an existing multi-database tool. _(fact · Proposed)_
+- **customer:** Two consultancies use the beta. _(fact · Proposed)_
+- The beta users being consultancies suggests the first audience inherits unfamiliar client systems. _(inference · Proposed)_
+
+## Open questions
+
+- **important:** Who supports users after purchase, and at what cost? _(unknown · Proposed)_
+- **important:** What price range is acceptable for a perpetual licence? _(unknown · Proposed)_
+- **important:** How large are the teams the beta consultancies put on an engagement? _(unknown · Proposed)_
+- **minor:** Does any public-sector body run five engines at once? _(unknown · Proposed)_
+- **important:** Could no evidence be found for regulated data teams' lineage pain? _(unknown · Proposed)_
+- **minor:** Would a cloud marketplace listing make sense for a desktop-only product? _(unknown · Proposed)_
+
+## Rejected
+
+- **Connects to PostgreSQL, MySQL, SQL Server, Oracle and SQLite from one environ...** — rejected: overstated
+
+## Freshness
+
+| Stage | Status | Last run | Why stale |
+|---|---|---|---|
+| 1 Product Understanding | Needs Review | 2026-12-07 |  |
+| 2 Value Mapping | Needs Review | 2026-12-07 |  |
+| 3 Audience Discovery | Needs Review | 2026-12-07 |  |
+| 4 Market Validation | Needs Review | 2026-12-07 |  |
+| 5 Alternatives and Competition | Needs Review | 2026-12-07 |  |
+| 6 Positioning and Segment Selection | Needs Review | 2026-12-07 |  |
+| 7 Channel and Route Discovery | Needs Review | 2026-12-07 |  |
+| 8 Commercialization Plan | Not Started | never |  |
+| 9 Opportunity Discovery | Needs Review | 2026-12-07 |  |
+| 10 Human Review and Handoff | Not Started | never |  |
+| 11 Experiments and Activation | Not Started | never |  |
+| 12 Monitoring and Learning | Not Started | never |  |
+
+## Sources
+
+1. Senior Data Consultant (multi-platform), Example Jobs. <https://jobs.example.com/data-consultant-1234> retrieved 2026-12-07
+2. Out of memory opening a 4 GB CSV. <https://github.com/dbeaver/dbeaver/issues/1> retrieved 2026-12-07
+3. Database migration services. <https://www.integrator.example.com/migration-services> retrieved 2026-12-07
+4. About DBeaver, DBeaver. <https://dbeaver.io/about/> retrieved 2026-12-07
+5. Buy DataGrip, JetBrains. <https://www.jetbrains.com/datagrip/buy/> retrieved 2026-12-07
+6. How to open a huge CSV file?, Stack Overflow. <https://stackoverflow.com/questions/1/open-huge-csv> retrieved 2026-12-07
+7. Data estate discovery, Acme Data Consulting. <https://acme-data.example.com/services/discovery> retrieved 2026-12-07
+8. How to inspect a 20 GB dump?, Stack Exchange. <https://dba.stackexchange.com/questions/1/huge-dump> retrieved 2026-12-07
+
+_A dated snapshot of the market model; the model itself is the authority. [n] cites a source, [n against] one that contradicts the statement._
+
+markdown sha256 a5b5e5c5e15300541c86864b84f1eda071aa2a28b8d058ee7a193d104f40bc58
+pdf sha256 0169fe4cc11c0d186b799363628d2579dbc81d2244c87562888c08744b061f6b, 6468 bytes; rendered twice alike: true
+-- text for the PDF's fonts
+'plain ASCII' -> 'plain ASCII'
+'café — “quoted” … €5' -> 'café — “quoted” … €5'
+'a → b ≥ c' -> 'a -> b >= c'
+'数据 ✓' -> '[U+6570][U+636E] yes'
+'tab	and emoji 😀' -> 'tab and emoji [U+1F600]'
+-- through the catalog
+report 1: ok counts {"approved":0,"provisional":25,"rejected":0,"unresolved":4,"stale":0}, 0 sources, files dbman-1.md dbman-1.pdf
+report 2: counts {"approved":1,"provisional":23,"rejected":1,"unresolved":4,"stale":0}
+report 1's file unchanged: true
+report.get: ok, markdown matches its hash true, pdf hash 64 hex
+rejected section: true; open questions: true
+report.list: 2 reports
+a viewer makes one: forbidden
+missing: no report 99

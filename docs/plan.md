@@ -234,13 +234,23 @@ skeleton-first: a thin running whole before any part is thick.
 
 ## Phase E — Outputs
 
-### M9 — Reports
+### M9 — Reports ✅ DONE
 - `reports.bas`: `report_snapshot` rows (as-of, product and config versions,
   contract versions, freshness); gpdf PDF and Markdown of the executive
   summary and the audience, competition and channel sections;
   `report.create`, `report.get`.
 - **Accept:** `report_test` byte-compares a PDF and a `.md` from a fixture
   snapshot with a pinned `created:`.
+- **Delivered.** 2026-12-07. `reports.bas`, `report.create/get/list`,
+  migration 6. One report, not one per section: executive summary,
+  audiences and validation, value, competition, channels (with scores),
+  opportunities, product understanding, open questions, rejected, freshness,
+  sources. `report_test` (24 golden tests) renders the fixture snapshot
+  twice to identical bytes and shows a later report leaving an earlier one's
+  file unchanged. Making the first live report showed reruns piling up
+  (Stage 1 had three runs' findings side by side), which led to withdrawing
+  unreproduced findings on commit; `state/reports/dbman-2.md` is tonight's
+  live DBman analysis, 203 conclusions and 49 sources.
 
 ### M10 — WorkSplicer handoff
 - `handoff.bas`: `handoff.export` writes a WorkSplicer asset/task package

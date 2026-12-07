@@ -8,7 +8,7 @@
 library migrations
 
     function version()
-        return 5
+        return 6
     end function
 
     function steps()
@@ -17,7 +17,8 @@ library migrations
             { version: 2, name: "research", statements: migrations._v2() },
             { version: 3, name: "turns", statements: ["alter table model_run add column turns integer"] },
             { version: 4, name: "opportunities", statements: migrations._v4() },
-            { version: 5, name: "event organization", statements: ["alter table event add column organization_id integer", "update event set organization_id = 1"] }
+            { version: 5, name: "event organization", statements: ["alter table event add column organization_id integer", "update event set organization_id = 1"] },
+            { version: 6, name: "reports", statements: ["create table report_snapshot (id integer serial primary key, organization_id integer not null, product_id integer not null references product(id), product_version_id integer not null references product_version(id), kind text not null, as_of integer not null, snapshot_json text not null, md_path text not null, pdf_path text not null, md_hash text not null, pdf_hash text not null, created_by text not null, created_at integer not null)"] }
         ]
     end function
 

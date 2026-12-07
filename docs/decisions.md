@@ -161,6 +161,11 @@ rewritten, not narrated.
 - **A person's finding is never overwritten by a run.** A run replaces only a
   Proposed finding a run made (`created_by` `run:N`); beside anything else
   with the same key it inserts its own, linked `supersedes`.
+- **A run's output is the stage's current proposal.** When a run commits, an
+  earlier run's finding in that stage which it did not reproduce, and which
+  no person proposed or decided on (Proposed, or Stale with no decision), is
+  withdrawn as "superseded by run N". A model chooses its keys afresh each
+  run, so without this every rerun piled up beside the last.
 
 ## Runs
 
@@ -236,6 +241,23 @@ rewritten, not narrated.
   same facts in words, so a report or the GUI needs no side table to read it.
   Dependencies are `finding_link(depends_on)` rows written from each output
   item's `based_on`, and the stale wave follows them.
+
+## Reports
+
+- **A report is a snapshot.** `report.create` takes the model as it stands
+  into a `report_snapshot` row (product and version, settings, the contract
+  version behind each stage's latest findings, each stage's freshness, every
+  live conclusion with its label, status and standing, and numbered
+  sources) and renders it to `<state>/reports/<slug>-<id>.md` and `.pdf`. A
+  later report never touches an earlier one's files.
+- **Standing** is approved (Approved Internally or for Public Use),
+  provisional, unresolved (an `unknown`), rejected (listed with its reason)
+  or stale; the report counts each and only approved ones are a person's
+  decision. Contradicting sources are cited as `[n against]`.
+- **The PDF is byte-stable**: its creation time is the snapshot's as-of. Its
+  core-14 fonts write WinAnsi only, and gpdf refuses anything else rather
+  than guess, so the PDF spells a few symbols out (`->`, `>=`) and writes
+  any other character as `[U+XXXX]`; the Markdown keeps the exact text.
 
 ## Interfaces
 

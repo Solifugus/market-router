@@ -24,6 +24,7 @@ library ops
     load handlers_core from "handlers_core.bas"
     load handlers_review from "handlers_review.bas"
     load handlers_admin from "handlers_admin.bas"
+    load handlers_output from "handlers_output.bas"
 
     ' ---- permissions ---------------------------------------------------------
 
@@ -185,6 +186,14 @@ library ops
               summary: "Stop an actor's token working. Not oneself, and not the last enabled administrator." },
             { name: "actor.enable", perm: "administer", class: "command", handler: handlers_admin.actor_enable, input: [["actor_id", "integer", true]],
               summary: "Let a disabled actor's token work again." },
+            { name: "report.create", perm: "analyze", class: "command", handler: handlers_output.report_create, input: [["product_id", "integer", true]],
+              summary: "A dated report of a product as it stands now, as Markdown and PDF: the executive summary, audiences and validation, competition, channels and opportunities, every conclusion labelled, with freshness and numbered sources." },
+            { name: "report.get", perm: "view", class: "read", handler: handlers_output.report_get, input: [["report_id", "integer", true]],
+              output: [["id", "number", true], ["product_id", "number", true], ["product_version_id", "number", true], ["kind", "string", true], ["as_of", "number", true], ["md_path", "string", true], ["pdf_path", "string", true], ["md_hash", "string", true], ["pdf_hash", "string", true], ["created_by", "string", true], ["markdown", "string", true]],
+              summary: "One report: where its files are, their hashes, and its Markdown." },
+            { name: "report.list", perm: "view", class: "read", handler: handlers_output.report_list, input: [["product_id", "integer", true]],
+              output: [["reports", "array", true]],
+              summary: "A product's reports, newest first." },
             { name: "actor.rotate_token", perm: "view", class: "command", handler: handlers_admin.actor_rotate_token, input: [["actor_id", "integer", true]],
               summary: "A new bearer token for an actor, answered once; the old one stops working. Anyone may rotate their own; another's needs administer." }
         ]
@@ -258,7 +267,8 @@ library ops
                   ["run_id", "select p.organization_id as o from stage_run r inner join product p on p.id = r.product_id where r.id = $1"],
                   ["finding_id", "select p.organization_id as o from finding f inner join product p on p.id = f.product_id where f.id = $1"],
                   ["into", "select p.organization_id as o from finding f inner join product p on p.id = f.product_id where f.id = $1"],
-                  ["actor_id", "select organization_id as o from actor where id = $1"]]
+                  ["actor_id", "select organization_id as o from actor where id = $1"],
+                  ["report_id", "select organization_id as o from report_snapshot where id = $1"]]
         for each c in checks
             if has(input, c[0]) then
                 row = store.one(db, c[1], [input[c[0]]])

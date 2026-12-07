@@ -85,3 +85,29 @@ on error stop
 print "broken output: raised " + store.refusal_code(e) + ", k1 rows " + string(store.one(db, "select count(*) as n from finding where key = 'k1'").n) + ", run summary " + left(string(runs.get(db, r3).summary), 20)
 store.close(db)
 print "after: " + totals(cfg)
+
+' A rerun whose answer leaves keys out: the undecided findings it did not
+' reproduce are withdrawn as superseded; decided ones and a person's stay.
+x = ops.call(admin, "finding.propose", { product_id: 1, stage_no: 1, kind: "fact", title: "A person's own note", body: "Kept whatever runs do." })
+mock{dir} = join_path(cfg.state_dir, "mock")
+make_dir(mock, { parents: true })
+src{file} = "tests/fixtures/mock/product-understanding.json"
+out = decode(read(src))
+kept = []
+for each c in out.capabilities
+    if c.key != "visual-flows" and c.key != "etl-inspection" then
+        kept = append(kept, c)
+    end if
+end for
+out.capabilities = kept
+dst{file} = join_path(join_path(cfg.state_dir, "mock"), "product-understanding.json")
+write(dst, json_encode(out))
+cfg.mock_dir = join_path(cfg.state_dir, "mock")
+r4 = run_once(cfg, admin)
+print "run " + string(r4) + " without visual-flows and etl-inspection:"
+for each k in ["visual-flows", "etl-inspection", "multi-engine", "beta", "dbeaver", "manual-a-person-s-own-note"]
+    print "  " + k + ": " + rows_for(cfg, k)
+end for
+db = store.connect(cfg)
+print "  reasons: " + json_encode(store.query(db, "select key, status_reason from finding where status = 'Withdrawn' order by id"))
+store.close(db)
