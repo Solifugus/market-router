@@ -33,7 +33,9 @@ ops-doc:
 spikes:
 	@for f in spikes/*.bas; do case "$$f" in spikes/mcp_mini_server.bas) continue;; esac; echo "== $$f"; QT_QPA_PLATFORM=offscreen timeout 300 gbasic "$$f" | tail -1; done
 
-# One real Stage 1 run on the fixture brief, per provider (Phase B).
+# One real Stage 1 run on the fixture brief, per provider, into state/. The
+# Ollama host is MARKET_ROUTER_OLLAMA_URL (default localhost), its model
+# MARKET_ROUTER_OLLAMA_MODEL (default llama3.1:8b).
 live-claude:
 	gbasic src/main.bas run-stage --provider claude-code --brief tests/fixtures/brief_dbman.md --stage 1
 

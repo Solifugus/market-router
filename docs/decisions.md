@@ -109,6 +109,23 @@ rewritten, not narrated.
   stored.
 - **Budgets:** `--max-budget-usd` for Claude Code; Ollama is unpriced and
   bounded by a timeout. A cost is never estimated when no price is known.
+  A run's budget is shared by its attempts: each claude-code attempt is given
+  what the earlier ones left, and none starts once it is spent.
+- **The prompt.** Every provider gets the contract's filled instruction as the
+  user turn and one fixed system turn. Claude Code gets the output schema as
+  `--json-schema` and the instruction on stdin (never argv, which caps an
+  argument at 128 KiB); Ollama gets it in the system turn and as a
+  `json_schema` `response_format`, at temperature 0.
+- **Attempts.** A job has `max_attempts` (2). A crash, a transport failure, an
+  answer that is not JSON or does not fit the contract, a 5xx or 429, and a
+  job whose process restarted mid-attempt are retried after
+  `retry_backoff × 2^(attempt−1)` seconds; a provider's own refusal (budget,
+  max turns, 4xx) and the run timeout are not. Every attempt is a `model_run`
+  row with its answer, four token counts, cost and actual model.
+- **Settings for the ladder** are `provider_<class>` and `model_<class>` for
+  `judgment`, `bulk` and `research`; empty falls back to `provider` and that
+  provider's own model setting. `claude_command` names the CLI (tests point it
+  at `tests/fixtures/fake_claude.bas`).
 - **The finding is the spine.** Audiences, alternatives, channels and
   opportunities are typed side tables keyed by `finding_id`, added in Phase D.
   Dependencies are `finding_link(depends_on)` rows written from each output

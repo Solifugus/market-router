@@ -76,7 +76,7 @@ skeleton-first: a thin running whole before any part is thick.
   approval does not yet start the stale wave; contract activation archives
   but has no side-by-side test or rollback.
 
-### M3 — Run engine, providers, budgets
+### M3 — Run engine, providers, budgets ✅ DONE
 - `providers.bas`: `claude_args/claude_prompt/claude_take` (from the spike:
   `--json-schema`, `--max-budget-usd`, `--tools`, `structured_output`,
   `total_cost_usd`, `usage`) and `ollama_request/ollama_take` (JSON mode
@@ -91,6 +91,18 @@ skeleton-first: a thin running whole before any part is thick.
   complete one Stage 1 run on `tests/fixtures/brief_dbman.md` (manual).
 - **Accept:** `runs_test providers_test` green; one live run per provider
   recorded in findings.
+- **Delivered.** 2026-12-06. `make test` runs 13 golden tests. `runs_test`
+  drives a fake `claude` child through a clean run, a crash then success, an
+  invalid answer then success, two invalid answers (failed), a budget refusal
+  and a timeout (neither retried), a cancel that stops the live child, a
+  restart that recovers the running job, and an idempotent requeue; the
+  second attempt is given $1.99 of the $2.00 budget. `providers_test` reads
+  canned claude and Ollama answers and checks the ladder. `main.bas run-stage`
+  serves `make live-*`: Claude Code finished Stage 1 on DBman in 30 s for
+  $0.098 (35 findings); Ollama's llama3.1:8b on the 3070 box finished in 567 s
+  (18 findings) because that box runs it on CPU (findings.md). The Ollama
+  http path is proven only live; no golden test serves a fake Ollama yet.
+  Corrective retry (the errors in the next prompt) remains M4's.
 
 ### M4 — Stage 1 as the reference stage; contract workbench core
 - Corrective retry on an invalid output (the errors appended to the prompt);
@@ -187,5 +199,6 @@ skeleton-first: a thin running whole before any part is thick.
 
 - ~~Creating `Solifugus/market-router` on GitHub (SSH remote, `master`).~~
   Done 2026-12-06: `git@github.com:Solifugus/market-router.git`.
-- The Ollama box being reachable for `make live-ollama`.
+- The Ollama box (192.168.1.161) running on its GPU, with a larger
+  `OLLAMA_CONTEXT_LENGTH`: it answers today, but on CPU (567 s for Stage 1).
 - A real Transward brief and your decisions in M11.

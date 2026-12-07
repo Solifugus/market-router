@@ -24,8 +24,16 @@ library config
             ollama_url: "http://localhost:11434",
             ollama_model: "llama3.1:8b",
             claude_model: "",
+            claude_command: "claude",
+            provider_judgment: "",
+            provider_bulk: "",
+            provider_research: "",
+            model_judgment: "",
+            model_bulk: "",
+            model_research: "",
             concurrency: "2",
             run_timeout: "600",
+            retry_backoff: "5",
             budget_judgment: "2.00",
             budget_bulk: "0.50",
             budget_research: "5.00"
@@ -103,17 +111,45 @@ library config
             ollama_url: s.ollama_url,
             ollama_model: s.ollama_model,
             claude_model: s.claude_model,
+            claude_command: s.claude_command,
+            ladder: {
+                judgment: { provider: s.provider_judgment, model: s.model_judgment },
+                bulk: { provider: s.provider_bulk, model: s.model_bulk },
+                research: { provider: s.provider_research, model: s.model_research }
+            },
             concurrency: number(s.concurrency),
             run_timeout: number(s.run_timeout),
+            retry_backoff: number(s.retry_backoff),
             budgets: { judgment: s.budget_judgment, bulk: s.budget_bulk, research: s.budget_research },
             problem: s.problem
         }
     end function
 
-    ' The provider a task class runs on: the model ladder of design §6.2.
-    ' One provider for every class until settings grow a per-class entry.
+    ' The model ladder of design §6.2: a task class names its provider and
+    ' model in settings (provider_judgment, model_judgment, ...); an empty
+    ' one falls back to `provider` and that provider's own model setting.
     function provider_for(cfg, task_class)
+        rung = cfg.ladder[task_class]
+        if is_record(rung) and rung.provider != "" then
+            return rung.provider
+        end if
         return cfg.provider
+    end function
+
+    ' The model a run on `provider` uses for `task_class`. The ladder's model
+    ' applies only when the run is on the ladder's provider for that class.
+    function model_for(cfg, provider, task_class)
+        rung = cfg.ladder[task_class]
+        if is_record(rung) and rung.model != "" and config.provider_for(cfg, task_class) = provider then
+            return rung.model
+        end if
+        if provider = "ollama" then
+            return cfg.ollama_model
+        end if
+        if provider = "claude-code" then
+            return cfg.claude_model if cfg.claude_model != "" else "default"
+        end if
+        return "mock"
     end function
 
     function budget_for(cfg, task_class)

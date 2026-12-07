@@ -1,0 +1,21 @@
+prompt: user has brief true, no placeholder left true, schema object requires 13 fields
+system: You are one stage of Market Router, a market intelligence sy
+command: claude
+flags: -p --output-format --json-schema --system-prompt --tools --max-turns --max-budget-usd --strict-mcp-config --setting-sources --no-session-persistence
+env: {"ANTHROPIC_API_KEY":null}
+fake: gbasic tests/fixtures/fake_claude.bas ... --model claude-opus-5-5
+claude ok: ok=true retryable=false cost=0.031416 tokens=10/20/30/40 model=claude-haiku-5-5,claude-sonnet-5-5 ref=s-1 text={"product_summary":"x"}
+claude refused: ok=false retryable=false cost=0.2 tokens=nothing/nothing/nothing/nothing model= ref= text= error=claude reported error_max_turns: Reached max turns
+claude crashed: ok=false retryable=true cost=nothing tokens=nothing/nothing/nothing/nothing model= ref= text= error=claude exited 139 without a result: segfault
+claude chatter: ok=false retryable=true cost=nothing tokens=nothing/nothing/nothing/nothing model= ref= text= error=claude exited 0 without a result: I cannot do that
+claude no structure: ok=false retryable=true cost=0.01 tokens=nothing/nothing/nothing/nothing model= ref= text= error=claude answered without structured_output
+ollama request: POST http://127.0.0.1:9/v1/chat/completions model=llama3.1:8b roles=system,user format=json_schema schema=object temperature=0 timeout=630
+  system carries the schema: true
+ollama ok: ok=true retryable=false cost=nothing tokens=111/22/nothing/nothing model=llama3.1:8b ref= text={"product_summary": "y"}
+ollama down: ok=false retryable=true cost=nothing tokens=nothing/nothing/nothing/nothing model= ref= text= error=ollama unreachable: Couldn't connect to server
+ollama 500: ok=false retryable=true cost=nothing tokens=nothing/nothing/nothing/nothing model= ref= text= error=ollama answered HTTP 500: {"error":"model crashed"}
+ollama 404: ok=false retryable=false cost=nothing tokens=nothing/nothing/nothing/nothing model= ref= text= error=ollama answered HTTP 404: {"error":"model 'x' not found"}
+ollama garbled: ok=false retryable=true cost=nothing tokens=nothing/nothing/nothing/nothing model= ref= text= error=ollama's answer could not be read: decode error: expected value at byte 0
+ladder judgment: claude-code claude-opus-5-5; on ollama: llama3.1:8b; on claude-code: claude-opus-5-5
+ladder bulk: ollama llama3.1:8b; on ollama: llama3.1:8b; on claude-code: default
+ladder research: mock mock; on ollama: llama3.1:8b; on claude-code: default

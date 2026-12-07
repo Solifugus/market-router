@@ -17,6 +17,7 @@ library runs
     load providers from "providers.bas"
     load config from "config.bas"
     load result from "result.bas"
+    load http
 
     ' ---- enqueue -----------------------------------------------------------
 
@@ -88,12 +89,27 @@ library runs
     end function
 
     ' ---- the pump ----------------------------------------------------------
+    '
+    ' G holds what only this process can touch: G.children (claude-code
+    ' children, by job id) and G.http (ollama transfers, by handle id), each
+    ' { job_id, model_run_id, started, ... }. Rows say everything else.
 
-    ' One turn of the pump. Starts pending jobs up to the concurrency limit,
-    ' advances live ones, and answers the updated handle table.
+    ' One turn of the pump: honour cancels, poll children, time out what has
+    ' run too long, recover jobs whose handle this process does not hold,
+    ' then start pending jobs up to the concurrency limit.
     function tick(db, G, cfg)
         for each job in store.query(db, "select id, ref_id from job where state = 'running' and cancel_requested = 1")
+            G = runs._drop_live(G, job.id)
             runs._cancel_now(db, job.id, job.ref_id, "cancelled while running")
+        end for
+        G = runs._poll_children(db, G, cfg)
+        G = runs._expire_transfers(db, G, cfg)
+        held = runs._held_jobs(G)
+        for each job in store.query(db, "select id from job where state = 'running'")
+            if not contains(held, job.id) then
+                mr = store.one(db, "select id from model_run where job_id = $1 and status = 'running' order by id desc limit 1", [job.id])
+                runs.settle(db, cfg, job.id, mr.id if not is_nothing(mr) else nothing, providers.refused("the service stopped while this attempt ran", true))
+            end if
         end for
         running = store.query(db, "select id from job where state = 'running'")
         room = cfg.concurrency - count(running)
@@ -106,74 +122,233 @@ library runs
         return G
     end function
 
-    ' Start one job on its provider. The mock answers at once.
+    ' Start one attempt of a job on its provider. The mock answers at once;
+    ' a claude-code child and an ollama transfer are left in G for the pump.
     function start(db, G, cfg, job)
         run = runs.get(db, job.ref_id)
         cv = contracts.by_id(db, run.contract_version_id)
         t = store.now_epoch()
-        store.exec(db, "update job set state = 'running', attempt = attempt + 1, locked_at = $1, updated_at = $2 where id = $3", [t, t, job.id])
+        attempt = job.attempt + 1
+        store.exec(db, "update job set state = 'running', attempt = $1, locked_at = $2, updated_at = $3 where id = $4", [attempt, t, t, job.id])
         store.exec(db, "update stage_run set status = 'running', started_at = $1 where id = $2 and started_at is null", [t, run.id])
+        store.exec(db, "update stage_run set status = 'running' where id = $1", [run.id])
         version = store.one(db, "select brief from product_version where id = $1", [run.product_version_id])
-        prompt = contracts.render(cv, { brief: string(version.brief), answers: "(none)" })
+        p = providers.prompt(cv, { brief: string(version.brief), answers: "(none)" })
+        model = config.model_for(cfg, run.provider, cv.task_class)
         model_run_id = store.insert_row(db, "insert into model_run (stage_run_id, job_id, provider, model, task_class, contract_version_id, attempt, request_json, status, started_at) values ($1, $2, $3, $4, $5, $6, $7, $8, 'running', $9)",
-            [run.id, job.id, run.provider, runs._model_name(cfg, run.provider), cv.task_class, cv.id, job.attempt + 1, json_encode({ system: prompt, schema: decode(cv.output_schema_json) }), t])
+            [run.id, job.id, run.provider, model, cv.task_class, cv.id, attempt, json_encode(p), t])
         if run.provider = "mock" then
             a = providers.mock_answer(cfg, cv.key)
-            if not a.ok then
-                runs.fail(db, job.id, model_run_id, a.error)
-                return G
-            end if
-            made = runs.complete(db, job.id, model_run_id, providers.mock_take(a.text))
+            taken = providers.mock_take(a.text) if a.ok else providers.refused(a.error, false)
+            runs.settle(db, cfg, job.id, model_run_id, taken)
             return G
         end if
-        runs.fail(db, job.id, model_run_id, "provider '" + run.provider + "' is not wired yet (Phase B)")
+        if run.provider = "claude-code" then
+            left_usd = number(run.budget_usd) - runs.spent(db, run.id)
+            if left_usd <= 0 then
+                runs.settle(db, cfg, job.id, model_run_id, providers.refused("the run's budget of $" + run.budget_usd + " is spent", false))
+                return G
+            end if
+            spec = providers.claude_spec(cfg, cv, p, model, string(round(left_usd, 4)))
+            on error goto next
+            child = process.start({ command: spec.command, args: spec.args, env: spec.env, stdin: "pipe" })
+            n = child.write(p.user)
+            closed = child.close_stdin()
+            e = error
+            on error stop
+            if e then
+                runs.settle(db, cfg, job.id, model_run_id, providers.refused("claude could not be started: " + e.message, false))
+                return G
+            end if
+            G.children[string(job.id)] = { child: child, job_id: job.id, model_run_id: model_run_id, started: monotonic(), out: [], err: [] }
+            return G
+        end if
+        if run.provider = "ollama" then
+            on error goto next
+            h = http.start(providers.ollama_request(cfg, model, p))
+            e = error
+            on error stop
+            if e then
+                runs.settle(db, cfg, job.id, model_run_id, providers.refused("ollama could not be reached: " + e.message, true))
+                return G
+            end if
+            store.exec(db, "update model_run set external_ref = $1 where id = $2", ["http:" + string(h.id), model_run_id])
+            G.http[string(h.id)] = { handle: h, job_id: job.id, model_run_id: model_run_id, model: model, started: monotonic(), body: [] }
+            return G
+        end if
+        runs.settle(db, cfg, job.id, model_run_id, providers.refused("no provider '" + run.provider + "'", false))
         return G
     end function
 
-    function _model_name(cfg, provider)
-        if provider = "ollama" then
-            return cfg.ollama_model
-        end if
-        if provider = "claude-code" then
-            return cfg.claude_model if cfg.claude_model != "" else "default"
-        end if
-        return "mock"
+    ' Read what every child has printed; settle the ones that have exited
+    ' and stop the ones past the run timeout.
+    function _poll_children(db, G, cfg)
+        for each key in keys(G.children)
+            c = G.children[key]
+            got = c.child.read()
+            c.out = append(c.out, got.stdout)
+            c.err = append(c.err, got.stderr)
+            st = c.child.poll()
+            if not st.running then
+                got = c.child.read()
+                c.out = append(c.out, got.stdout)
+                c.err = append(c.err, got.stderr)
+                G.children = remove_key(G.children, key)
+                runs.settle(db, cfg, c.job_id, c.model_run_id, providers.claude_take(join(c.out, ""), join(c.err, ""), st.exit_code))
+            else if monotonic() - c.started > cfg.run_timeout then
+                stopped = process.stop(c.child, { force_after: 2 })
+                G.children = remove_key(G.children, key)
+                runs.settle(db, cfg, c.job_id, c.model_run_id, providers.refused("timed out after " + string(cfg.run_timeout) + " s", false))
+            else
+                G.children[key] = c
+            end if
+        end for
+        return G
     end function
 
-    ' A provider's finished answer: parse, validate against the contract, and
-    ' commit the findings. An output the contract refuses fails the job
-    ' with the reasons stored (the corrective retry arrives in Phase B).
-    function complete(db, job_id, model_run_id, taken)
-        mr = store.one(db, "select id, stage_run_id, contract_version_id from model_run where id = $1", [model_run_id])
-        run = runs.get(db, mr.stage_run_id)
-        cv = contracts.by_id(db, mr.contract_version_id)
-        t = store.now_epoch()
-        store.exec(db, "update model_run set response_text = $1, status = 'done', cost_usd = $2, tokens_input = $3, tokens_output = $4, external_ref = $5, finished_at = $6 where id = $7",
-            [taken.text, taken.cost_usd, taken.tokens_input, taken.tokens_output, taken.external_ref, t, model_run_id])
+    function _expire_transfers(db, G, cfg)
+        for each key in keys(G.http)
+            x = G.http[key]
+            if monotonic() - x.started > cfg.run_timeout then
+                stopped = http.stop(x.handle)
+                G.http = remove_key(G.http, key)
+                runs.settle(db, cfg, x.job_id, x.model_run_id, providers.refused("timed out after " + string(cfg.run_timeout) + " s", false))
+            end if
+        end for
+        return G
+    end function
+
+    ' An http.events event: a transfer this engine started. An event for a
+    ' handle nobody here knows is ignored.
+    function on_http(db, G, cfg, ev)
+        key = string(ev.id)
+        x = G.http[key]
+        if not is_record(x) then
+            return G
+        end if
+        x.body = append(x.body, http.read(ev.handle).body)
+        if ev.kind != "done" then
+            G.http[key] = x
+            return G
+        end if
+        st = ev.handle.poll()
+        released = ev.handle.release()
+        G.http = remove_key(G.http, key)
+        runs.settle(db, cfg, x.job_id, x.model_run_id, providers.ollama_take(cfg, x.model, st, join(x.body, "")))
+        return G
+    end function
+
+    ' The job ids this process holds a live child or transfer for.
+    function _held_jobs(G)
+        out = []
+        for each key in keys(G.children)
+            out = append(out, G.children[key].job_id)
+        end for
+        for each key in keys(G.http)
+            out = append(out, G.http[key].job_id)
+        end for
+        return out
+    end function
+
+    ' Stop and forget whatever this process runs for a job.
+    function _drop_live(G, job_id)
+        for each key in keys(G.children)
+            if G.children[key].job_id = job_id then
+                stopped = process.stop(G.children[key].child, { force_after: 2 })
+                G.children = remove_key(G.children, key)
+            end if
+        end for
+        for each key in keys(G.http)
+            if G.http[key].job_id = job_id then
+                stopped = http.stop(G.http[key].handle)
+                G.http = remove_key(G.http, key)
+            end if
+        end for
+        return G
+    end function
+
+    ' ---- settling an attempt -----------------------------------------------
+
+    ' What an attempt came to. A good answer that fits the contract becomes
+    ' findings; anything else is a failed attempt, retried or final.
+    function settle(db, cfg, job_id, model_run_id, taken)
+        if not taken.ok then
+            runs._attempt_failed(db, cfg, job_id, model_run_id, taken.error, taken.retryable, taken)
+            return nothing
+        end if
         d = try_decode(taken.text)
         if not d.ok then
-            runs.fail(db, job_id, nothing, "the answer is not JSON: " + d.message)
+            runs._attempt_failed(db, cfg, job_id, model_run_id, "the answer is not JSON: " + d.message, true, taken)
             return nothing
         end if
-        store.exec(db, "update stage_run set status = 'validating' where id = $1", [run.id])
+        mr = store.one(db, "select stage_run_id, contract_version_id from model_run where id = $1", [model_run_id])
+        run = runs.get(db, mr.stage_run_id)
+        cv = contracts.by_id(db, mr.contract_version_id)
         problems = contracts.validate_output(cv, d.value)
         if count(problems) > 0 then
-            runs.fail(db, job_id, nothing, "the answer does not fit the contract: " + join(problems, "; "))
+            runs._attempt_failed(db, cfg, job_id, model_run_id, "the answer does not fit the contract: " + join(problems, "; "), true, taken)
             return nothing
         end if
+        runs._record_attempt(db, model_run_id, "done", "", taken)
+        store.exec(db, "update stage_run set status = 'validating' where id = $1", [run.id])
         items = findings.shape_stage1(d.value) if run.stage_no = 1 else []
         status = findings.stage1_status(d.value) if run.stage_no = 1 else "Needs Review"
         summary = string(default(d.value["product_summary"], ""))
         made = findings.commit_run_output(db, run, items, status, summary)
-        store.exec(db, "update stage_run set cost_usd = $1 where id = $2", [taken.cost_usd, run.id])
-        store.exec(db, "update job set state = 'done', updated_at = $1 where id = $2", [t, job_id])
-        return made
+        store.exec(db, "update stage_run set cost_usd = $1 where id = $2", [runs._spent_text(db, run.id), run.id])
+        store.exec(db, "update job set state = 'done', error = null, updated_at = $1 where id = $2", [store.now_epoch(), job_id])
+        return nothing
     end function
 
-    ' An http.events event: a transfer this engine started (Phase B wires
-    ' ollama here). An event for a handle nobody here knows is ignored.
-    function on_http(db, G, cfg, ev)
-        return G
+    ' A failed attempt: another after a backoff while attempts remain and the
+    ' failure is one another try could fix, otherwise the run fails.
+    function _attempt_failed(db, cfg, job_id, model_run_id, message, retryable, taken)
+        if not is_nothing(model_run_id) then
+            runs._record_attempt(db, model_run_id, "failed", message, taken)
+        end if
+        job = store.one(db, "select id, ref_id, attempt, max_attempts, cancel_requested from job where id = $1", [job_id])
+        store.exec(db, "update stage_run set cost_usd = $1 where id = $2", [runs._spent_text(db, job.ref_id), job.ref_id])
+        if retryable and job.attempt < job.max_attempts and number(job.cancel_requested) = 0 then
+            wait_s = round(cfg.retry_backoff * pow(2, job.attempt - 1))
+            t = store.now_epoch()
+            store.exec(db, "update job set state = 'pending', next_at = $1, error = $2, updated_at = $3 where id = $4", [t + wait_s, message, t, job_id])
+            return nothing
+        end if
+        runs.fail(db, job_id, nothing, message)
+        return nothing
+    end function
+
+    ' The model_run row an attempt leaves: its answer, usage, cost and model.
+    function _record_attempt(db, model_run_id, status, message, taken)
+        store.exec(db, "update model_run set status = $1, error = $2, response_text = $3, cost_usd = $4, tokens_input = $5, tokens_output = $6, tokens_cache_read = $7, tokens_cache_write = $8, finished_at = $9 where id = $10",
+            [status, message if message != "" else nothing, taken.text if taken.text != "" else nothing, taken.cost_usd, taken.tokens_input, taken.tokens_output, taken.tokens_cache_read, taken.tokens_cache_write, store.now_epoch(), model_run_id])
+        if taken.model != "" then
+            store.exec(db, "update model_run set model = $1 where id = $2", [taken.model, model_run_id])
+        end if
+        if taken.external_ref != "" then
+            store.exec(db, "update model_run set external_ref = $1 where id = $2", [taken.external_ref, model_run_id])
+        end if
+        return nothing
+    end function
+
+    ' What a run's attempts have cost, in USD. An unpriced attempt adds
+    ' nothing: a cost is never estimated.
+    function spent(db, run_id)
+        total = 0
+        for each r in store.query(db, "select cost_usd from model_run where stage_run_id = $1 and cost_usd is not null", [run_id])
+            total = total + number(r.cost_usd)
+        end for
+        return total
+    end function
+
+    ' The same as text for the stage_run row, or nothing when no attempt
+    ' was priced.
+    function _spent_text(db, run_id)
+        priced = store.one(db, "select count(*) as n from model_run where stage_run_id = $1 and cost_usd is not null", [run_id])
+        if number(priced.n) = 0 then
+            return nothing
+        end if
+        return string(round(runs.spent(db, run_id), 6))
     end function
 
     ' ---- cancelling ----------------------------------------------------------

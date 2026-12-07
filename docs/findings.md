@@ -229,3 +229,36 @@ that repository's own process.
   can say forbidden. Through `ops.call` the order is authorization first.
 - **Workaround:** none needed (the schema is public in `tools/list`); the
   boundary test sends well-typed arguments so the refusal it sees is ours.
+
+## 2026-12-06 — CC — while: writing the run-stage command (M3, agent stumble)
+- **Type:** agent-stumble
+- **Severity:** low
+- **What:** renamed a variable `input` (a builtin's name) to `ask` and missed
+  one read, `input.stage_no`. `--check` passed the file; the run raised
+  "'input' is a built-in function, not a variable". A field read on a builtin's
+  name that is never assigned could be a check-time diagnostic.
+- **Workaround:** fixed the read; never name a variable like a builtin.
+
+## 2026-12-06 — CC — while: the first live runs (M3; not gBASIC)
+- **Type:** surprise
+- **Severity:** medium
+- **What:** `make live-claude` completed Stage 1 on the DBman brief in 30 s for
+  $0.0977 (claude-opus-5-5, 3512 output tokens, 3435 cache-write, 35 findings:
+  19 fact, 9 inference, 7 unknown). `make live-ollama` against 192.168.1.161
+  with llama3.1:8b also completed and validated first time (18 findings), but
+  took 567 s of the 600 s run timeout: `/api/ps` there shows `size_vram: 0`,
+  so the 3070 box is running the model on its CPU. It also loads it with
+  `context_length: 4096`, which the later stages' prompts will outgrow, and
+  the OpenAI-compatible endpoint cannot raise `num_ctx` per request.
+- **Workaround:** none in code. The box needs Ollama to see its GPU, and
+  `OLLAMA_CONTEXT_LENGTH` raised on the server; until then the bulk rung
+  stays on claude-code or a small local model.
+
+## 2026-12-06 — CC — while: reading Claude Code's usage (M3; not gBASIC)
+- **Type:** surprise
+- **Severity:** low
+- **What:** a headless run reports `input_tokens: 2` beside
+  `cache_creation_input_tokens: 3435`: almost the whole prompt is counted as a
+  cache write, so `tokens_input` alone understates what was sent.
+- **Workaround:** all four counts are stored on `model_run`; read input as the
+  sum of input, cache read and cache write.

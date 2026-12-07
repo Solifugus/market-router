@@ -97,4 +97,5 @@ implementation rulings, `docs/findings.md` the friction log.
     make test        golden tests, no network (make check parses everything)
     make ops-doc     regenerate docs/ops.md from the catalog
     gbasic src/main.bas actor-add NAME ROLE   a second token, printed once
+    make live-claude / live-ollama            one real Stage 1 run (costs money / needs the box)
     make spikes      the M0 proofs; some reach Claude or Ollama
