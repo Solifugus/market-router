@@ -158,12 +158,16 @@ library handlers_core
         return result.ok({ run_id: r.run.id, job_state: "pending", existing: r.existing, status: r.run.status })
     end function
 
+    ' The run's error leaves as `failure`: the stdlib tools layer reads a
+    ' tool's answer that carries a string `error` as a failed call, so a
+    ' failed run would reach an MCP client as a refusal of run.status.
     function run_status(db, caller, input)
         r = runs.get(db, input.run_id)
         if is_nothing(r) then
             return result.not_found("no run " + string(input.run_id))
         end if
-        return result.ok(r)
+        r.failure = r.error
+        return result.ok(remove_key(r, "error"))
     end function
 
     function run_cancel(db, caller, input)

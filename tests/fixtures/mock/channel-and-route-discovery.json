@@ -1,0 +1,76 @@
+{
+  "channels": [
+    {
+      "key": "ch-consultancy-partners",
+      "statement": "Consultancies can be reached directly through their practice leads and adopt per engagement.",
+      "kind": "inference",
+      "confidence": 0.6,
+      "based_on": [
+        "{{finding:seg-consultancies}}"
+      ],
+      "name": "Direct to consultancy practice leads",
+      "channel_class": "direct",
+      "audiences": [
+        "{{finding:aud-data-consultancies}}"
+      ],
+      "causal_path": "A practice lead facing a new client estate trials the tool on one engagement, then buys seats for the practice.",
+      "scores": {
+        "concentration": 4,
+        "reach": 2,
+        "credibility": 4,
+        "compatibility": 5,
+        "economics": 4,
+        "support_burden": 3,
+        "access_difficulty": 3,
+        "competitive_conflict": 4,
+        "time_to_first_evidence": 4,
+        "scalability": 2
+      },
+      "evidence": []
+    },
+    {
+      "key": "ch-dba-forums",
+      "statement": "Database forums and Q&A sites gather DBAs who hit the large-file problem.",
+      "kind": "fact",
+      "confidence": 0.5,
+      "based_on": [
+        "{{finding:seg-dbas}}"
+      ],
+      "name": "Database forums and Q&A",
+      "channel_class": "forum",
+      "audiences": [
+        "{{finding:aud-independent-dba}}"
+      ],
+      "causal_path": "A DBA searching for a fix to a large-file problem finds an answer naming the tool and downloads the free trial.",
+      "scores": {
+        "concentration": 3,
+        "reach": 4,
+        "credibility": 3,
+        "compatibility": 4,
+        "economics": 3,
+        "support_burden": 4,
+        "access_difficulty": 4,
+        "competitive_conflict": 5,
+        "time_to_first_evidence": 4,
+        "scalability": 4
+      },
+      "evidence": [
+        {
+          "url": "https://stackoverflow.com/questions/1/open-huge-csv",
+          "title": "How to open a huge CSV file?",
+          "excerpt": "Most editors run out of memory above a few gigabytes.",
+          "relation": "supports",
+          "publisher": "Stack Overflow"
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    {
+      "key": "oq-marketplace",
+      "question": "Would a cloud marketplace listing make sense for a desktop-only product?",
+      "why_it_matters": "It decides whether marketplaces are a channel at all.",
+      "priority": "minor"
+    }
+  ]
+}

@@ -43,7 +43,7 @@ function report(label, run_id)
     for each m in r.data.model_runs
         tries = append(tries, string(m.attempt) + ":" + m.status + (" (" + left(m.error, 60) + ")" if not is_nothing(m.error) else ""))
     end for
-    print label + ": " + r.data.status + " cost=" + string(r.data.cost_usd) + " attempts=" + json_encode(tries) + (" error=" + left(r.data.error, 70) if not is_nothing(r.data.error) else "")
+    print label + ": " + r.data.status + " cost=" + string(r.data.cost_usd) + " attempts=" + json_encode(tries) + (" error=" + left(r.data.failure, 70) if not is_nothing(r.data.failure) else "")
     return r
 end function
 

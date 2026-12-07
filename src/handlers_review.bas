@@ -34,10 +34,11 @@ library handlers_review
         end if
         store.exec(db, "update product_version set status = 'approved', approved_at = $1, approved_by = $2 where id = $3", [t, string(caller.actor), v.id])
         event_id = audit.emit(db, "product_version.approved", "product_version", v.id, { product_id: v.product_id, version_no: v.version_no, superseded: former_id })
-        ' Stage 1 restates the brief, so its findings from an earlier version
-        ' start the wave; everything else is reached through what rests on them.
+        ' What rests on the brief of an earlier version starts the wave: all of
+        ' Stage 1, and any later finding with a creator evidence row. The rest
+        ' is reached through what rests on them.
         older = []
-        for each f in store.query(db, "select id, status from finding where product_id = $1 and stage_no = 1 and product_version_id != $2 order by id", [v.product_id, v.id])
+        for each f in store.query(db, "select f.id, f.status from finding f where f.product_id = $1 and f.product_version_id != $2 and (f.stage_no = 1 or exists (select 1 from evidence e where e.finding_id = f.id and e.source_type = 'creator')) order by f.id", [v.product_id, v.id])
             if contains(stages.live_statuses(), f.status) then
                 older = append(older, f.id)
             end if

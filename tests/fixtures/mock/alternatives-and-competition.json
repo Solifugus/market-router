@@ -1,0 +1,72 @@
+{
+  "alternatives": [
+    {
+      "key": "alt-dbeaver",
+      "statement": "DBeaver is a free, widely used multi-engine database tool.",
+      "kind": "fact",
+      "confidence": 0.9,
+      "based_on": [
+        "{{finding:dbeaver}}"
+      ],
+      "name": "DBeaver",
+      "alt_type": "direct",
+      "vendor": "DBeaver Corp",
+      "pricing_note": "Community edition free; paid PRO editions",
+      "jobs_covered": "Querying and browsing many engines",
+      "gaps": "No ETL inspection or data-movement drawing",
+      "complaints": "Slow on very large files",
+      "evidence": [
+        {
+          "url": "https://dbeaver.io/about/",
+          "title": "About DBeaver",
+          "excerpt": "Free universal database tool for developers and database administrators.",
+          "relation": "supports",
+          "publisher": "DBeaver"
+        }
+      ]
+    },
+    {
+      "key": "alt-datagrip",
+      "statement": "DataGrip is a commercial multi-engine IDE from JetBrains.",
+      "kind": "fact",
+      "confidence": 0.9,
+      "based_on": [
+        "{{finding:datagrip}}"
+      ],
+      "name": "DataGrip",
+      "alt_type": "direct",
+      "vendor": "JetBrains",
+      "pricing_note": "Subscription per user",
+      "jobs_covered": "Querying and refactoring SQL across engines",
+      "gaps": "No ETL inspection",
+      "complaints": "Subscription-only licensing",
+      "evidence": [
+        {
+          "url": "https://www.jetbrains.com/datagrip/buy/",
+          "title": "Buy DataGrip",
+          "excerpt": "Subscription for individual use and for organisations.",
+          "relation": "supports",
+          "publisher": "JetBrains"
+        }
+      ]
+    },
+    {
+      "key": "alt-scripts",
+      "statement": "Many teams understand an estate with ad-hoc scripts and spreadsheets.",
+      "kind": "inference",
+      "confidence": 0.6,
+      "based_on": [
+        "{{finding:aud-data-consultancies}}"
+      ],
+      "name": "Scripts and spreadsheets",
+      "alt_type": "status_quo",
+      "vendor": "none",
+      "pricing_note": "Engineers' time",
+      "jobs_covered": "Whatever the engineer writes",
+      "gaps": "Not repeatable; no picture of data movement",
+      "complaints": "Slow and error-prone",
+      "evidence": []
+    }
+  ],
+  "open_questions": []
+}

@@ -134,7 +134,7 @@ library ops
             { name: "stage.run", perm: "analyze", class: "command", handler: handlers_core.stage_run, input: [["product_id", "integer", true], ["stage_no", "integer", true], ["idempotency_key", "text", false], ["provider", "text", false], ["budget_usd", "text", false]],
               summary: "Queue a run of a stage against its active contract. Returns at once with the run id; poll run.status." },
             { name: "run.status", perm: "view", class: "read", handler: handlers_core.run_status, input: [["run_id", "integer", true]],
-              summary: "A run's status, provider, cost and model attempts. finished is true once it has ended." },
+              summary: "A run's status, provider, cost and model attempts; finished is true once it has ended, and failure says why it failed." },
             { name: "run.list", perm: "view", class: "read", handler: handlers_core.run_list, input: [["product_id", "integer", true], ["limit", "integer", false]],
               summary: "The most recent runs of a product." },
             { name: "finding.list", perm: "view", class: "read", handler: handlers_core.finding_list, input: [["product_id", "integer", true], ["stage_no", "integer", false], ["status", "text", false], ["kind", "text", false]],

@@ -25,7 +25,7 @@ function history(admin)
 end function
 
 show("no stage", ops.call(admin, "contract.draft", { stage_no: 13 }))
-show("no contract yet", ops.call(admin, "contract.draft", { stage_no: 2 }))
+show("no contract yet", ops.call(admin, "contract.draft", { stage_no: 8 }))
 d = ops.call(admin, "contract.draft", { stage_no: 1 })
 show("draft", d)
 show("draft again", ops.call(admin, "contract.draft", { stage_no: 1 }))

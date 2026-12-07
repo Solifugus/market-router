@@ -17,6 +17,7 @@ library runs
     load providers from "providers.bas"
     load config from "config.bas"
     load result from "result.bas"
+    load research from "research.bas"
     load http
 
     ' ---- enqueue -----------------------------------------------------------
@@ -55,7 +56,11 @@ library runs
         end if
         budget = string(default(opts["budget_usd"], ""))
         if budget = "" then
+            ' The settings' budget for the class, never above the contract's own ceiling.
             budget = config.budget_for(opts.cfg, cv.task_class)
+            if number(cv.max_cost_usd) < number(budget) then
+                budget = cv.max_cost_usd
+            end if
         end if
         t = store.now_epoch()
         store.begin(db)
@@ -133,7 +138,9 @@ library runs
         store.exec(db, "update stage_run set status = 'running', started_at = $1 where id = $2 and started_at is null", [t, run.id])
         store.exec(db, "update stage_run set status = 'running' where id = $1", [run.id])
         version = store.one(db, "select brief from product_version where id = $1", [run.product_version_id])
-        p = providers.prompt(cv, { brief: string(version.brief), answers: "(none)" })
+        given = findings.upstream(db, run.product_id, run.stage_no)
+        p = providers.prompt(cv, { brief: string(version.brief), answers: "(none)", findings: given.text, rejected: given.rejected, today: left(string(now()), 10) })
+        p.finding_ids = given.ids
         refused = store.one(db, "select error from model_run where job_id = $1 and status = 'failed' order by id desc limit 1", [job.id])
         if not is_nothing(refused) and runs.correctable(string(refused.error)) then
             p = providers.corrected(p, string(refused.error))
@@ -143,7 +150,7 @@ library runs
             [run.id, job.id, run.provider, model, cv.task_class, cv.id, attempt, json_encode(p), t])
         if run.provider = "mock" then
             a = providers.mock_answer(cfg, cv.key)
-            taken = providers.mock_take(a.text) if a.ok else providers.refused(a.error, false)
+            taken = providers.mock_take(providers.mock_fill(a.text, given.keys)) if a.ok else providers.refused(a.error, false)
             runs.settle(db, cfg, job.id, model_run_id, taken)
             return G
         end if
@@ -273,6 +280,26 @@ library runs
 
     ' ---- settling an attempt -----------------------------------------------
 
+    ' Every finding id an answer cites, anywhere in it, as "finding:<id>".
+    function finding_refs(value)
+        out = []
+        if is_string(value) then
+            if starts_with(value, "finding:") then
+                n = number(mid(value, 8, len(value)))
+                out = append(out, n)
+            end if
+        else if is_array(value) then
+            for each v in value
+                out = concat(out, runs.finding_refs(v))
+            end for
+        else if is_record(value) then
+            for each k in keys(value)
+                out = concat(out, runs.finding_refs(value[k]))
+            end for
+        end if
+        return out
+    end function
+
     ' The refusals the model can fix by being told: an answer that is not
     ' JSON or does not fit the contract. Every such message starts so.
     function correctable(message)
@@ -291,20 +318,52 @@ library runs
             runs._attempt_failed(db, cfg, job_id, model_run_id, "the answer is not JSON: " + d.message, true, taken)
             return nothing
         end if
-        mr = store.one(db, "select stage_run_id, contract_version_id from model_run where id = $1", [model_run_id])
+        mr = store.one(db, "select stage_run_id, contract_version_id, request_json from model_run where id = $1", [model_run_id])
         run = runs.get(db, mr.stage_run_id)
         cv = contracts.by_id(db, mr.contract_version_id)
         problems = contracts.validate_output(cv, d.value)
+        given = default(decode(mr.request_json)["finding_ids"], [])
+        for each ref in runs.finding_refs(d.value)
+            if not contains(given, ref) then
+                problems = append(problems, "finding:" + string(ref) + " is not one of the findings given")
+            end if
+        end for
         if count(problems) > 0 then
             runs._attempt_failed(db, cfg, job_id, model_run_id, "the answer does not fit the contract: " + join(problems, "; "), true, taken)
             return nothing
         end if
+        ' Citations pass the source policy; a fact left with none fails.
+        items = findings.shape(run.stage_no, d.value)
+        refused = []
+        bare = []
+        at = store.now_epoch()
+        for each item, i in items
+            v = research.vet(default(item["cites"], []), cfg, at)
+            for each ev, j in v.kept
+                ev.model_run_id = model_run_id
+                v.kept[j] = ev
+            end for
+            item.evidence = v.kept
+            items[i] = item
+            for each r in v.refused
+                r.key = item.key
+                refused = append(refused, r)
+            end for
+            if item.kind = "fact" and count(default(item["cites"], [])) > 0 and count(v.kept) = 0 then
+                bare = append(bare, item.key)
+            end if
+        end for
+        if count(bare) > 0 then
+            why = []
+            for each r in refused
+                why = append(why, r.url + " (" + r.reason + ")")
+            end for
+            runs._attempt_failed(db, cfg, job_id, model_run_id, "the answer does not fit the contract: facts left with no citation the source policy allows: " + join(bare, ", ") + "; refused: " + join(why, "; "), true, taken)
+            return nothing
+        end if
         runs._record_attempt(db, model_run_id, "done", "", taken)
         store.exec(db, "update stage_run set status = 'validating' where id = $1", [run.id])
-        items = findings.shape_stage1(d.value) if run.stage_no = 1 else []
-        status = findings.stage1_status(d.value) if run.stage_no = 1 else "Needs Review"
-        summary = string(default(d.value["product_summary"], ""))
-        made = findings.commit_run_output(db, run, items, status, summary)
+        made = findings.commit_run_output(db, run, items, findings.status_for(run.stage_no, d.value), findings.summary_for(run.stage_no, d.value, items), refused)
         store.exec(db, "update stage_run set cost_usd = $1 where id = $2", [runs._spent_text(db, run.id), run.id])
         store.exec(db, "update job set state = 'done', error = null, updated_at = $1 where id = $2", [store.now_epoch(), job_id])
         return nothing

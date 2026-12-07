@@ -1,0 +1,28 @@
+stage 1 (ok, budget 2.00): done -- DBman is a desktop environment for engineers working across several da
+stage 2 (ok, budget 1.50): done -- 3 value hypothesis, 2 job, 2 trigger, 1 open question
+  findings: job/inference 2, open_question/unknown 1, trigger/prediction 2, value_hypothesis/inference 3
+  depends_on links: 8; evidence: [{"source_type":"creator","tier":0,"n":2}]
+stage 3 (ok, budget 1.50): done -- 4 audience, 1 open question
+  findings: audience/inference 3, audience/prediction 1, open_question/unknown 1
+  depends_on links: 7; evidence: [{"source_type":"creator","tier":0,"n":1}]
+stage 4 is given 29 findings; first line: finding:14 (key consultancy-fit) [stage 1 Product Understanding · inference · Proposed · assumption] The beta users being consultancies suggests the first audience inherits unfamiliar client systems.
+stage 4 (ok, budget 1.50): done -- 3 signal, 3 ranking, 1 open question
+  findings: open_question/unknown 1, ranking/inference 3, signal/fact 2, signal/inference 1
+  depends_on links: 6; evidence: [{"source_type":"creator","tier":0,"n":1},{"source_type":"web","tier":2,"n":1},{"source_type":"web","tier":3,"n":2}]
+stage 5 (ok, budget 1.50): done -- 3 alternative
+  findings: alternative/fact 2, alternative/inference 1
+  depends_on links: 3; evidence: [{"source_type":"web","tier":3,"n":2}]
+stage 6 (ok, budget 1.50): done -- 1 selling point, 1 limitation, 2 priority segment, 1 excluded segment,
+  findings: excluded_segment/inference 1, limitation/fact 1, positioning/inference 1, priority_segment/inference 2, product_change/prediction 1, recommendation/inference 1, selling_point/inference 1
+  depends_on links: 15; evidence: []
+stage 7 (ok, budget 1.50): done -- 2 channel, 1 open question
+  findings: channel/fact 1, channel/inference 1, open_question/unknown 1
+  depends_on links: 4; evidence: [{"source_type":"creator","tier":0,"n":1},{"source_type":"web","tier":2,"n":1}]
+refused citations: [{"finding_key":"sig-consultancy-postings","host":"www.linkedin.com","tier":4,"reason":"its terms forbid automated access; hiQ lost on breach of contract"}]
+audience: [{"market_type":"business","buyer_role":"Practice lead","willingness":"medium"},{"market_type":"business","buyer_role":"IT director","willingness":"medium"},{"market_type":"business","buyer_role":"Head of data governance","willingness":"unknown"},{"market_type":"professional","buyer_role":"The DBA","willingness":"low"}]
+alternative: [{"name":"DBeaver","alt_type":"direct","vendor":"DBeaver Corp"},{"name":"DataGrip","alt_type":"direct","vendor":"JetBrains"},{"name":"Scripts and spreadsheets","alt_type":"status_quo","vendor":"none"}]
+channel: Direct to consultancy practice leads (direct, Discovered) reach 2
+channel: Database forums and Q&A (forum, Discovered) reach 4
+a citation: https://jobs.example.com/data-consultant-1234 | Senior Data Consultant (multi-platform) | Example Jobs | tier 3 | public 0 | hash 64 chars | jobs.example.com: public web page, read as a person; internal use, short excerpt
+approve v2: 50 findings stale, stages [1,2,3,4,5,6,7]
+still live: []

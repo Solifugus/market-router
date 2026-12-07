@@ -75,6 +75,16 @@ library providers
         return { ok: true, text: read(f), error: "" }
     end function
 
+    ' A fixture names upstream findings by key, {{finding:KEY}}, since ids
+    ' differ per database; `keys` maps each key to its id here.
+    function mock_fill(text, keys_to_ids)
+        out = text
+        for each k in keys(keys_to_ids)
+            out = replace(out, "{{finding:" + k + "}}", "finding:" + string(keys_to_ids[k]))
+        end for
+        return out
+    end function
+
     function mock_take(text)
         t = providers._taken()
         t.text = text

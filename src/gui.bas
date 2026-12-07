@@ -425,7 +425,7 @@ function poll()
         done = G.run_id
         G.run_id = 0
         show_stage(G.stage_no)
-        say("Run " + string(done) + " " + s.data.status + (": " + string(s.data.error) if not is_nothing(s.data.error) else "") + ".")
+        say("Run " + string(done) + " " + s.data.status + (": " + string(s.data.failure) if not is_nothing(s.data.failure) else "") + ".")
     else
         say("Run " + string(G.run_id) + " " + s.data.status + "…")
     end if
@@ -621,6 +621,14 @@ function self_test(cfg)
     print "stage 1 in the menu: " + wb.read("stage_1", "text")
     print "rows: " + string(count(shown)) + "; first: " + cells_of(0)
 
+    x = wb.key("findings", "Alt+Right")
+    print "Alt+Right: " + wb.read("header", "text") + " rows " + string(count(shown)) + " line " + wb.read("stage_line", "text")
+    x = wb.key("findings", "Ctrl+R")
+    print "Ctrl+R on stage 2: " + G.said
+    wait_for_run()
+    print "  then: " + G.said + " rows " + string(count(shown)) + "; " + wb.read("stage_2", "text")
+    x = wb.key("findings", "Alt+1")
+    print "Alt+1: " + wb.read("header", "text")
     wb.select("findings", 0)
     print "detail: " + split(wb.read("detail"), chr(10))[0]
     print "Ctrl+Shift+A: " + string(wb.key("findings", "Ctrl+Shift+A")) + " -> " + G.said + " row shows " + wb.cell("findings", 0, "status")
@@ -645,10 +653,6 @@ function self_test(cfg)
 
     x = wb.key("findings", "Ctrl+I")
     print "Ctrl+I: " + G.said + " " + split(wb.read("detail"), chr(10))[0]
-    x = wb.key("findings", "Alt+Right")
-    print "Alt+Right: " + wb.read("header", "text") + " rows " + string(count(shown)) + " line " + wb.read("stage_line", "text")
-    x = wb.key("findings", "Ctrl+R")
-    print "Ctrl+R on stage 2: " + G.said
     x = wb.key("findings", "Alt+Left")
     print "Alt+Left: " + wb.read("header", "text")
     x = wb.key("findings", "Alt+Left")
@@ -659,7 +663,7 @@ function self_test(cfg)
     print "F5: " + wb.read("header", "text") + "; strip " + wb.read("strip", "text")
 
     x = wb.key("findings", "Ctrl+Shift+X")
-    print "Ctrl+Shift+X with nothing running: " + G.said
+    print "Ctrl+Shift+X: " + G.said
 
     ' The Product tab: a second product, then a new version of the first.
     x = wb.key("findings", "Ctrl+N")

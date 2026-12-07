@@ -26,7 +26,9 @@ library contracts
     ' The files that seed version 1. Named, not listed from the directory,
     ' so a stray file cannot become a contract.
     function seed_files()
-        return ["stage-01-product-understanding.md"]
+        return ["stage-01-product-understanding.md", "stage-02-value-mapping.md", "stage-03-audience-discovery.md",
+                "stage-04-market-validation.md", "stage-05-alternatives-and-competition.md",
+                "stage-06-positioning-and-segment-selection.md", "stage-07-channel-and-route-discovery.md"]
     end function
 
     ' ---- parsing -----------------------------------------------------------
@@ -378,6 +380,19 @@ library contracts
                                 out = append(out, "$." + k + ": based_on '" + string(b) + "' names no input")
                             end if
                         end for
+                    end if
+                end for
+            end for
+            return out
+        end if
+        if name = "evidence_required" then
+            out = []
+            for each k in keys(value)
+                v = value[k]
+                items = v if is_array(v) else [v]
+                for each item in items
+                    if is_record(item) and has(item, "evidence") and string(default(item["kind"], "")) = "fact" and count(item.evidence) = 0 then
+                        out = append(out, "$." + k + ": '" + string(default(item["key"], "?")) + "' is labelled fact but cites no source")
                     end if
                 end for
             end for

@@ -34,6 +34,8 @@ library config
             concurrency: "2",
             run_timeout: "600",
             retry_backoff: "5",
+            web_sources: "on",
+            excerpt_chars: "500",
             budget_judgment: "2.00",
             budget_bulk: "0.50",
             budget_research: "5.00"
@@ -120,6 +122,8 @@ library config
             concurrency: number(s.concurrency),
             run_timeout: number(s.run_timeout),
             retry_backoff: number(s.retry_backoff),
+            web_sources: lower(s.web_sources) != "off",
+            excerpt_chars: number(s.excerpt_chars),
             budgets: { judgment: s.budget_judgment, bulk: s.budget_bulk, research: s.budget_research },
             problem: s.problem
         }

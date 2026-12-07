@@ -37,10 +37,10 @@ spikes:
 # Ollama host is MARKET_ROUTER_OLLAMA_URL (default localhost), its model
 # MARKET_ROUTER_OLLAMA_MODEL (default llama3.1:8b).
 live-claude:
-	gbasic src/main.bas run-stage --provider claude-code --brief tests/fixtures/brief_dbman.md --stage 1
+	gbasic src/main.bas run-stage --provider claude-code --brief tests/fixtures/brief_dbman.md --stage $(or $(STAGE),1)
 
 live-ollama:
-	gbasic src/main.bas run-stage --provider ollama --brief tests/fixtures/brief_dbman.md --stage 1
+	gbasic src/main.bas run-stage --provider ollama --brief tests/fixtures/brief_dbman.md --stage $(or $(STAGE),1)
 
 # The end-to-end run on Transward (Phase F).
 live-transward:

@@ -293,3 +293,17 @@ that repository's own process.
   library) the order does not matter.
 - **Workaround:** define top-level helpers before the statements that use
   them.
+
+## 2026-12-06 — CC — while: running Stage 2 from the workbench (M6)
+- **Type:** language-surprise
+- **Severity:** medium
+- **What:** the stdlib `tools` layer reads any record a tool returns with a
+  string `error` field as the tool reporting failure (tools.bas, "a tool may
+  also report failure by RETURNING an error"). `run.status` returned the run
+  row, whose `error` column is text once a run fails, so over MCP a failed
+  run's status arrived as a refused call while in-process it was an ordinary
+  answer. The GUI showed the error text as if the call had failed and
+  stopped polling. Nothing in `--doc tools.define` says the field name is
+  reserved.
+- **Workaround:** `run.status` answers the run's error as `failure`. Any
+  catalog answer must keep `error` out of its top level.

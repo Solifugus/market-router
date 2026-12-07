@@ -10,7 +10,7 @@ Generated from `ops.catalog()` by `make ops-doc`; do not edit. MCP publishes eac
 | `product.create` | `product_create` | command | analyze | name:text, brief:text, label:text? | Create a product from a name and the creator's brief. Version 1 is a draft; every stage starts Not Started. |
 | `stage.status` | `stage_status` | read | view | product_id:integer, stage_no:integer | One stage of one product: status, stale reason, active contract version and last run. |
 | `stage.run` | `stage_run` | command | analyze | product_id:integer, stage_no:integer, idempotency_key:text?, provider:text?, budget_usd:text? | Queue a run of a stage against its active contract. Returns at once with the run id; poll run.status. |
-| `run.status` | `run_status` | read | view | run_id:integer | A run's status, provider, cost and model attempts. finished is true once it has ended. |
+| `run.status` | `run_status` | read | view | run_id:integer | A run's status, provider, cost and model attempts; finished is true once it has ended, and failure says why it failed. |
 | `run.list` | `run_list` | read | view | product_id:integer, limit:integer? | The most recent runs of a product. |
 | `finding.list` | `finding_list` | read | view | product_id:integer, stage_no:integer?, status:text?, kind:text? | A product's findings, optionally one stage, status or kind, each with its evidence count. |
 | `finding.get` | `finding_get` | read | view | finding_id:integer | One finding with its evidence, links and decisions. |

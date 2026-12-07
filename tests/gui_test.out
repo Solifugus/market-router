@@ -9,6 +9,10 @@ after the run: Run 1 done.
 line: [?] Needs Review · contract v1 · last run 1 done on mock ($0)
 stage 1 in the menu: 1  [?]  Product Understanding (Needs Review)
 rows: 16; first: inference | Proposed | assumption | The beta users being consultancies suggests the first audience inherits unfam...
+Alt+Right: Step 2 of 12 — Value Mapping rows 0 line [ ] Not Started · contract v1 · never run
+Ctrl+R on stage 2: Run 2 of stage 2 queued.
+  then: Run 2 done. rows 8; 2  [?]  Value Mapping (Needs Review)
+Alt+1: Step 1 of 12 — Product Understanding
 detail: The beta users being consultancies suggests the first audience inherits unfam...
 Ctrl+Shift+A: true -> Finding 14: Proposed -> Approved Internally. row shows Approved Internally
 reject, no reason: Type a reason first: reject keeps one. focus on reason true
@@ -17,13 +21,11 @@ postpone: Finding 3: Proposed -> Postponed.
 request evidence: Finding 4: Proposed -> Proposed.
 rejected detail: ["fact · Rejected · capability · key multi-engine · confidence 1","Reason: not what the brief says"]
 Ctrl+I: Contract for stage 1. Contract product-understanding v1 (active)
-Alt+Right: Step 2 of 12 — Value Mapping rows 0 line [ ] Not Started · no active contract · never run
-Ctrl+R on stage 2: Run refused: unready: stage 2 has no active contract
 Alt+Left: Step 1 of 12 — Product Understanding
 Alt+Left again: There is no stage 0.
 Alt+9: Step 9 of 12 — Opportunity Discovery
-F5: Step 9 of 12 — Opportunity Discovery; strip 1[?] 2[ ] 3[ ] 4[ ] 5[ ] 6[ ] 7[ ] 8[ ] >9[ ] 10[ ] 11[ ] 12[ ]
-Ctrl+Shift+X with nothing running: No run of this window is in progress.
+F5: Step 9 of 12 — Opportunity Discovery; strip 1[?] 2[?] 3[ ] 4[ ] 5[ ] 6[ ] 7[ ] 8[ ] >9[ ] 10[ ] 11[ ] 12[ ]
+Ctrl+Shift+X: No run of this window is in progress.
 Ctrl+N: tab 1, name field focused true -> Name the product and paste the creator's brief, then Create.
 create: Created Transward as product 2; version 1 is a draft. products now 2: Transward (v1)
   Versions: v1 draft; approve enabled true
@@ -31,8 +33,8 @@ back to: DBman (v1) Step 1 of 12 — Product Understanding brief starts '# DBman
 approve v1: Approved version 1.
 Ctrl+S unchanged: Not saved: conflict: the brief is unchanged from version 1
 Ctrl+S: Saved version 2 as a draft; approve it to make it the product's truth. Versions: v1 approved · v2 draft (etl)
-Ctrl+Shift+V: Approved version 2; stale now: stages 1 (15 findings).
+Ctrl+Shift+V: Approved version 2; stale now: stages 1, 2 (23 findings).
   stage 1 in the menu: 1  [!]  Product Understanding (Stale); line [!] Stale · stale: product version 2 was approved; this rested on an earlier version · contract v1 · last run 1 done on mock ($0)
-  strip >1[!] 2[ ] 3[ ] 4[ ] 5[ ] 6[ ] 7[ ] 8[ ] 9[ ] 10[ ] 11[ ] 12[ ]; approve enabled false
+  strip >1[!] 2[!] 3[ ] 4[ ] 5[ ] 6[ ] 7[ ] 8[ ] 9[ ] 10[ ] 11[ ] 12[ ]; approve enabled false
 service stopped: true
 exit: 0

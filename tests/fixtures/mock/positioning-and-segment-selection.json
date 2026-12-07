@@ -1,0 +1,98 @@
+{
+  "selling_points": [
+    {
+      "key": "sp-understand-estates",
+      "statement": "The environment for understanding inherited and mixed data estates, not another SQL editor.",
+      "kind": "inference",
+      "confidence": 0.6,
+      "based_on": [
+        "{{finding:vh-inherited-estates}}",
+        "{{finding:alt-dbeaver}}",
+        "{{finding:alt-datagrip}}"
+      ],
+      "audiences": [
+        "{{finding:aud-data-consultancies}}"
+      ],
+      "standing": "candidate"
+    }
+  ],
+  "limitations": [
+    {
+      "key": "lim-no-macos",
+      "statement": "There is no macOS build, which many consultants use.",
+      "kind": "fact",
+      "confidence": 0.9,
+      "based_on": [
+        "{{finding:no-macos}}"
+      ]
+    }
+  ],
+  "priority_segments": [
+    {
+      "key": "seg-consultancies",
+      "statement": "Data consultancies first: the evidence is clearest and the buyer can act.",
+      "kind": "inference",
+      "confidence": 0.7,
+      "based_on": [
+        "{{finding:rank-consultancies}}"
+      ],
+      "audience": "{{finding:aud-data-consultancies}}",
+      "priority": "primary"
+    },
+    {
+      "key": "seg-dbas",
+      "statement": "Independent DBAs second, as a route to adoption rather than revenue.",
+      "kind": "inference",
+      "confidence": 0.5,
+      "based_on": [
+        "{{finding:rank-dbas}}"
+      ],
+      "audience": "{{finding:aud-independent-dba}}",
+      "priority": "secondary"
+    }
+  ],
+  "excluded_segments": [
+    {
+      "key": "ex-migration",
+      "statement": "Post-acquisition migration teams are excluded for now: integrators bring their own tools.",
+      "kind": "inference",
+      "confidence": 0.5,
+      "based_on": [
+        "{{finding:sig-integrators-own-tools}}"
+      ],
+      "audience": "{{finding:aud-migration-teams}}"
+    }
+  ],
+  "positioning": {
+    "key": "pos-main",
+    "statement": "DBman is the desktop environment for understanding complex and inherited data systems.",
+    "kind": "inference",
+    "confidence": 0.6,
+    "based_on": [
+      "{{finding:vh-inherited-estates}}",
+      "{{finding:alt-dbeaver}}"
+    ]
+  },
+  "product_changes": [
+    {
+      "key": "pc-macos",
+      "statement": "A macOS build would widen the consultancy audience.",
+      "kind": "prediction",
+      "confidence": 0.5,
+      "based_on": [
+        "{{finding:no-macos}}"
+      ]
+    }
+  ],
+  "recommendation": {
+    "key": "rec-main",
+    "statement": "Proceed with consultancies, and test willingness to pay before building more.",
+    "kind": "inference",
+    "confidence": 0.6,
+    "based_on": [
+      "{{finding:rank-consultancies}}"
+    ],
+    "choice": "proceed"
+  },
+  "open_questions": []
+}

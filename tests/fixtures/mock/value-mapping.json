@@ -1,0 +1,97 @@
+{
+  "value_hypotheses": [
+    {
+      "key": "vh-inherited-estates",
+      "statement": "A consultant who inherits a client's mixed database estate understands it faster with one tool across five engines.",
+      "kind": "inference",
+      "confidence": 0.7,
+      "based_on": [
+        "{{finding:multi-engine}}",
+        "{{finding:consultancy-fit}}"
+      ],
+      "feature": "Connects to five database engines",
+      "benefit": "No switching among separate tools",
+      "outcome": "Days saved on a new engagement",
+      "segment_hint": "data consultancies"
+    },
+    {
+      "key": "vh-etl-audit",
+      "statement": "Teams that must explain how data moves can show it from the ETL jobs themselves rather than from stale diagrams.",
+      "kind": "inference",
+      "confidence": 0.6,
+      "based_on": [
+        "{{finding:etl-inspection}}",
+        "{{finding:visual-flows}}"
+      ],
+      "feature": "Inspects ETL jobs and draws data movement",
+      "benefit": "A current picture of data flow",
+      "outcome": "Faster audits and migrations",
+      "segment_hint": "regulated data teams"
+    },
+    {
+      "key": "vh-big-files",
+      "statement": "Engineers handling very large exports avoid loading them whole and keep working on a laptop.",
+      "kind": "inference",
+      "confidence": 0.5,
+      "based_on": [
+        "{{finding:large-files}}"
+      ],
+      "feature": "Parses very large SQL and CSV files",
+      "benefit": "No memory blow-ups",
+      "outcome": "Work continues without a server",
+      "segment_hint": "independent DBAs"
+    }
+  ],
+  "jobs_to_be_done": [
+    {
+      "key": "job-understand-estate",
+      "statement": "Understand an unfamiliar data estate quickly enough to quote and start work.",
+      "kind": "inference",
+      "confidence": 0.7,
+      "based_on": [
+        "{{finding:consultancy-fit}}"
+      ],
+      "job": "Understand an unfamiliar estate"
+    },
+    {
+      "key": "job-plan-migration",
+      "statement": "Plan a migration by seeing what moves where today.",
+      "kind": "inference",
+      "confidence": 0.6,
+      "based_on": [
+        "{{finding:etl-inspection}}"
+      ],
+      "job": "Plan a database migration"
+    }
+  ],
+  "trigger_events": [
+    {
+      "key": "trig-new-client",
+      "statement": "A consultancy wins a client whose systems it has never seen.",
+      "kind": "prediction",
+      "confidence": 0.6,
+      "based_on": [
+        "{{finding:consultancy-fit}}"
+      ],
+      "trigger": "A new client engagement"
+    },
+    {
+      "key": "trig-acquisition",
+      "statement": "An acquisition leaves two companies' databases to consolidate.",
+      "kind": "prediction",
+      "confidence": 0.5,
+      "based_on": [
+        "brief"
+      ],
+      "trigger": "An acquisition or merger"
+    }
+  ],
+  "open_questions": [
+    {
+      "key": "oq-team-size",
+      "question": "How large are the teams the beta consultancies put on an engagement?",
+      "why_it_matters": "Seat count drives pricing and the buyer's role.",
+      "priority": "important"
+    }
+  ]
+}

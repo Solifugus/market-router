@@ -1,0 +1,87 @@
+{
+  "audiences": [
+    {
+      "key": "aud-data-consultancies",
+      "statement": "Data consultancies that inherit client systems need to understand them before they can quote.",
+      "kind": "inference",
+      "confidence": 0.7,
+      "based_on": [
+        "{{finding:vh-inherited-estates}}",
+        "{{finding:job-understand-estate}}"
+      ],
+      "name": "Data consultancies",
+      "market_type": "business",
+      "user": "Consulting data engineer",
+      "buyer": "Practice lead",
+      "beneficiary": "The consultancy's margin",
+      "influencer": "Senior engineers",
+      "urgency_trigger": "A new client engagement",
+      "likely_objection": "Our engineers already have DBeaver",
+      "willingness": "medium"
+    },
+    {
+      "key": "aud-migration-teams",
+      "statement": "Companies consolidating databases after an acquisition need to map both estates.",
+      "kind": "inference",
+      "confidence": 0.5,
+      "based_on": [
+        "{{finding:trig-acquisition}}",
+        "{{finding:job-plan-migration}}"
+      ],
+      "name": "Post-acquisition migration teams",
+      "market_type": "business",
+      "user": "Data engineer",
+      "buyer": "IT director",
+      "beneficiary": "The integration programme",
+      "influencer": "Systems integrator",
+      "urgency_trigger": "A merger closes",
+      "likely_objection": "The integrator brings its own tools",
+      "willingness": "medium"
+    },
+    {
+      "key": "aud-regulated-data",
+      "statement": "Regulated firms with weak lineage documentation must show auditors how data moves.",
+      "kind": "prediction",
+      "confidence": 0.4,
+      "based_on": [
+        "{{finding:vh-etl-audit}}"
+      ],
+      "name": "Regulated data teams",
+      "market_type": "business",
+      "user": "Data steward",
+      "buyer": "Head of data governance",
+      "beneficiary": "Compliance",
+      "influencer": "Auditors",
+      "urgency_trigger": "An audit finding",
+      "likely_objection": "We need a certified lineage product",
+      "willingness": "unknown"
+    },
+    {
+      "key": "aud-independent-dba",
+      "statement": "Independent DBAs and freelancers who work across clients' engines.",
+      "kind": "inference",
+      "confidence": 0.5,
+      "based_on": [
+        "{{finding:vh-big-files}}",
+        "{{finding:multi-engine}}"
+      ],
+      "name": "Independent DBAs",
+      "market_type": "professional",
+      "user": "The DBA",
+      "buyer": "The DBA",
+      "beneficiary": "The DBA's clients",
+      "influencer": "Peers in forums",
+      "urgency_trigger": "A large export to inspect",
+      "likely_objection": "Free tools are good enough",
+      "willingness": "low"
+    }
+  ],
+  "open_questions": [
+    {
+      "key": "oq-gov",
+      "question": "Does any public-sector body run five engines at once?",
+      "why_it_matters": "A government audience would need procurement routes.",
+      "priority": "minor"
+    }
+  ]
+}

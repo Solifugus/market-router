@@ -101,7 +101,7 @@ store.close(db)
 show("cancel running", ops.call(analyst, "run.cancel", { run_id: q2.data.run_id }))
 pump(cfg)
 s = ops.call(analyst, "run.status", { run_id: q2.data.run_id })
-print "after pump: " + s.data.status + " finished=" + string(s.data.finished) + " error=" + s.data.error
+print "after pump: " + s.data.status + " finished=" + string(s.data.finished) + " error=" + s.data.failure
 db = store.connect(cfg)
 print "jobs: " + json_encode(store.query(db, "select id, state, cancel_requested from job order by id"))
 store.close(db)

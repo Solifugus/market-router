@@ -1,0 +1,15 @@
+backends: claude-web with WebSearch, WebFetch
+kept: tier 1 supports https://www.sec.gov/cgi-bin/browse-edgar excerpt 13 chars at 1700000000 publisher SEC
+kept: tier 2 contradicts https://github.com/x/y/issues/2 excerpt 495 chars ends … at 1700000000 publisher nothing
+kept: tier 3 supports https://vendor.example.com/pricing excerpt 17 chars at 1700000000 publisher nothing
+refused: tier 4 'https://www.linkedin.com/in/person' its terms forbid automated access; hiQ lost on breach of contract
+refused: tier 0 '' the citation has no URL
+refused: tier 0 '' the citation has no URL
+refused: tier 3 'https://vendor.example.com/about' the citation has no title
+refused: tier 3 'https://vendor.example.com/a' relation is supports or contradicts
+refused: tier 0 'ftp://files.example.com/x' not an http(s) URL with a host name
+web sources off: kept 2 (tiers [1,2]), refused 7
+stage 4: failed after 2 attempts
+  error: the answer does not fit the contract: facts left with no citation the source policy allows: sig-only-linkedin; refused: https://www.linkedin.com/jobs/view/1 (its terms forbid automated access; hiQ lost on breach of contract)
+  the retry was told why: true
+  stage: Failed; signals kept: 0

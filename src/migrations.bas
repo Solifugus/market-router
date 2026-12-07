@@ -8,12 +8,13 @@
 library migrations
 
     function version()
-        return 1
+        return 2
     end function
 
     function steps()
         return [
-            { version: 1, name: "skeleton", statements: migrations._v1() }
+            { version: 1, name: "skeleton", statements: migrations._v1() },
+            { version: 2, name: "research", statements: migrations._v2() }
         ]
     end function
 
@@ -39,6 +40,18 @@ library migrations
             "create table decision (id integer serial primary key, product_id integer not null references product(id), subject_kind text not null, subject_id integer not null, action text not null check (action in ('approve','approve_public','reject','postpone','request_evidence','mark_uncertain','merge','return_to_stage','withdraw')), reason text not null, prior_status text not null, new_status text not null, decided_by text not null, decided_at integer not null)",
             "create table audit_event (id integer serial primary key, organization_id integer not null, actor text not null, via text not null, client text not null, op text not null, subject_kind text not null, subject_id integer, outcome text not null, details_json text not null, at integer not null)",
             "create table event (id integer serial primary key, kind text not null, subject_kind text not null, subject_id integer not null, payload_json text not null, at integer not null)"
+        ]
+    end function
+
+    ' Phase D: the typed side tables keyed by the finding they describe
+    ' (docs/decisions.md, "the finding is the spine"), and the citations a
+    ' run made that the source policy refused.
+    function _v2()
+        return [
+            "create table audience (finding_id integer primary key references finding(id), product_id integer not null references product(id), market_type text not null check (market_type in ('business','professional','consumer','government','education','nonprofit','hybrid')), user_role text not null, buyer_role text not null, beneficiary text not null, influencer text not null, urgency_trigger text not null, likely_objection text not null, willingness text not null)",
+            "create table alternative (finding_id integer primary key references finding(id), product_id integer not null references product(id), name text not null, alt_type text not null check (alt_type in ('direct','partial','status_quo')), vendor text not null, pricing_note text not null, jobs_covered text not null, gaps text not null)",
+            "create table channel (finding_id integer primary key references finding(id), product_id integer not null references product(id), name text not null, channel_class text not null, lifecycle text not null default 'Discovered' check (lifecycle in ('Discovered','Researching','Approved','Pursuing','Onboarding','Active','Paused','Rejected','Retired')), causal_path text not null, scores_json text not null)",
+            "create table citation_refused (id integer serial primary key, stage_run_id integer not null references stage_run(id), finding_key text not null, url text not null, host text not null, tier integer not null, reason text not null, at integer not null)"
         ]
     end function
 

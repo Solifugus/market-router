@@ -1,4 +1,4 @@
-prepared: token true, contracts 1
+prepared: token true, contracts 7
 unknown op: not_found no operation 'nothing.here' [] needs=
 nobody: unauthenticated  [] needs=view
 viewer creates: forbidden  [] needs=analyze

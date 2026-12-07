@@ -1,0 +1,114 @@
+{
+  "signals": [
+    {
+      "key": "sig-consultancy-postings",
+      "statement": "Consultancies advertise roles for engineers who must work across several client databases.",
+      "kind": "fact",
+      "confidence": 0.8,
+      "based_on": [
+        "{{finding:aud-data-consultancies}}"
+      ],
+      "audience": "{{finding:aud-data-consultancies}}",
+      "signal_type": "job_posting",
+      "direction": "supports",
+      "evidence": [
+        {
+          "url": "https://jobs.example.com/data-consultant-1234",
+          "title": "Senior Data Consultant (multi-platform)",
+          "excerpt": "You will work across PostgreSQL, SQL Server and Oracle estates at client sites.",
+          "relation": "supports",
+          "publisher": "Example Jobs"
+        },
+        {
+          "url": "https://www.linkedin.com/jobs/view/999",
+          "title": "Data consultant",
+          "excerpt": "Experience with several engines required.",
+          "relation": "supports"
+        }
+      ]
+    },
+    {
+      "key": "sig-dbeaver-complaints",
+      "statement": "Users of the leading free tool complain that it is slow on very large files.",
+      "kind": "fact",
+      "confidence": 0.6,
+      "based_on": [
+        "{{finding:aud-independent-dba}}"
+      ],
+      "audience": "{{finding:aud-independent-dba}}",
+      "signal_type": "complaint",
+      "direction": "supports",
+      "evidence": [
+        {
+          "url": "https://github.com/dbeaver/dbeaver/issues/1",
+          "title": "Out of memory opening a 4 GB CSV",
+          "excerpt": "Opening a 4 GB file freezes the editor.",
+          "relation": "supports"
+        }
+      ]
+    },
+    {
+      "key": "sig-integrators-own-tools",
+      "statement": "Systems integrators running migrations tend to bring their own tooling.",
+      "kind": "inference",
+      "confidence": 0.5,
+      "based_on": [
+        "{{finding:aud-migration-teams}}"
+      ],
+      "audience": "{{finding:aud-migration-teams}}",
+      "signal_type": "service_offering",
+      "direction": "contradicts",
+      "evidence": [
+        {
+          "url": "https://www.integrator.example.com/migration-services",
+          "title": "Database migration services",
+          "excerpt": "Our proprietary toolkit maps your estate in days.",
+          "relation": "contradicts"
+        }
+      ]
+    }
+  ],
+  "rankings": [
+    {
+      "key": "rank-consultancies",
+      "statement": "Data consultancies have the clearest evidence of the problem and a buyer who can act.",
+      "kind": "inference",
+      "confidence": 0.7,
+      "based_on": [
+        "{{finding:aud-data-consultancies}}"
+      ],
+      "audience": "{{finding:aud-data-consultancies}}",
+      "rank": 1
+    },
+    {
+      "key": "rank-dbas",
+      "statement": "Independent DBAs show the problem but little willingness to pay.",
+      "kind": "inference",
+      "confidence": 0.5,
+      "based_on": [
+        "{{finding:aud-independent-dba}}"
+      ],
+      "audience": "{{finding:aud-independent-dba}}",
+      "rank": 2
+    },
+    {
+      "key": "rank-migration",
+      "statement": "Migration teams are reached through integrators who prefer their own tools.",
+      "kind": "inference",
+      "confidence": 0.4,
+      "based_on": [
+        "{{finding:aud-migration-teams}}"
+      ],
+      "audience": "{{finding:aud-migration-teams}}",
+      "rank": 3
+    }
+  ],
+  "open_questions": [
+    {
+      "key": "oq-regulated",
+      "question": "Could no evidence be found for regulated data teams' lineage pain?",
+      "why_it_matters": "Without it the audience stays a prediction.",
+      "priority": "important"
+    }
+  ]
+}
