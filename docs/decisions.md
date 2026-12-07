@@ -170,6 +170,16 @@ rewritten, not narrated.
 
 - **The GUI is an MCP client** of the service (`mcp.connect` over HTTP), so
   every GUI action is an MCP operation by construction.
+- **The workbench asks nothing in a dialog.** A reason is typed in the Reason
+  field beside the decision buttons, and a contract or finding is shown in
+  the detail pane, so every action is one keystroke from the table and a
+  program can drive the window without answering modal boxes. A decision
+  that needs a reason and has none says so in the status bar and moves the
+  focus to the field.
+- **Status is text first.** Every stage status has a glyph (`[ ]` Not
+  Started, `[~]` In Progress, `[?]` Needs Review, `[+]` Approved, `[!]`
+  Stale, `[#]` Blocked, `[x]` Failed) shown with the word; nothing depends on
+  colour (design §7.4).
 - **Reports** are `gpdf` PDFs and Markdown written from a dated
   `report_snapshot`.
 - **Handoff to WorkSplicer** is a file export first (`docs/handoff.md`),

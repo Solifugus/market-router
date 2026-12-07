@@ -274,3 +274,22 @@ that repository's own process.
   anyway.
 - **Workaround:** `default(s["additionalProperties"], true) = false`;
   `jsonschema_test` pins the open-object case.
+
+## 2026-12-06 — CC — while: declaring the workbench window (M5)
+- **Type:** language-surprise
+- **Severity:** low
+- **What:** `button next( ... )` is a parse error ("unexpected `next`"), although
+  UNLEARN lists `next` among the keywords usable as ordinary names; inside a
+  `window` a part's name is not an ordinary name. A function named `step` (a
+  keyword, `for ... step`) failed the same way where a handler called it.
+- **Workaround:** `go_prev`/`go_next` and `move_stage`.
+
+## 2026-12-06 — CC — while: writing the parity test (M5)
+- **Type:** language-surprise
+- **Severity:** low
+- **What:** in a file with no `program` block, a function defined below the
+  top-level statement that calls it is "undefined function" at run time,
+  though `--check` passes the file. Inside a `program` block (and in a
+  library) the order does not matter.
+- **Workaround:** define top-level helpers before the statements that use
+  them.

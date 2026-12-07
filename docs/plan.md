@@ -133,7 +133,7 @@ skeleton-first: a thin running whole before any part is thick.
 
 ## Phase C — GUI
 
-### M5 — Shell and stage workspace
+### M5 — Shell and stage workspace ✅ DONE
 - `src/gui.bas`: Products window; Stages menu with text status glyphs;
   header "Step X of 12 — Name"; previous/next arrows and shortcuts;
   findings table with kind and status columns; actions Run / Approve /
@@ -144,6 +144,20 @@ skeleton-first: a thin running whole before any part is thick.
 - **Accept:** `gui.bas --self-test` against a spawned mock service,
   offscreen, golden `tests/gui.out`; `parity_test` maps every GUI action
   name in `gui.actions()` to a catalog op.
+- **Delivered.** 2026-12-06. `src/gui.bas` (the window and its handlers) and
+  `src/workbench.bas` (the pure part: `workbench.actions()`, glyphs, header,
+  table rows, detail text). Product choice, the Stages menu with glyphs
+  (`[ ] [~] [?] [+] [!] [#] [x]`) and the status in words, a progress strip,
+  ◀/▶ with Alt+Left/Alt+Right and Alt+1..9, the findings table, a detail
+  pane, Run (Ctrl+R) with a 1 s poll of `run.status`, Approve, Reject,
+  Postpone and Request evidence (Ctrl+Shift+A/R/P/E) beside a Reason field
+  instead of a dialog, Inspect contract (Ctrl+I), Refresh (F5) and a status
+  bar. `gui_test` runs the self-test as a golden (18 tests in all);
+  `parity_test` holds every action's operations to the catalog and lists the
+  commands with no GUI action yet: product create/revise/approve, run
+  cancel, finding propose, the contract workbench and actors. The Products
+  window is a choice in the header; creating a product is MCP or CLI only.
+  `--capture PNG` saves a screenshot from the self-test.
 
 ## Phase D — Analysis loop
 

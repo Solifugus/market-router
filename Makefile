@@ -20,7 +20,7 @@ init:
 serve:
 	gbasic --line-buffered src/main.bas serve
 
-# The desktop workbench (Phase C).
+# The desktop workbench, an MCP client of `make serve`.
 gui:
 	gbasic src/gui.bas
 

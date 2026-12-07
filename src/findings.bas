@@ -217,7 +217,9 @@ library findings
         if f.status = "Withdrawn" then
             return result.conflict("finding " + string(finding_id) + " is withdrawn")
         end if
-        if f.status = target then
+        ' Asking for evidence on a Proposed finding, or doubting one already
+        ' held for review, is still a decision worth keeping.
+        if f.status = target and not contains(["request_evidence", "mark_uncertain"], action) then
             return result.conflict("finding " + string(finding_id) + " is already " + target)
         end if
         t = store.now_epoch()

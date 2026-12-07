@@ -1,0 +1,586 @@
+' SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-gBASIC-exception
+' Copyright 2026 Matthew C. Tedder
+'
+' Market Router -- the desktop workbench (design §7), an MCP client of the
+' service. Every action is an mcp.call to a catalog operation (design §10.1);
+' nothing here opens the database. src/workbench.bas holds what is shown and
+' which operations each action calls.
+'
+'   gbasic src/gui.bas [--url URL] [--token-file FILE]
+'   gbasic src/gui.bas --self-test [--capture PNG]
+'                                         spawns a mock service, drives the
+'                                         window offscreen, prints what it saw
+'
+' One stage at a time (§7.1): the Stages menu lists all twelve with a text
+' glyph and the status in words; Alt+Left/Alt+Right and Alt+1..9 move; the
+' header says "Step X of 12 — Name". Everything is reachable by keyboard.
+load mcp
+load config from "config.bas"
+load bootstrap from "bootstrap.bas"
+load workbench from "workbench.bas"
+
+window wb( title: "Market Router", width: 1100, height: 720 )
+    menu "Product"
+        item act_refresh( label: "Refresh", shortcut: "F5" )
+        separator()
+        item act_quit( label: "Quit", shortcut: "Ctrl+Q" )
+    end menu
+    menu "Stages"
+        item stage_1( label: "1  Product Understanding", shortcut: "Alt+1" )
+        item stage_2( label: "2  Value Mapping", shortcut: "Alt+2" )
+        item stage_3( label: "3  Audience Discovery", shortcut: "Alt+3" )
+        item stage_4( label: "4  Market Validation", shortcut: "Alt+4" )
+        item stage_5( label: "5  Alternatives and Competition", shortcut: "Alt+5" )
+        item stage_6( label: "6  Positioning and Segment Selection", shortcut: "Alt+6" )
+        item stage_7( label: "7  Channel and Route Discovery", shortcut: "Alt+7" )
+        item stage_8( label: "8  Commercialization Plan", shortcut: "Alt+8" )
+        item stage_9( label: "9  Opportunity Discovery", shortcut: "Alt+9" )
+        item stage_10( label: "10  Human Review and Handoff" )
+        item stage_11( label: "11  Experiments and Activation" )
+        item stage_12( label: "12  Monitoring and Learning" )
+        separator()
+        item act_prev( label: "Previous stage", shortcut: "Alt+Left" )
+        item act_next( label: "Next stage", shortcut: "Alt+Right" )
+    end menu
+    menu "Stage"
+        item act_run( label: "Run stage", shortcut: "Ctrl+R" )
+        item act_contract( label: "Inspect contract", shortcut: "Ctrl+I" )
+    end menu
+    menu "Finding"
+        item act_approve( label: "Approve", shortcut: "Ctrl+Shift+A" )
+        item act_reject( label: "Reject (needs a reason)", shortcut: "Ctrl+Shift+R" )
+        item act_postpone( label: "Postpone", shortcut: "Ctrl+Shift+P" )
+        item act_evidence( label: "Request evidence (needs a reason)", shortcut: "Ctrl+Shift+E" )
+    end menu
+
+    column( margin: 10, spacing: 6 )
+        row( spacing: 8 )
+            choice product( label: "Product" )
+            stretch()
+            button run( text: "Run stage", tip: "Ctrl+R" )
+            button contract( text: "Inspect contract", tip: "Ctrl+I" )
+        end row
+        row( spacing: 8 )
+            button go_prev( text: "◀", tip: "Previous stage (Alt+Left)" )
+            button go_next( text: "▶", tip: "Next stage (Alt+Right)" )
+            text header( label: "No product yet", grow: 1 )
+        end row
+        text stage_line( label: "" )
+        text strip( label: "" )
+        table findings to show shown
+            field kind( label: "Kind" )
+            field status( label: "Status" )
+            field evidence( label: "Evidence" )
+            field category( label: "Category" )
+            field title( label: "Finding" )
+        end table
+        memo detail( label: "" )
+        row( spacing: 8 )
+            field reason( label: "Reason" )
+            button approve( text: "Approve", tip: "Ctrl+Shift+A" )
+            button reject( text: "Reject", tip: "Ctrl+Shift+R" )
+            button postpone( text: "Postpone", tip: "Ctrl+Shift+P" )
+            button evidence( text: "Request evidence", tip: "Ctrl+Shift+E" )
+        end row
+    end column
+
+    status
+        text msg( label: "Ready" )
+        stretch()
+        text conn( label: "" )
+    end status
+
+    on product.changed
+        choose_product()
+    end on
+    on findings.chosen
+        show_finding()
+    end on
+    on act_refresh.pressed
+        refresh_all()
+    end on
+    on act_quit.pressed
+        ui.stop()
+    end on
+    on act_prev.pressed
+        move_stage(-1)
+    end on
+    on go_prev.pressed
+        move_stage(-1)
+    end on
+    on act_next.pressed
+        move_stage(1)
+    end on
+    on go_next.pressed
+        move_stage(1)
+    end on
+    on act_run.pressed
+        run_stage()
+    end on
+    on run.pressed
+        run_stage()
+    end on
+    on act_contract.pressed
+        inspect_contract()
+    end on
+    on contract.pressed
+        inspect_contract()
+    end on
+    on act_approve.pressed
+        decide_finding("approve")
+    end on
+    on approve.pressed
+        decide_finding("approve")
+    end on
+    on act_reject.pressed
+        decide_finding("reject")
+    end on
+    on reject.pressed
+        decide_finding("reject")
+    end on
+    on act_postpone.pressed
+        decide_finding("postpone")
+    end on
+    on postpone.pressed
+        decide_finding("postpone")
+    end on
+    on act_evidence.pressed
+        decide_finding("request_evidence")
+    end on
+    on evidence.pressed
+        decide_finding("request_evidence")
+    end on
+    on stage_1.pressed
+        goto_stage(1)
+    end on
+    on stage_2.pressed
+        goto_stage(2)
+    end on
+    on stage_3.pressed
+        goto_stage(3)
+    end on
+    on stage_4.pressed
+        goto_stage(4)
+    end on
+    on stage_5.pressed
+        goto_stage(5)
+    end on
+    on stage_6.pressed
+        goto_stage(6)
+    end on
+    on stage_7.pressed
+        goto_stage(7)
+    end on
+    on stage_8.pressed
+        goto_stage(8)
+    end on
+    on stage_9.pressed
+        goto_stage(9)
+    end on
+    on stage_10.pressed
+        goto_stage(10)
+    end on
+    on stage_11.pressed
+        goto_stage(11)
+    end on
+    on stage_12.pressed
+        goto_stage(12)
+    end on
+end window
+
+' ---- the service ---------------------------------------------------------------
+
+' One catalog operation over MCP: { ok, data, message }. A refusal's JSON is
+' read for its outcome; a lost connection is said, never raised into Qt.
+function call_op(op, args)
+    on error goto next
+    part = mcp.call(G.mcp, workbench.tool(op), args)
+    e = error
+    on error stop
+    if e then
+        return { ok: false, data: nothing, message: "the service did not answer: " + e.message }
+    end if
+    body = try_decode(string(part.content))
+    if part.is_error then
+        message = string(part.content)
+        if body.ok and is_record(body.value) then
+            message = string(default(body.value["outcome"], "refused")) + ": " + string(default(body.value["message"], ""))
+        end if
+        return { ok: false, data: nothing, message: message }
+    end if
+    return { ok: true, data: body.value if body.ok else part.content, message: "" }
+end function
+
+function say(text)
+    G.said = text
+    wb.set("msg", "text", text)
+    return nothing
+end function
+
+' ---- what is shown -----------------------------------------------------------------
+
+function refresh_all()
+    load_products()
+    show_stage(G.stage_no)
+    return nothing
+end function
+
+function load_products()
+    r = call_op("product.list", {})
+    if not r.ok then
+        say(r.message)
+        return nothing
+    end if
+    G.products = r.data.products
+    names = []
+    at = 0
+    for each p, i in G.products
+        names = append(names, p.name + " (v" + string(p.version_no) + ")")
+        if p.id = G.product_id then
+            at = i
+        end if
+    end for
+    G.loading = true
+    n = wb.options("product", names)
+    if count(names) > 0 then
+        G.product_id = G.products[at].id
+        wb.set("product", "index", at)
+    end if
+    G.loading = false
+    return nothing
+end function
+
+function choose_product()
+    if G.loading then
+        return nothing
+    end if
+    at = number(wb.read("product", "index"))
+    if at >= 0 and at < count(G.products) then
+        G.product_id = G.products[at].id
+        show_stage(1)
+    end if
+    return nothing
+end function
+
+function goto_stage(no)
+    show_stage(no)
+    return nothing
+end function
+
+function move_stage(delta)
+    no = G.stage_no + delta
+    if no < 1 or no > 12 then
+        say("There is no stage " + string(no) + ".")
+        return nothing
+    end if
+    show_stage(no)
+    return nothing
+end function
+
+' The stage header, its status line, the Stages menu, the strip and the
+' findings table, for the current product.
+function show_stage(no)
+    G.stage_no = no
+    if G.product_id = 0 then
+        wb.set("header", "text", "No product yet")
+        return nothing
+    end if
+    p = call_op("product.get", { product_id: G.product_id })
+    if not p.ok then
+        say(p.message)
+        return nothing
+    end if
+    G.stages = p.data.stages
+    for each s in G.stages
+        wb.set("stage_" + string(s.no), "text", workbench.stage_label(s))
+    end for
+    wb.set("strip", "text", workbench.strip(G.stages, no))
+    st = call_op("stage.status", { product_id: G.product_id, stage_no: no })
+    if st.ok then
+        wb.set("header", "text", workbench.header(no, st.data.name))
+        wb.set("stage_line", "text", workbench.stage_line(st.data))
+    end if
+    refresh_findings()
+    return nothing
+end function
+
+function refresh_findings()
+    fl = call_op("finding.list", { product_id: G.product_id, stage_no: G.stage_no })
+    while count(shown) > 0
+        gone = take_first(shown)
+    end while
+    if fl.ok then
+        for each r in workbench.rows(fl.data.findings)
+            append(shown, r)
+        end for
+    end if
+    drew = wb.refresh("findings")
+    fitted = wb.invoke("findings", "fit_columns")
+    wb.write("detail", "")
+    return nothing
+end function
+
+function chosen_id()
+    at = wb.selected("findings")
+    if is_unknown(at) or is_nothing(at) then
+        return 0
+    end if
+    return shown[at].id
+end function
+
+function show_finding()
+    id = chosen_id()
+    if id = 0 then
+        return nothing
+    end if
+    f = call_op("finding.get", { finding_id: id })
+    if f.ok then
+        wb.write("detail", workbench.finding_text(f.data))
+    else
+        say(f.message)
+    end if
+    return nothing
+end function
+
+' ---- what is done ------------------------------------------------------------------
+
+function run_stage()
+    if G.product_id = 0 then
+        say("Choose a product first.")
+        return nothing
+    end if
+    r = call_op("stage.run", { product_id: G.product_id, stage_no: G.stage_no })
+    if not r.ok then
+        say("Run refused: " + r.message)
+        return nothing
+    end if
+    G.run_id = r.data.run_id
+    say("Run " + string(r.data.run_id) + " of stage " + string(G.stage_no) + " " + r.data.status + ".")
+    show_stage(G.stage_no)
+    return nothing
+end function
+
+' The pump's mirror: while a run is live, ask how it is doing.
+function poll()
+    if G.run_id = 0 then
+        return nothing
+    end if
+    s = call_op("run.status", { run_id: G.run_id })
+    if not s.ok then
+        say(s.message)
+        return nothing
+    end if
+    if s.data.finished then
+        done = G.run_id
+        G.run_id = 0
+        show_stage(G.stage_no)
+        say("Run " + string(done) + " " + s.data.status + (": " + string(s.data.error) if not is_nothing(s.data.error) else "") + ".")
+    else
+        say("Run " + string(G.run_id) + " " + s.data.status + "…")
+    end if
+    return nothing
+end function
+
+function decide_finding(action)
+    at = wb.selected("findings")
+    id = chosen_id()
+    if id = 0 then
+        say("Choose a finding first.")
+        return nothing
+    end if
+    why = trim(wb.read("reason"))
+    if contains(["reject", "request_evidence"], action) and why = "" then
+        say("Type a reason first: " + replace(action, "_", " ") + " keeps one.")
+        drew = wb.invoke("reason", "focus")
+        return nothing
+    end if
+    args = { finding_id: id, action: action }
+    if why != "" then
+        args.reason = why
+    end if
+    r = call_op("finding.decide", args)
+    if not r.ok then
+        say(r.message)
+        return nothing
+    end if
+    wb.write("reason", "")
+    refresh_findings()
+    wb.select("findings", at)
+    say("Finding " + string(id) + ": " + r.data.prior_status + " -> " + r.data.status + ".")
+    return nothing
+end function
+
+function inspect_contract()
+    c = call_op("contract.get", { stage_no: G.stage_no })
+    if not c.ok then
+        say(c.message)
+        return nothing
+    end if
+    wb.write("detail", workbench.contract_text(c.data))
+    say("Contract for stage " + string(G.stage_no) + ".")
+    return nothing
+end function
+
+' ---- starting ------------------------------------------------------------------------
+
+function flag_value(argv, flag, fallback)
+    for each a, i in argv
+        if a = flag and i + 1 < count(argv) then
+            return argv[i + 1]
+        end if
+    end for
+    return fallback
+end function
+
+function open_service(url, token, client)
+    G.mcp = mcp.connect({ transport: "http", url: url, headers: { Authorization: "Bearer " + token }, client: client })
+    if wb.is_open() then
+        wb.set("conn", "text", url)
+    end if
+    return nothing
+end function
+
+' The service in a child process on a free port, from this checkout.
+function spawn_service(here, state)
+    child = process.start({ command: "gbasic", args: ["--line-buffered", join_path(here, "main.bas"), "serve", "--port", "0"], env: { MARKET_ROUTER_STATE: state } })
+    banner = ""
+    started = monotonic()
+    while find(banner, "/mcp") = nothing and monotonic() - started < 30
+        c = child.read()
+        banner = banner + c.stdout
+        if not child.poll().running then
+            error "the service exited: " + banner + c.stderr
+        end if
+        sleep(0.05)
+    end while
+    m = match(banner, "http://127\\.0\\.0\\.1:([0-9]+)")
+    return { child: child, url: "http://127.0.0.1:" + m.groups[0] + "/mcp" }
+end function
+
+function cells_of(at)
+    return wb.cell("findings", at, "kind") + " | " + wb.cell("findings", at, "status") + " | " + wb.cell("findings", at, "category") + " | " + wb.cell("findings", at, "title")
+end function
+
+function wait_for_run()
+    started = monotonic()
+    while G.run_id != 0 and monotonic() - started < 30
+        sleep(0.2)
+        poll()
+    end while
+    return nothing
+end function
+
+' Drive the window as a person would, by keyboard, and print what it shows.
+function self_test(cfg)
+    here = directory_name(program_file())
+    b = bootstrap.prepare(cfg)
+    svc = spawn_service(here, cfg.state_dir)
+    open_service(svc.url, bootstrap.local_token(cfg), "workbench-self-test")
+    brief{file} = join_path(join_path(directory_name(here), "tests"), "fixtures/brief_dbman.md")
+    made = call_op("product.create", { name: "DBman", brief: read(brief) })
+    print "seeded: " + string(made.ok)
+
+    ui.open(wb)
+    wb.set("conn", "text", svc.url)
+    refresh_all()
+    print "product: " + wb.read("product") + "; header: " + wb.read("header", "text")
+    print "line: " + wb.read("stage_line", "text")
+    print "strip: " + wb.read("strip", "text")
+    entries = []
+    for each m in wb.menus(1)
+        entries = append(entries, "---" if is_unknown(m) else m)
+    end for
+    print "Stages menu: " + join(entries, " | ")
+    print "rows: " + string(count(shown))
+
+    print "Ctrl+R: " + string(wb.key("findings", "Ctrl+R")) + " -> " + G.said
+    wait_for_run()
+    print "after the run: " + G.said
+    print "line: " + wb.read("stage_line", "text")
+    print "stage 1 in the menu: " + wb.read("stage_1", "text")
+    print "rows: " + string(count(shown)) + "; first: " + cells_of(0)
+
+    wb.select("findings", 0)
+    print "detail: " + split(wb.read("detail"), chr(10))[0]
+    print "Ctrl+Shift+A: " + string(wb.key("findings", "Ctrl+Shift+A")) + " -> " + G.said + " row shows " + wb.cell("findings", 0, "status")
+    wb.select("findings", 1)
+    x = wb.key("findings", "Ctrl+Shift+R")
+    print "reject, no reason: " + G.said + " focus on reason " + string(wb.read("reason", "focused"))
+    wb.write("reason", "not what the brief says")
+    x = wb.key("findings", "Ctrl+Shift+R")
+    print "reject: " + G.said + " row shows " + wb.cell("findings", 1, "status") + "; reason field now '" + wb.read("reason") + "'"
+    wb.select("findings", 2)
+    x = wb.key("findings", "Ctrl+Shift+P")
+    print "postpone: " + G.said
+    wb.select("findings", 3)
+    wb.write("reason", "which engines exactly?")
+    x = wb.key("findings", "Ctrl+Shift+E")
+    print "request evidence: " + G.said
+    wb.select("findings", 1)
+    if G.capture != "" then
+        shot = wb.capture(G.capture)
+    end if
+    print "rejected detail: " + json_encode(slice(split(wb.read("detail"), chr(10)), 2, 2))
+
+    x = wb.key("findings", "Ctrl+I")
+    print "Ctrl+I: " + G.said + " " + split(wb.read("detail"), chr(10))[0]
+    x = wb.key("findings", "Alt+Right")
+    print "Alt+Right: " + wb.read("header", "text") + " rows " + string(count(shown)) + " line " + wb.read("stage_line", "text")
+    x = wb.key("findings", "Ctrl+R")
+    print "Ctrl+R on stage 2: " + G.said
+    x = wb.key("findings", "Alt+Left")
+    print "Alt+Left: " + wb.read("header", "text")
+    x = wb.key("findings", "Alt+Left")
+    print "Alt+Left again: " + G.said
+    x = wb.key("findings", "Alt+9")
+    print "Alt+9: " + wb.read("header", "text")
+    x = wb.key("findings", "F5")
+    print "F5: " + wb.read("header", "text") + "; strip " + wb.read("strip", "text")
+
+    mcp.close(G.mcp)
+    stopped = process.stop(svc.child, { force_after: 3 })
+    print "service stopped: " + string(not stopped.running)
+    wb.close()
+    return 0
+end function
+
+program main( args )
+    cfg = config.build()
+    G = { mcp: nothing, product_id: 0, stage_no: 1, stages: [], products: [], run_id: 0, said: "", loading: false, capture: flag_value(args, "--capture", "") }
+    shown = []
+    if not ui.can_display() then
+        print to error "market-router gui: no display (set QT_QPA_PLATFORM=offscreen to run headless)"
+        exit(69)
+    end if
+    if contains(args, "--self-test") then
+        exit(self_test(cfg))
+    end if
+    url = flag_value(args, "--url", "http://127.0.0.1:" + string(cfg.port) + "/mcp")
+    token_file{file} = flag_value(args, "--token-file", cfg.token_path)
+    if not exists(token_file) then
+        print to error "market-router gui: no token at " + string(token_file) + " (run `make init`, or pass --token-file)"
+        exit(66)
+    end if
+    ui.open(wb)
+    on error goto next
+    open_service(url, trim(read(token_file)), "market-router-gui")
+    if error then
+        say("The service at " + url + " did not answer. Start it with `make serve`, then press F5.")
+    else
+        refresh_all()
+    end if
+    on error stop
+
+    beat = timer.every(1)
+    watch(timer.ticks)
+        while count(timer.ticks) > 0
+            tk = take_first(timer.ticks)
+            on error goto next
+            poll()
+            if error then
+                say("poll: " + error.message)
+            end if
+        end while
+    end watch
+    ui.run()
+end program
