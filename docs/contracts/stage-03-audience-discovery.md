@@ -6,7 +6,7 @@ task_class: judgment
 tools: []
 sources: none
 max_cost_usd: 1.50
-max_turns: 1
+max_turns: 3
 ---
 ## Purpose
 
@@ -243,7 +243,7 @@ cited here; claims that need one belong to Market Validation (Stage 4).
 
 ## Stopping conditions
 
-One turn. The stage ends when the JSON is produced.
+One answer. The stage ends when the JSON is produced; up to three turns let the model correct an answer the schema refuses.
 
 ## Prohibited behavior
 

@@ -273,13 +273,29 @@ skeleton-first: a thin running whole before any part is thick.
 
 ## Phase F — Real use
 
-### M11 — Transward end to end
+### M11 — Transward end to end — IN PROGRESS (waiting on your decisions)
 - `make live-transward`: a brief from `~/development/transward/docs/
   transward-design.md`; Stages 1–7, 9 and 10 live; decisions in the GUI; one
   report; one handoff export. Contracts and shapers revised from what broke.
 - **Accept:** design §16.4 criteria ticked here, with at least one
   non-obvious plausible route found and every material finding carrying
   retrievable evidence.
+- **So far.** 2026-12-07. Brief drafted from the design document
+  (`tests/fixtures/brief_transward.md`, to be checked); Stages 1-7 and 9 run
+  live for $4.24 (Stage 6 failed once on `error_max_turns` and the judgment
+  contracts now allow three turns; Stage 5's contract now refuses remarks
+  posing as alternatives). Report `state/reports/transward-3.md`: 189
+  provisional and 48 unresolved conclusions, 34 sources, 10 alternatives
+  (OpCon MFT, GoAnywhere, MOVEit, Files.com, SFTPGo, Co:Z and the status quo
+  of scripts among them), 8 channels and 9 opportunities. Recommendation:
+  proceed narrowly, selling Revision 1 to teams replacing outbound vendor
+  SFTP scripts. §16.4 so far: a real product accepted and clarified (65
+  Stage 1 findings, 8 open questions); non-obvious routes found (the MCP
+  Registry, the connection inspector as a free standalone tool, the OpCon
+  user community); facts carry retrievable citations; every statement is
+  labelled; rejections stay down and the stale wave works (tests). Still to
+  do: a person's decisions in the workbench, a report after them, and a
+  handoff export of approved opportunities.
 
 ### M12 — Next increment
 - Choose from Stage 8 (commercialization), Stages 11–12, the gCorp
@@ -292,4 +308,7 @@ skeleton-first: a thin running whole before any part is thick.
   Done 2026-12-06: `git@github.com:Solifugus/market-router.git`.
 - The Ollama box (192.168.1.161) running on its GPU, with a larger
   `OLLAMA_CONTEXT_LENGTH`: it answers today, but on CPU (567 s for Stage 1).
-- A real Transward brief and your decisions in M11.
+- M11: checking `tests/fixtures/brief_transward.md` (drafted on 2026-12-07
+  from `transward-design.md`, inventing nothing), then your decisions on the
+  live findings in the workbench: approvals, rejections with reasons, and
+  which opportunities to hand to WorkSplicer.

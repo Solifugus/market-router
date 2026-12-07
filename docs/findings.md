@@ -380,3 +380,14 @@ that repository's own process.
   findings in its stage that it did not reproduce ("superseded by run N");
   anything a person proposed or decided is left alone. Applied once to the
   live state with the same function; the second report holds 203.
+
+## 2026-12-07 — CC — while: the live Transward run (M11; contract)
+- **Type:** surprise
+- **Severity:** medium
+- **What:** Stage 6 failed with `error_max_turns` on its first live
+  Transward run: `--max-turns 1` with `--json-schema` passed for Stage 1 and
+  for DBman's Stage 6, but this larger answer needed room for Claude Code to
+  correct its own structured output, and one turn is none. The refusal is
+  the provider's, so the engine rightly did not retry it.
+- **Workaround:** the judgment contracts (Stages 2, 3, 6) allow three turns;
+  Stage 1 keeps one, having never needed more.
