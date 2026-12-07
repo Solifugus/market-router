@@ -126,7 +126,7 @@ library ops
             { name: "product.list", perm: "view", class: "read", handler: handlers_core.product_list, input: [],
               summary: "Every product, with its latest version number and how many stages have been touched." },
             { name: "product.get", perm: "view", class: "read", handler: handlers_core.product_get, input: [["product_id", "integer", true]],
-              summary: "One product: its versions and the state of each of the twelve stages." },
+              summary: "One product: its versions, its latest brief and the state of each of the twelve stages." },
             { name: "product.create", perm: "analyze", class: "command", handler: handlers_core.product_create, input: [["name", "text", true], ["brief", "text", true], ["label", "text", false]],
               summary: "Create a product from a name and the creator's brief. Version 1 is a draft; every stage starts Not Started." },
             { name: "stage.status", perm: "view", class: "read", handler: handlers_core.stage_status, input: [["product_id", "integer", true], ["stage_no", "integer", true]],

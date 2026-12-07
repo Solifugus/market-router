@@ -21,6 +21,10 @@ load workbench from "workbench.bas"
 
 window wb( title: "Market Router", width: 1100, height: 720 )
     menu "Product"
+        item act_new_product( label: "New product", shortcut: "Ctrl+N" )
+        item act_revise( label: "Save brief as new version", shortcut: "Ctrl+S" )
+        item act_approve_version( label: "Approve latest version", shortcut: "Ctrl+Shift+V" )
+        separator()
         item act_refresh( label: "Refresh", shortcut: "F5" )
         separator()
         item act_quit( label: "Quit", shortcut: "Ctrl+Q" )
@@ -45,6 +49,7 @@ window wb( title: "Market Router", width: 1100, height: 720 )
     menu "Stage"
         item act_run( label: "Run stage", shortcut: "Ctrl+R" )
         item act_contract( label: "Inspect contract", shortcut: "Ctrl+I" )
+        item act_cancel( label: "Cancel run", shortcut: "Ctrl+Shift+X" )
     end menu
     menu "Finding"
         item act_approve( label: "Approve", shortcut: "Ctrl+Shift+A" )
@@ -67,21 +72,37 @@ window wb( title: "Market Router", width: 1100, height: 720 )
         end row
         text stage_line( label: "" )
         text strip( label: "" )
-        table findings to show shown
-            field kind( label: "Kind" )
-            field status( label: "Status" )
-            field evidence( label: "Evidence" )
-            field category( label: "Category" )
-            field title( label: "Finding" )
-        end table
-        memo detail( label: "" )
-        row( spacing: 8 )
-            field reason( label: "Reason" )
-            button approve( text: "Approve", tip: "Ctrl+Shift+A" )
-            button reject( text: "Reject", tip: "Ctrl+Shift+R" )
-            button postpone( text: "Postpone", tip: "Ctrl+Shift+P" )
-            button evidence( text: "Request evidence", tip: "Ctrl+Shift+E" )
-        end row
+        tabs pages
+            tab "Findings"
+                table findings to show shown
+                    field kind( label: "Kind" )
+                    field status( label: "Status" )
+                    field evidence( label: "Evidence" )
+                    field category( label: "Category" )
+                    field title( label: "Finding" )
+                end table
+                memo detail( label: "" )
+                row( spacing: 8 )
+                    field reason( label: "Reason" )
+                    button approve( text: "Approve", tip: "Ctrl+Shift+A" )
+                    button reject( text: "Reject", tip: "Ctrl+Shift+R" )
+                    button postpone( text: "Postpone", tip: "Ctrl+Shift+P" )
+                    button evidence( text: "Request evidence", tip: "Ctrl+Shift+E" )
+                end row
+            end tab
+            tab "Product"
+                field pname( label: "Name" )
+                field plabel( label: "Version label" )
+                text versions( label: "" )
+                memo brief( label: "The creator's brief" )
+                row( spacing: 8 )
+                    button create( text: "Create as a new product", tip: "Ctrl+N clears the form first" )
+                    button revise( text: "Save brief as new version", tip: "Ctrl+S" )
+                    button approve_version( text: "Approve latest version", tip: "Ctrl+Shift+V" )
+                    stretch()
+                end row
+            end tab
+        end tabs
     end column
 
     status
@@ -95,6 +116,27 @@ window wb( title: "Market Router", width: 1100, height: 720 )
     end on
     on findings.chosen
         show_finding()
+    end on
+    on act_new_product.pressed
+        new_product_form()
+    end on
+    on create.pressed
+        create_product()
+    end on
+    on act_revise.pressed
+        revise_product()
+    end on
+    on revise.pressed
+        revise_product()
+    end on
+    on act_approve_version.pressed
+        approve_version()
+    end on
+    on approve_version.pressed
+        approve_version()
+    end on
+    on act_cancel.pressed
+        cancel_run()
     end on
     on act_refresh.pressed
         refresh_all()
@@ -291,6 +333,15 @@ function show_stage(no)
         return nothing
     end if
     G.stages = p.data.stages
+    G.versions = p.data.versions
+    wb.write("pname", p.data.name)
+    wb.write("versions", workbench.versions_line(p.data.versions))
+    if G.brief_for != G.product_id then
+        wb.write("brief", p.data.brief)
+        G.brief_for = G.product_id
+    end if
+    draft = workbench.latest_draft(p.data.versions)
+    wb.set("approve_version", "enabled", not is_nothing(draft))
     for each s in G.stages
         wb.set("stage_" + string(s.no), "text", workbench.stage_label(s))
     end for
@@ -410,12 +461,82 @@ function decide_finding(action)
     return nothing
 end function
 
+function cancel_run()
+    if G.run_id = 0 then
+        say("No run of this window is in progress.")
+        return nothing
+    end if
+    r = call_op("run.cancel", { run_id: G.run_id })
+    say("Cancel run " + string(G.run_id) + ": " + (r.data.status if r.ok else r.message) + ".")
+    return nothing
+end function
+
+' ---- the Product tab ---------------------------------------------------------------
+
+function new_product_form()
+    wb.set("pages", "index", 1)
+    wb.write("pname", "")
+    wb.write("plabel", "")
+    wb.write("brief", "")
+    drew = wb.invoke("pname", "focus")
+    say("Name the product and paste the creator's brief, then Create.")
+    return nothing
+end function
+
+function create_product()
+    r = call_op("product.create", { name: trim(wb.read("pname")), brief: wb.read("brief"), label: trim(wb.read("plabel")) })
+    if not r.ok then
+        say("Not created: " + r.message)
+        return nothing
+    end if
+    G.product_id = r.data.product_id
+    G.brief_for = r.data.product_id
+    load_products()
+    show_stage(1)
+    say("Created " + trim(wb.read("pname")) + " as product " + string(r.data.product_id) + "; version 1 is a draft.")
+    return nothing
+end function
+
+function revise_product()
+    if G.product_id = 0 then
+        say("Choose a product first.")
+        return nothing
+    end if
+    r = call_op("product.revise", { product_id: G.product_id, brief: wb.read("brief"), label: trim(wb.read("plabel")) })
+    if not r.ok then
+        say("Not saved: " + r.message)
+        return nothing
+    end if
+    load_products()
+    show_stage(G.stage_no)
+    say("Saved version " + string(r.data.version_no) + " as a draft; approve it to make it the product's truth.")
+    return nothing
+end function
+
+function approve_version()
+    draft = workbench.latest_draft(G.versions)
+    if is_nothing(draft) then
+        say("There is no draft version to approve.")
+        return nothing
+    end if
+    r = call_op("product_version.approve", { product_version_id: draft.id })
+    if not r.ok then
+        say("Not approved: " + r.message)
+        return nothing
+    end if
+    show_stage(G.stage_no)
+    stale = "" if count(r.data.stale_stages) = 0 else "; stale now: stages " + join(r.data.stale_stages, ", ") + " (" + string(count(r.data.stale_findings)) + " findings)"
+    say("Approved version " + string(r.data.version_no) + stale + ".")
+    return nothing
+end function
+
 function inspect_contract()
     c = call_op("contract.get", { stage_no: G.stage_no })
     if not c.ok then
         say(c.message)
         return nothing
     end if
+    wb.set("pages", "index", 0)
     wb.write("detail", workbench.contract_text(c.data))
     say("Contract for stage " + string(G.stage_no) + ".")
     return nothing
@@ -537,6 +658,32 @@ function self_test(cfg)
     x = wb.key("findings", "F5")
     print "F5: " + wb.read("header", "text") + "; strip " + wb.read("strip", "text")
 
+    x = wb.key("findings", "Ctrl+Shift+X")
+    print "Ctrl+Shift+X with nothing running: " + G.said
+
+    ' The Product tab: a second product, then a new version of the first.
+    x = wb.key("findings", "Ctrl+N")
+    print "Ctrl+N: tab " + string(wb.read("pages", "index")) + ", name field focused " + string(wb.read("pname", "focused")) + " -> " + G.said
+    wb.write("pname", "Transward")
+    wb.write("brief", "A route planner for small delivery fleets that reads orders and plans the day.")
+    wb.invoke("create", "press")
+    print "create: " + G.said + " products now " + string(count(G.products)) + ": " + wb.read("product")
+    print "  " + wb.read("versions", "text") + "; approve enabled " + string(wb.read("approve_version", "enabled"))
+    wb.set("product", "index", 0)
+    print "back to: " + wb.read("product") + " " + wb.read("header", "text") + " brief starts '" + left(replace(wb.read("brief"), chr(10), " "), 30) + "'"
+    wb.invoke("approve_version", "press")
+    print "approve v1: " + G.said
+    x = wb.key("brief", "Ctrl+S")
+    print "Ctrl+S unchanged: " + G.said
+    wb.write("brief", wb.read("brief") + chr(10) + "It now also converts ETL jobs between tools.")
+    wb.write("plabel", "etl")
+    x = wb.key("brief", "Ctrl+S")
+    print "Ctrl+S: " + G.said + " " + wb.read("versions", "text")
+    x = wb.key("brief", "Ctrl+Shift+V")
+    print "Ctrl+Shift+V: " + G.said
+    print "  stage 1 in the menu: " + wb.read("stage_1", "text") + "; line " + wb.read("stage_line", "text")
+    print "  strip " + wb.read("strip", "text") + "; approve enabled " + string(wb.read("approve_version", "enabled"))
+
     mcp.close(G.mcp)
     stopped = process.stop(svc.child, { force_after: 3 })
     print "service stopped: " + string(not stopped.running)
@@ -546,7 +693,7 @@ end function
 
 program main( args )
     cfg = config.build()
-    G = { mcp: nothing, product_id: 0, stage_no: 1, stages: [], products: [], run_id: 0, said: "", loading: false, capture: flag_value(args, "--capture", "") }
+    G = { mcp: nothing, product_id: 0, stage_no: 1, stages: [], products: [], versions: [], brief_for: 0, run_id: 0, said: "", loading: false, capture: flag_value(args, "--capture", "") }
     shown = []
     if not ui.can_display() then
         print to error "market-router gui: no display (set QT_QPA_PLATFORM=offscreen to run headless)"

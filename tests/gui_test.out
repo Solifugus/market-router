@@ -23,5 +23,16 @@ Alt+Left: Step 1 of 12 — Product Understanding
 Alt+Left again: There is no stage 0.
 Alt+9: Step 9 of 12 — Opportunity Discovery
 F5: Step 9 of 12 — Opportunity Discovery; strip 1[?] 2[ ] 3[ ] 4[ ] 5[ ] 6[ ] 7[ ] 8[ ] >9[ ] 10[ ] 11[ ] 12[ ]
+Ctrl+Shift+X with nothing running: No run of this window is in progress.
+Ctrl+N: tab 1, name field focused true -> Name the product and paste the creator's brief, then Create.
+create: Created Transward as product 2; version 1 is a draft. products now 2: Transward (v1)
+  Versions: v1 draft; approve enabled true
+back to: DBman (v1) Step 1 of 12 — Product Understanding brief starts '# DBman  DBman is a desktop en'
+approve v1: Approved version 1.
+Ctrl+S unchanged: Not saved: conflict: the brief is unchanged from version 1
+Ctrl+S: Saved version 2 as a draft; approve it to make it the product's truth. Versions: v1 approved · v2 draft (etl)
+Ctrl+Shift+V: Approved version 2; stale now: stages 1 (15 findings).
+  stage 1 in the menu: 1  [!]  Product Understanding (Stale); line [!] Stale · stale: product version 2 was approved; this rested on an earlier version · contract v1 · last run 1 done on mock ($0)
+  strip >1[!] 2[ ] 3[ ] 4[ ] 5[ ] 6[ ] 7[ ] 8[ ] 9[ ] 10[ ] 11[ ] 12[ ]; approve enabled false
 service stopped: true
 exit: 0

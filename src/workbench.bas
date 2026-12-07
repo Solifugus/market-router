@@ -24,8 +24,31 @@ library workbench
             { name: "reject", label: "Reject", shortcut: "Ctrl+Shift+R", ops: ["finding.decide"] },
             { name: "postpone", label: "Postpone", shortcut: "Ctrl+Shift+P", ops: ["finding.decide"] },
             { name: "request_evidence", label: "Request evidence", shortcut: "Ctrl+Shift+E", ops: ["finding.decide"] },
-            { name: "inspect_contract", label: "Inspect contract", shortcut: "Ctrl+I", ops: ["contract.get"] }
+            { name: "inspect_contract", label: "Inspect contract", shortcut: "Ctrl+I", ops: ["contract.get"] },
+            { name: "cancel_run", label: "Cancel run", shortcut: "Ctrl+Shift+X", ops: ["run.cancel"] },
+            { name: "new_product", label: "New product", shortcut: "Ctrl+N", ops: ["product.create", "product.list"] },
+            { name: "revise_product", label: "Save brief as new version", shortcut: "Ctrl+S", ops: ["product.revise", "product.get"] },
+            { name: "approve_version", label: "Approve latest version", shortcut: "Ctrl+Shift+V", ops: ["product_version.approve", "product.get"] }
         ]
+    end function
+
+    ' The Product tab's line about versions, and the latest draft, if any.
+    function versions_line(versions)
+        out = []
+        for each v in versions
+            out = append(out, "v" + string(v.version_no) + " " + v.status + (" (" + v.label + ")" if v.label != "" else ""))
+        end for
+        return "Versions: " + join(out, " · ")
+    end function
+
+    function latest_draft(versions)
+        found = nothing
+        for each v in versions
+            if v.status = "draft" then
+                found = v
+            end if
+        end for
+        return found
     end function
 
     function action(name)

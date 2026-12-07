@@ -6,7 +6,7 @@ Generated from `ops.catalog()` by `make ops-doc`; do not edit. MCP publishes eac
 |---|---|---|---|---|---|
 | `health.readiness` | `health_readiness` | read | view |  | Whether the database is open and migrated, which provider is configured, and what is queued or running. |
 | `product.list` | `product_list` | read | view |  | Every product, with its latest version number and how many stages have been touched. |
-| `product.get` | `product_get` | read | view | product_id:integer | One product: its versions and the state of each of the twelve stages. |
+| `product.get` | `product_get` | read | view | product_id:integer | One product: its versions, its latest brief and the state of each of the twelve stages. |
 | `product.create` | `product_create` | command | analyze | name:text, brief:text, label:text? | Create a product from a name and the creator's brief. Version 1 is a draft; every stage starts Not Started. |
 | `stage.status` | `stage_status` | read | view | product_id:integer, stage_no:integer | One stage of one product: status, stale reason, active contract version and last run. |
 | `stage.run` | `stage_run` | command | analyze | product_id:integer, stage_no:integer, idempotency_key:text?, provider:text?, budget_usd:text? | Queue a run of a stage against its active contract. Returns at once with the run id; poll run.status. |

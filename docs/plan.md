@@ -154,9 +154,11 @@ skeleton-first: a thin running whole before any part is thick.
   instead of a dialog, Inspect contract (Ctrl+I), Refresh (F5) and a status
   bar. `gui_test` runs the self-test as a golden (18 tests in all);
   `parity_test` holds every action's operations to the catalog and lists the
-  commands with no GUI action yet: product create/revise/approve, run
-  cancel, finding propose, the contract workbench and actors. The Products
-  window is a choice in the header; creating a product is MCP or CLI only.
+  commands with no GUI action yet. A Product tab followed the same night:
+  name, version label and brief, Create (Ctrl+N clears the form), Save brief
+  as new version (Ctrl+S), Approve latest version (Ctrl+Shift+V, which shows
+  the stale wave it starts), and Cancel run (Ctrl+Shift+X). Still without a
+  GUI action: finding propose, the contract workbench and actors.
   `--capture PNG` saves a screenshot from the self-test.
 
 ## Phase D — Analysis loop

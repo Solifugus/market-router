@@ -37,6 +37,7 @@ library handlers_core
             return result.not_found("no product " + string(input.product_id))
         end if
         p.versions = store.query(db, "select id, version_no, label, status, approved_at, approved_by, created_at from product_version where product_id = $1 order by version_no", [p.id])
+        p.brief = store.one(db, "select brief from product_version where product_id = $1 order by version_no desc limit 1", [p.id]).brief
         p.stages = stages.states(db, p.id)
         return result.ok(p)
     end function
