@@ -32,5 +32,7 @@ Generated from `ops.catalog()` by `make ops-doc`; do not edit. MCP publishes eac
 | `report.create` | `report_create` | command | analyze | product_id:integer | A dated report of a product as it stands now, as Markdown and PDF: the executive summary, audiences and validation, competition, channels and opportunities, every conclusion labelled, with freshness and numbered sources. |
 | `report.get` | `report_get` | read | view | report_id:integer | One report: where its files are, their hashes, and its Markdown. |
 | `report.list` | `report_list` | read | view | product_id:integer | A product's reports, newest first. |
+| `handoff.export` | `handoff_export` | integration | review | product_id:integer | Hand the approved opportunities not yet handed off to WorkSplicer, as one package file (docs/handoff.md): a task each, with its rationale, evidence, recommended action, timing, effort, cost, versions and restrictions. |
+| `outcome.accept` | `outcome_accept` | integration | analyze | opportunity_id:text, outcome:text, summary:text?, occurred_on:text? | WorkSplicer's outcome for a handed-off opportunity (assigned, contacted, meeting_scheduled, no_response, declined, accepted, partnership_formed, event_attended, experiment_completed, sale_or_referral, feedback). One that says something about the market becomes evidence on it. |
 | `actor.rotate_token` | `actor_rotate_token` | command | view | actor_id:integer | A new bearer token for an actor, answered once; the old one stops working. Anyone may rotate their own; another's needs administer. |
 

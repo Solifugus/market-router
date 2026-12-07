@@ -194,6 +194,10 @@ library ops
             { name: "report.list", perm: "view", class: "read", handler: handlers_output.report_list, input: [["product_id", "integer", true]],
               output: [["reports", "array", true]],
               summary: "A product's reports, newest first." },
+            { name: "handoff.export", perm: "review", class: "integration", handler: handlers_output.handoff_export, input: [["product_id", "integer", true]],
+              summary: "Hand the approved opportunities not yet handed off to WorkSplicer, as one package file (docs/handoff.md): a task each, with its rationale, evidence, recommended action, timing, effort, cost, versions and restrictions." },
+            { name: "outcome.accept", perm: "analyze", class: "integration", handler: handlers_output.outcome_accept, input: [["opportunity_id", "text", true], ["outcome", "text", true], ["summary", "text", false], ["occurred_on", "text", false]],
+              summary: "WorkSplicer's outcome for a handed-off opportunity (assigned, contacted, meeting_scheduled, no_response, declined, accepted, partnership_formed, event_attended, experiment_completed, sale_or_referral, feedback). One that says something about the market becomes evidence on it." },
             { name: "actor.rotate_token", perm: "view", class: "command", handler: handlers_admin.actor_rotate_token, input: [["actor_id", "integer", true]],
               summary: "A new bearer token for an actor, answered once; the old one stops working. Anyone may rotate their own; another's needs administer." }
         ]

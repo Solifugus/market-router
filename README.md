@@ -57,8 +57,10 @@ operations, the run engine on Claude Code (the default) and Ollama, Stages
 1-7 and 9 with web research under a source policy (`docs/source_policy.md`),
 the stale wave, identity resolution and rejections that stay down without
 cause, the desktop workbench (`make gui`), and the MCP surface with output
-schemas, resource templates and organization scoping. Reports (M9) and the
-WorkSplicer handoff (M10) are next.
+schemas, resource templates and organization scoping, dated reports
+(Markdown and PDF, `state/reports/`) and the WorkSplicer handoff
+(`docs/handoff.md`, `state/exports/`). M11, the end-to-end run on Transward,
+needs its brief and a person's decisions.
 
 ## License
 

@@ -252,13 +252,24 @@ skeleton-first: a thin running whole before any part is thick.
   unreproduced findings on commit; `state/reports/dbman-2.md` is tonight's
   live DBman analysis, 203 conclusions and 49 sources.
 
-### M10 — WorkSplicer handoff
+### M10 — WorkSplicer handoff ✅ DONE
 - `handoff.bas`: `handoff.export` writes a WorkSplicer asset/task package
   (`state/exports/<product>-<n>.json`, schema in `docs/handoff.md`: every
   design §12.2 field); `handoff` table; `outcome.accept` stores outcome
   summaries as evidence.
 - **Accept:** `handoff_test` golden; a grep test proves no prompt or
   credential is in the package.
+- **Delivered.** 2026-12-07. `handoff.bas`, `handoff.export` and
+  `outcome.accept` (both class integration), migration 7 (`handoff`,
+  `handoff_item`, `opportunity_outcome`), `docs/handoff.md`, and workbench
+  actions for a report (Ctrl+Shift+M) and a handoff (Ctrl+Shift+H).
+  WorkSplicer has no intake yet, so a task is shaped as WorkSplicer holds
+  one: an Instructions asset (its existing type, `config.steps`) and a
+  dossier document, beside every §12.2 field. `handoff_test` (25 golden
+  tests) exports only approved opportunities, each once; holds back one
+  linked as a duplicate of an opportunity already handed off; finds no
+  token, prompt, contract text, setting or provider in either package; and
+  turns a `declined` outcome into contradicting evidence.
 
 ## Phase F — Real use
 

@@ -26,6 +26,8 @@ Alt+Left again: There is no stage 0.
 Alt+9: Step 9 of 12 — Opportunity Discovery
 F5: Step 9 of 12 — Opportunity Discovery; strip 1[?] 2[?] 3[ ] 4[ ] 5[ ] 6[ ] 7[ ] 8[ ] >9[ ] 10[ ] 11[ ] 12[ ]
 Ctrl+Shift+X: No run of this window is in progress.
+Ctrl+Shift+H: Nothing handed off: conflict: no approved opportunity of product 1 is waiting to be handed off
+Ctrl+Shift+M: Report 1: <counts>; dbman-1.pdf and .md in the state directory.
 Ctrl+N: tab 1, name field focused true -> Name the product and paste the creator's brief, then Create.
 create: Created Transward as product 2; version 1 is a draft. products now 2: Transward (v1)
   Versions: v1 draft; approve enabled true

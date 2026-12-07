@@ -277,7 +277,13 @@ rewritten, not narrated.
   `report_snapshot`.
 - **Handoff to WorkSplicer** is a file export first (`docs/handoff.md`),
   since WorkSplicer accepts no machine-facing API apart from its asset
-  contract and has not built MCP yet.
+  contract and has not built MCP yet. Only approved opportunities leave,
+  each once; a duplicate of one already handed off is held back to be
+  merged. Exporting needs review; contacts are roles. WorkSplicer's
+  outcomes come back through `outcome.accept`: every one is kept, and
+  meeting_scheduled, accepted, partnership_formed and sale_or_referral
+  support the opportunity as evidence while no_response and declined
+  contradict it.
 - **Identity resolution** is normalised domain and name keys, with Ollama
   embeddings in a G-SQL `vector` column for near-duplicates (Phase D).
 

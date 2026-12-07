@@ -28,7 +28,9 @@ library workbench
             { name: "cancel_run", label: "Cancel run", shortcut: "Ctrl+Shift+X", ops: ["run.cancel"] },
             { name: "new_product", label: "New product", shortcut: "Ctrl+N", ops: ["product.create", "product.list"] },
             { name: "revise_product", label: "Save brief as new version", shortcut: "Ctrl+S", ops: ["product.revise", "product.get"] },
-            { name: "approve_version", label: "Approve latest version", shortcut: "Ctrl+Shift+V", ops: ["product_version.approve", "product.get"] }
+            { name: "approve_version", label: "Approve latest version", shortcut: "Ctrl+Shift+V", ops: ["product_version.approve", "product.get"] },
+            { name: "handoff", label: "Hand off approved opportunities", shortcut: "Ctrl+Shift+H", ops: ["handoff.export"] },
+            { name: "report", label: "Make a report", shortcut: "Ctrl+Shift+M", ops: ["report.create"] }
         ]
     end function
 

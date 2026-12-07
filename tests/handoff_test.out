@@ -1,0 +1,43 @@
+nothing approved: no approved opportunity of product 1 is waiting to be handed off
+an analyst exports: forbidden
+export: ok dbman-1.json with 2 tasks
+format market-router.handoff/1; source {"app":"Market Router","product":"DBman","product_slug":"dbman","handoff":1}
+task market-router:opportunity:51 (direct_buyer): Acme Data Consulting <acme-data.example.com> via 'Direct to consultancy practice leads (direct)'
+  §12.2 fields missing: []; priority medium, timing Next quarter, effort low, cost $0
+  rationale: Acme Data Consulting inherits client estates on every engagement and advertises migration discovery.
+  rests on 2, evidence 1, versions {"product_version":1,"product_version_status":"draft","contracts":["positioning-and-segment-selection v1","opportunity-discovery v1"]}
+  approvals: Approved Internally by rex on today, public use false
+  restrictions: 3; first: Contacts are roles: find the people through lawful, public channels; nothing here names an individual.
+  worksplicer: 'Acme Data Consulting: Offer a trial on one engagement' assets ["instructions","document"], 4 steps
+task market-router:opportunity:54 (community): Database Administrators Stack Exchange <dba.stackexchange.com> via 'Database forums and Q&A (forum)'
+  §12.2 fields missing: []; priority medium, timing Ongoing, effort low, cost Time
+  rationale: Database Administrators Stack Exchange hosts questions about opening huge dump files.
+  rests on 2, evidence 1, versions {"product_version":1,"product_version_status":"draft","contracts":["positioning-and-segment-selection v1","opportunity-discovery v1"]}
+  approvals: Approved for Public Use by rex on today, public use true
+  restrictions: 3; first: Contacts are roles: find the people through lawful, public channels; nothing here names an individual.
+  worksplicer: 'Database Administrators Stack Exchange: Answer questions where the tool genuinely helps' assets ["instructions","document"], 4 steps
+again: no approved opportunity of product 1 is waiting to be handed off
+a duplicate of a handed-off one: no approved opportunity of product 1 is waiting to be handed off; finding 52 is a duplicate of market-router:opportunity:51, already handed off; merge it instead
+export 2: dbman-2.json with 1 task: market-router:opportunity:53
+-- nothing internal leaves
+  the service token present: false
+  'Bearer...' present: false
+  'ANTHROPIC...' present: false
+  'You are one stage...' present: false
+  'Instruction template...' present: false
+  'You are the Opportunity ...' present: false
+  'mr://...' present: false
+  'budget...' present: false
+  'claude-code...' present: false
+  'mock...' present: false
+-- outcomes
+bad ref: opportunity_id is market-router:opportunity:<id>, as the handoff gave it
+not handed off: 
+bad outcome: invalid
+bad date: occurred_on is a date, YYYY-MM-DD
+contacted: ok evidence none
+declined: ok evidence contradicts
+feedback: ok evidence none
+  evidence supports web: Data estate discovery | We map your databases and pipelines before we migrate them.
+  evidence contradicts outcome: WorkSplicer outcome: declined (2026-12-10) | They standardised on DBeaver PRO last year.
+events: ["handoff.exported","handoff.exported","opportunity.outcome","opportunity.outcome","opportunity.outcome","opportunity.outcome"]

@@ -8,7 +8,7 @@
 library migrations
 
     function version()
-        return 6
+        return 7
     end function
 
     function steps()
@@ -18,7 +18,11 @@ library migrations
             { version: 3, name: "turns", statements: ["alter table model_run add column turns integer"] },
             { version: 4, name: "opportunities", statements: migrations._v4() },
             { version: 5, name: "event organization", statements: ["alter table event add column organization_id integer", "update event set organization_id = 1"] },
-            { version: 6, name: "reports", statements: ["create table report_snapshot (id integer serial primary key, organization_id integer not null, product_id integer not null references product(id), product_version_id integer not null references product_version(id), kind text not null, as_of integer not null, snapshot_json text not null, md_path text not null, pdf_path text not null, md_hash text not null, pdf_hash text not null, created_by text not null, created_at integer not null)"] }
+            { version: 6, name: "reports", statements: ["create table report_snapshot (id integer serial primary key, organization_id integer not null, product_id integer not null references product(id), product_version_id integer not null references product_version(id), kind text not null, as_of integer not null, snapshot_json text not null, md_path text not null, pdf_path text not null, md_hash text not null, pdf_hash text not null, created_by text not null, created_at integer not null)"] },
+            { version: 7, name: "handoff", statements: [
+                "create table handoff (id integer serial primary key, organization_id integer not null, product_id integer not null references product(id), n integer not null, path text not null, hash text not null, tasks integer not null, exported_by text not null, exported_at integer not null, unique (product_id, n))",
+                "create table handoff_item (handoff_id integer not null references handoff(id), finding_id integer not null unique references finding(id), primary key (handoff_id, finding_id))",
+                "create table opportunity_outcome (id integer serial primary key, finding_id integer not null references finding(id), outcome text not null, summary text not null, occurred_on text not null, reported_by text not null, at integer not null)"] }
         ]
     end function
 

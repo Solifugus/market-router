@@ -25,6 +25,9 @@ window wb( title: "Market Router", width: 1100, height: 720 )
         item act_revise( label: "Save brief as new version", shortcut: "Ctrl+S" )
         item act_approve_version( label: "Approve latest version", shortcut: "Ctrl+Shift+V" )
         separator()
+        item act_report( label: "Make a report", shortcut: "Ctrl+Shift+M" )
+        item act_handoff( label: "Hand off approved opportunities", shortcut: "Ctrl+Shift+H" )
+        separator()
         item act_refresh( label: "Refresh", shortcut: "F5" )
         separator()
         item act_quit( label: "Quit", shortcut: "Ctrl+Q" )
@@ -134,6 +137,12 @@ window wb( title: "Market Router", width: 1100, height: 720 )
     end on
     on approve_version.pressed
         approve_version()
+    end on
+    on act_report.pressed
+        make_report()
+    end on
+    on act_handoff.pressed
+        hand_off()
     end on
     on act_cancel.pressed
         cancel_run()
@@ -530,6 +539,35 @@ function approve_version()
     return nothing
 end function
 
+function make_report()
+    if G.product_id = 0 then
+        say("Choose a product first.")
+        return nothing
+    end if
+    r = call_op("report.create", { product_id: G.product_id })
+    if not r.ok then
+        say("No report: " + r.message)
+        return nothing
+    end if
+    k = r.data.counts
+    say("Report " + string(r.data.report_id) + ": " + string(k.approved) + " approved, " + string(k.provisional) + " provisional, " + string(k.unresolved) + " unresolved; " + file_name(r.data.pdf_path) + " and .md in the state directory.")
+    return nothing
+end function
+
+function hand_off()
+    if G.product_id = 0 then
+        say("Choose a product first.")
+        return nothing
+    end if
+    r = call_op("handoff.export", { product_id: G.product_id })
+    if not r.ok then
+        say("Nothing handed off: " + r.message)
+        return nothing
+    end if
+    say("Handed " + string(r.data.tasks) + " opportunities to WorkSplicer in " + file_name(r.data.path) + ".")
+    return nothing
+end function
+
 function inspect_contract()
     c = call_op("contract.get", { stage_no: G.stage_no })
     if not c.ok then
@@ -664,6 +702,10 @@ function self_test(cfg)
 
     x = wb.key("findings", "Ctrl+Shift+X")
     print "Ctrl+Shift+X: " + G.said
+    x = wb.key("findings", "Ctrl+Shift+H")
+    print "Ctrl+Shift+H: " + G.said
+    x = wb.key("findings", "Ctrl+Shift+M")
+    print "Ctrl+Shift+M: " + replace(G.said, regex("[0-9]+ approved, [0-9]+ provisional, [0-9]+ unresolved"), "<counts>")
 
     ' The Product tab: a second product, then a new version of the first.
     x = wb.key("findings", "Ctrl+N")

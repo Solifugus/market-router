@@ -26,9 +26,11 @@ actor.enable (administer, command): viewer=refused analyst=refused reviewer=refu
 report.create (analyze, command): viewer=refused analyst=pass reviewer=pass administrator=pass
 report.get (view, read): viewer=pass analyst=pass reviewer=pass administrator=pass
 report.list (view, read): viewer=pass analyst=pass reviewer=pass administrator=pass
+handoff.export (review, integration): viewer=refused analyst=refused reviewer=pass administrator=pass
+outcome.accept (analyze, integration): viewer=refused analyst=pass reviewer=pass administrator=pass
 actor.rotate_token (view, command): viewer=pass analyst=pass reviewer=pass administrator=pass
 mismatches: []
-viewer refused on every command but its own token's rotation: true (14 of 14)
-viewer refused through MCP: 14 of 14
+viewer refused on every command but its own token's rotation: true (16 of 16)
+viewer refused through MCP: 16 of 16
 no role: forbidden
 nobody: unauthenticated

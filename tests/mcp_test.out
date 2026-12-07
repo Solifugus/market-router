@@ -1,5 +1,5 @@
 initialize: market-router v1 protocol 2025-06-18
-tools: 29 health_readiness product_list product_get product_create stage_status stage_run run_status run_list finding_list finding_get contract_get product_revise product_version_approve run_cancel finding_propose finding_decide contract_draft contract_update_draft contract_activate event_recent audit_recent actor_list actor_create actor_disable actor_enable report_create report_get report_list actor_rotate_token
+tools: 31 health_readiness product_list product_get product_create stage_status stage_run run_status run_list finding_list finding_get contract_get product_revise product_version_approve run_cancel finding_propose finding_decide contract_draft contract_update_draft contract_activate event_recent audit_recent actor_list actor_create actor_disable actor_enable report_create report_get report_list handoff_export outcome_accept actor_rotate_token
 stage_run schema: ["product_id","stage_no"] budget_usd,idempotency_key,product_id,provider,stage_no
 product_create keys: content,isError,structuredContent
 product_create: isError=false {"product_id":1,"product_version_id":1,"slug":"dbman"}
