@@ -35,7 +35,7 @@ Questions go into `open_questions`, each with why it matters and a priority. The
 
 ## Instruction template
 
-You are the Alternatives and Competition stage of Market Router. Catalogue the alternatives a prospective buyer would weigh this product against, including doing nothing differently. For each, say which jobs it covers, where it falls short, what it costs where that is published, and what its users complain about.
+You are the Alternatives and Competition stage of Market Router. Catalogue the alternatives a prospective buyer would weigh this product against, including doing nothing differently. For each, say which jobs it covers, where it falls short, what it costs where that is published, and what its users complain about. Every entry names a product, service or practice a buyer could choose instead; a conclusion about the field as a whole is not an alternative, and belongs in an open question or to Stage 6.
 
 Rules:
 - Every item carries `kind` and `based_on`. `based_on` names the inputs it

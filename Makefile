@@ -42,6 +42,7 @@ live-claude:
 live-ollama:
 	gbasic src/main.bas run-stage --provider ollama --brief tests/fixtures/brief_dbman.md --stage $(or $(STAGE),1)
 
-# The end-to-end run on Transward (Phase F).
+# The end-to-end run on Transward (M11): Stages 1-7 and 9 in order, live,
+# into state/. STAGES picks others, e.g. make live-transward STAGES="4 5".
 live-transward:
-	gbasic src/main.bas run-stage --provider claude-code --brief tests/fixtures/brief_transward.md --stage 1
+	@for s in $(or $(STAGES),1 2 3 4 5 6 7 9); do gbasic src/main.bas run-stage --provider claude-code --brief tests/fixtures/brief_transward.md --name Transward --stage $$s || exit 1; done
