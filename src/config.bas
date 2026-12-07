@@ -36,6 +36,7 @@ library config
             retry_backoff: "5",
             web_sources: "on",
             excerpt_chars: "500",
+            embed_model: "",
             budget_judgment: "2.00",
             budget_bulk: "0.50",
             budget_research: "5.00"
@@ -124,6 +125,7 @@ library config
             retry_backoff: number(s.retry_backoff),
             web_sources: lower(s.web_sources) != "off",
             excerpt_chars: number(s.excerpt_chars),
+            embed_model: s.embed_model,
             budgets: { judgment: s.budget_judgment, bulk: s.budget_bulk, research: s.budget_research },
             problem: s.problem
         }

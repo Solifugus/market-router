@@ -91,7 +91,7 @@ library handlers_review
     end function
 
     function finding_decide(db, caller, input)
-        return findings.decide(db, input.finding_id, input.action, default(input["reason"], ""), caller.actor)
+        return findings.decide(db, input.finding_id, input.action, default(input["reason"], ""), caller.actor, number(default(input["into"], 0)))
     end function
 
 end library

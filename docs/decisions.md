@@ -85,6 +85,34 @@ rewritten, not narrated.
   row with the prior and new status. `merge` answers `unready` until identity
   resolution (M7).
 
+## Identity and rejection
+
+- **One opportunity per organization.** An opportunity carries a name key
+  (lowercased, punctuation and legal forms such as Inc, LLC and GmbH
+  dropped) and a domain key (its own website's host without `www.`; a shared
+  platform such as Sessionize, Eventbrite, Meetup or GitHub gives none).
+  A new one matching a known one by domain, else by name, is folded into the
+  run's own Proposed row, or linked `duplicates` beside a decided one for a
+  person to merge. Two in the same run are linked, never folded.
+- **A rejection remembers what it rested on.** Rejecting a finding stores
+  content hashes of the findings it depended on and, when it rests on the
+  creator's word, of the brief (`rejection_basis`). A rerun proposing it
+  again (by key, or an opportunity by identity) is held back and recorded in
+  `finding_suppressed` unless one of those changed, or it now rests on a
+  finding newer than the rejection; then it returns as a new Proposed
+  finding whose body begins with what changed, linked `supersedes` to the
+  rejected one, with a `finding.resurfaced` event. A rerun alone is no
+  change. This holds for every stage, not only opportunities.
+- **Merge** (`finding.decide` with `into`) withdraws a finding into another
+  of the same product and category: its evidence and links move to the
+  target, what rested on it rests on the target, and a later proposal under
+  its key is held back as merged.
+- **Near duplicates by embedding** are optional: `opportunity_embedding`
+  holds `vector(768)` under an HNSW index and `findings.near_opportunities`
+  finds neighbours over that table alone, then joins. Nothing computes
+  embeddings while `embed_model` is empty, the default; fetching them from
+  Ollama is not built yet.
+
 ## The stale wave
 
 - **What starts it.** Approving a product version starts it from every live

@@ -1,0 +1,54 @@
+-- keys
+name 'The ACME Data-Consulting, Inc.' -> 'acme data consulting'
+name 'Acme Data Consulting LLC' -> 'acme data consulting'
+name 'acme data consulting' -> 'acme data consulting'
+name 'Smith & Sons Ltd' -> 'smith and sons'
+name 'Data Saturday' -> 'data saturday'
+domain 'acme-data.example.com' -> 'acme-data.example.com'
+domain 'https://www.Acme-Data.example.com/about' -> 'acme-data.example.com'
+domain 'www.www.acme-data.example.com' -> 'acme-data.example.com'
+domain '' -> ''
+domain 'not a domain!' -> ''
+domain 'https://sessionize.com/day-of-data-richmond' -> ''
+domain 'pgday.github.io' -> ''
+-- the first Stage 9 run
+stage 9 done
+  #51 opp-acme Proposed domain 'acme-data.example.com' name 'acme data consulting' web 1
+  #52 opp-acme-again Proposed domain 'acme-data.example.com' name 'acme data consulting' web 0
+  #53 opp-datasat Proposed domain '' name 'data saturday' web 0
+  #54 opp-dba-se Proposed domain 'dba.stackexchange.com' name 'stack exchange' web 1
+  links: [{"from_id":52,"to_id":51,"relation":"duplicates"}]
+-- a person merges the duplicate and rejects the conference
+merge, no into: into names the finding to merge into
+merge into itself: into is another finding of the same product and category
+merge into another category: into is another finding of the same product and category
+merge: ok Proposed -> Withdrawn
+reject: ok
+  #51 opp-acme Proposed domain 'acme-data.example.com' name 'acme data consulting' web 1
+  #52 opp-acme-again Withdrawn domain 'acme-data.example.com' name 'acme data consulting' web 0 merged into 51
+  #53 opp-datasat Rejected domain '' name 'data saturday' web 0
+  #54 opp-dba-se Proposed domain 'dba.stackexchange.com' name 'stack exchange' web 1
+  links: [{"from_id":52,"to_id":51,"relation":"duplicates"}]
+-- the same run again: nothing comes back without cause
+stage 9 done
+  #51 opp-acme Proposed domain 'acme-data.example.com' name 'acme data consulting' web 1
+  #52 opp-acme-again Withdrawn domain 'acme-data.example.com' name 'acme data consulting' web 0 merged into 51
+  #53 opp-datasat Rejected domain '' name 'data saturday' web 0
+  #54 opp-dba-se Proposed domain 'dba.stackexchange.com' name 'stack exchange' web 1
+  links: [{"from_id":52,"to_id":51,"relation":"duplicates"}]
+  held back: opp-acme-again (matches #52): a person merged into finding 51: same firm
+  held back: opp-datasat (matches #53): rejected by rex (conference talks are a later step); nothing it rests on has changed
+-- an audience it rests on changes, and the conference returns, saying why
+stage 3 done
+stage 9 done
+  #51 opp-acme Proposed domain 'acme-data.example.com' name 'acme data consulting' web 1
+  #52 opp-acme-again Withdrawn domain 'acme-data.example.com' name 'acme data consulting' web 0 merged into 51
+  #53 opp-datasat Rejected domain '' name 'data saturday' web 0
+  #54 opp-dba-se Proposed domain 'dba.stackexchange.com' name 'stack exchange' web 1
+  #55 opp-datasat Proposed domain '' name 'data saturday' web 0
+  links: [{"from_id":52,"to_id":51,"relation":"duplicates"},{"from_id":55,"to_id":53,"relation":"supersedes"}]
+  event: finding.resurfaced #55 (was #53): finding:25 has changed since the rejection
+-- near duplicates by embedding
+embed_model: '' -> skipped: no embedding model is configured
+nearest to Acme's vector: [{"finding_id":51,"d":0},{"finding_id":54,"d":1}]
+the inner query uses the index: true

@@ -334,3 +334,14 @@ that repository's own process.
 - **Workaround:** none yet; for M11's contract revision: say in Stage 5's
   instruction that every entry names a product, service or practice a buyer
   could choose instead, and give conclusions to open questions or Stage 6.
+
+## 2026-12-07 — CC — while: reading the first live Stage 9 answer (M7; design)
+- **Type:** surprise
+- **Severity:** low
+- **What:** three different events gave `sessionize.com` as their domain (the
+  call-for-papers platform they use), so identity resolution linked them as
+  duplicates. A domain identifies an organization only when it is the
+  organization's own.
+- **Workaround:** `identity.platforms()` lists shared hosts whose domain
+  gives no key (the name key decides), and the Stage 9 contract asks for the
+  organization's own domain.

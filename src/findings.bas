@@ -13,6 +13,8 @@ library findings
     load store from "store.bas"
     load stages from "stages.bas"
     load result from "result.bas"
+    load identity from "identity.bas"
+    load audit from "audit.bas"
 
     function statuses()
         return ["Proposed", "Evidence Collected", "Needs Review", "Approved Internally", "Approved for Public Use", "Rejected", "Postponed", "Stale", "Withdrawn"]
@@ -85,7 +87,7 @@ library findings
     ' A typed side-table row for a finding (Phase D): `side` is
     ' { table, fields }, replaced whole when the finding is.
     function _side(db, run, finding_id, side)
-        if not contains(["audience", "alternative", "channel"], side.table) then
+        if not contains(["audience", "alternative", "channel", "opportunity"], side.table) then
             error { message: "no side table '" + string(side.table) + "'", source: "findings", code: 65 }
         end if
         cols = ["finding_id", "product_id"]
@@ -121,9 +123,23 @@ library findings
         on error goto next
         made = 0
         ev_count = 0
-        for each item in items
+        held = 0
+        for each raw in items
+            res = findings._resolve(db, run, raw)
+            if res.skip then
+                store.exec(db, "insert into finding_suppressed (stage_run_id, finding_key, matched_finding_id, reason, at) values ($1, $2, $3, $4, $5)", [run.id, raw.key, res.matched, res.reason, store.now_epoch()])
+                held = held + 1
+                continue
+            end if
+            item = res.item
             fid = findings.upsert(db, run, item)
             made = made + 1
+            if not is_nothing(res.link) then
+                findings.link(db, fid, res.link.to, res.link.relation)
+            end if
+            if res.resurfaced != "" then
+                x = audit.emit(db, "finding.resurfaced", "finding", fid, { product_id: run.product_id, stage_no: run.stage_no, key: item.key, rejected: res.matched, reason: res.resurfaced })
+            end if
             from_creator = false
             for each b in item.based_on
                 if string(b) = "brief" or starts_with(string(b), "answer:") then
@@ -161,7 +177,145 @@ library findings
             error e
         end if
         store.commit(db)
-        return { findings: made, evidence: ev_count, status: stage_status }
+        return { findings: made, evidence: ev_count, status: stage_status, suppressed: held }
+    end function
+
+    ' ---- what is already known ---------------------------------------------------
+
+    ' Where an item stands against what the product already holds. By key
+    ' first; an opportunity also by identity (domain, then name). A match a
+    ' person rejected holds the item back unless something it rests on has
+    ' changed since, which is then said (design §5.2). An opportunity matching
+    ' a different one is folded into the run's own Proposed row, or linked
+    ' `duplicates` beside a decided one for a person to merge. Answers
+    ' { item, skip, reason, matched, link, resurfaced }.
+    function _resolve(db, run, item)
+        out = { item: item, skip: false, reason: "", matched: 0, link: nothing, resurfaced: "" }
+        merged = store.one(db, "select id, status_reason from finding where product_id = $1 and stage_no = $2 and key = $3 and status = 'Withdrawn' and status_reason like 'merged into %' order by id desc limit 1", [run.product_id, run.stage_no, item.key])
+        if not is_nothing(merged) then
+            out.skip = true
+            out.matched = merged.id
+            out.reason = "a person " + merged.status_reason
+            return out
+        end if
+        m = store.one(db, "select id, key, status, created_by, stage_run_id from finding where product_id = $1 and stage_no = $2 and key = $3 and status != 'Withdrawn' order by id desc limit 1", [run.product_id, run.stage_no, item.key])
+        by_identity = false
+        side = item["side"]
+        if is_nothing(m) and is_record(side) and side.table = "opportunity" then
+            m = findings._same_organization(db, run.product_id, side.fields.domain_key, side.fields.name_key)
+            by_identity = not is_nothing(m)
+        end if
+        if is_nothing(m) then
+            return out
+        end if
+        out.matched = m.id
+        if m.status = "Rejected" then
+            changes = findings._changed_since_rejection(db, run, m.id, item.based_on)
+            if count(changes) = 0 then
+                rej = store.one(db, "select reason, decided_by from decision where subject_kind = 'finding' and subject_id = $1 and action = 'reject' order by id desc limit 1", [m.id])
+                out.skip = true
+                out.reason = "rejected by " + string(rej.decided_by) + " (" + string(rej.reason) + "); nothing it rests on has changed"
+                return out
+            end if
+            out.resurfaced = join(changes, "; ")
+            item.body = "Resurfaced after a rejection: " + out.resurfaced + chr(10) + chr(10) + item.body
+            if by_identity then
+                out.link = { to: m.id, relation: "supersedes" }
+            end if
+            out.item = item
+            return out
+        end if
+        if by_identity then
+            if m.stage_run_id != run.id and m.status = "Proposed" and starts_with(m.created_by, "run:") then
+                item.key = m.key
+                out.item = item
+            else
+                out.link = { to: m.id, relation: "duplicates" }
+            end if
+        end if
+        return out
+    end function
+
+    ' The opportunity already known as this organization: same domain when
+    ' there is one, else same name key; merged and withdrawn ones excepted.
+    function _same_organization(db, product_id, domain_key, name_key)
+        if domain_key != "" then
+            m = store.one(db, "select f.id, f.key, f.status, f.created_by, f.stage_run_id from opportunity o inner join finding f on f.id = o.finding_id where o.product_id = $1 and o.domain_key = $2 and f.status != 'Withdrawn' order by f.id desc limit 1", [product_id, domain_key])
+            if not is_nothing(m) then
+                return m
+            end if
+        end if
+        if name_key = "" then
+            return nothing
+        end if
+        return store.one(db, "select f.id, f.key, f.status, f.created_by, f.stage_run_id from opportunity o inner join finding f on f.id = o.finding_id where o.product_id = $1 and o.name_key = $2 and f.status != 'Withdrawn' order by f.id desc limit 1", [product_id, name_key])
+    end function
+
+    ' The opportunities nearest a vector, nearest first, as { finding_id, d }
+    ' (cosine distance). The neighbours are found over the embedding table
+    ' alone, where its HNSW index is used, and joined after (findings.md).
+    function near_opportunities(db, product_id, v, k)
+        return store.query(db, "select n.finding_id, n.d from (select finding_id, e <=> $1 as d from opportunity_embedding order by e <=> $1 limit $2) n inner join opportunity o on o.finding_id = n.finding_id where o.product_id = $3 order by n.d", [v, k, product_id])
+    end function
+
+    ' What a finding rests on, as content hashes: each depends_on finding's
+    ' title and body, and the brief when it rests on the creator's word.
+    function basis(db, finding_id)
+        out = []
+        for each l in store.query(db, "select f.id, f.title, f.body from finding_link l inner join finding f on f.id = l.to_id where l.from_id = $1 and l.relation = 'depends_on'", [finding_id])
+            out = append(out, { kind: "finding", ref_id: l.id, hash: hex_encode(sha256(l.title + chr(10) + l.body)) })
+        end for
+        mine = store.one(db, "select f.product_id, v.brief from finding f inner join product_version v on v.id = f.product_version_id where f.id = $1", [finding_id])
+        creator = store.one(db, "select count(*) as n from evidence where finding_id = $1 and source_type = 'creator'", [finding_id])
+        if number(creator.n) > 0 then
+            out = append(out, { kind: "brief", ref_id: mine.product_id, hash: hex_encode(sha256(mine.brief)) })
+        end if
+        return out
+    end function
+
+    ' What has changed, in words, between a rejection's snapshot and what a
+    ' new item rests on now. Empty means nothing has.
+    function _changed_since_rejection(db, run, rejected_id, based_on)
+        rej = store.one(db, "select id, decided_at from decision where subject_kind = 'finding' and subject_id = $1 and action = 'reject' order by id desc limit 1", [rejected_id])
+        if is_nothing(rej) then
+            return []
+        end if
+        snap = store.query(db, "select kind, ref_id, body_hash from rejection_basis where decision_id = $1", [rej.id])
+        changes = []
+        for each b in based_on
+            text = string(b)
+            if text = "brief" or starts_with(text, "answer:") then
+                now_brief = store.one(db, "select version_no, brief from product_version where id = $1", [run.product_version_id])
+                was = nothing
+                for each r in snap
+                    if r.kind = "brief" then
+                        was = r.body_hash
+                    end if
+                end for
+                if not is_nothing(was) and was != hex_encode(sha256(now_brief.brief)) and not contains(changes, "the brief changed (version " + string(now_brief.version_no) + ")") then
+                    changes = append(changes, "the brief changed (version " + string(now_brief.version_no) + ")")
+                end if
+            else if starts_with(text, "finding:") then
+                id = number(mid(text, 8, len(text)))
+                f = store.one(db, "select id, title, body, created_at from finding where id = $1", [id])
+                if not is_nothing(f) then
+                    was = nothing
+                    for each r in snap
+                        if r.kind = "finding" and r.ref_id = id then
+                            was = r.body_hash
+                        end if
+                    end for
+                    if is_nothing(was) then
+                        if f.created_at > rej.decided_at then
+                            changes = append(changes, "it now rests on " + text + ", which is new since the rejection")
+                        end if
+                    else if was != hex_encode(sha256(f.title + chr(10) + f.body)) then
+                        changes = append(changes, text + " has changed since the rejection")
+                    end if
+                end if
+            end if
+        end for
+        return changes
     end function
 
     ' ---- a person's hand ------------------------------------------------------
@@ -213,7 +367,7 @@ library findings
     ' the action needs a reason. request_evidence sends a finding back to be
     ' researched (Proposed, so the next run may replace it); mark_uncertain
     ' holds it for review; return_to_stage makes it and what rests on it
-    ' Stale. merge needs identity resolution (M7).
+    ' Stale; merge folds it into another finding (`into`) and withdraws it.
     function decisions()
         return [
             ["approve", "Approved Internally", false],
@@ -224,7 +378,7 @@ library findings
             ["request_evidence", "Proposed", true],
             ["mark_uncertain", "Needs Review", true],
             ["return_to_stage", "Stale", true],
-            ["merge", "", true]
+            ["merge", "Withdrawn", true]
         ]
     end function
 
@@ -232,7 +386,7 @@ library findings
     ' new status, together or not at all, with the stale wave when the
     ' finding goes back to its stage. A reason is kept (§5.2); a withdrawn
     ' finding is final.
-    function decide(db, finding_id, action, reason, by)
+    function decide(db, finding_id, action, reason, by, into = 0)
         target = ""
         known = false
         needs_reason = false
@@ -251,9 +405,21 @@ library findings
         if target = "" then
             return result.fail("unready", "'" + action + "' is not built yet")
         end if
-        f = store.one(db, "select id, product_id, stage_no, status from finding where id = $1", [finding_id])
+        f = store.one(db, "select id, product_id, stage_no, status, category from finding where id = $1", [finding_id])
         if is_nothing(f) then
             return result.not_found("no finding " + string(finding_id))
+        end if
+        if action = "merge" then
+            dest = store.one(db, "select id, product_id, status, category from finding where id = $1", [into])
+            if into = 0 or is_nothing(dest) then
+                return result.invalid(["into names the finding to merge into"])
+            end if
+            if dest.id = f.id or dest.product_id != f.product_id or dest.category != f.category then
+                return result.invalid(["into is another finding of the same product and category"])
+            end if
+            if dest.status = "Withdrawn" or dest.status = "Rejected" then
+                return result.conflict("finding " + string(into) + " is " + dest.status + "; merge into a live finding")
+            end if
         end if
         why = trim(string(reason))
         if needs_reason and why = "" then
@@ -273,6 +439,14 @@ library findings
         decision_id = store.insert_row(db, "insert into decision (product_id, subject_kind, subject_id, action, reason, prior_status, new_status, decided_by, decided_at) values ($1, 'finding', $2, $3, $4, $5, $6, $7, $8)",
             [f.product_id, finding_id, action, why, f.status, target, string(by), t])
         store.exec(db, "update finding set status = $1, status_reason = $2, updated_at = $3 where id = $4", [target, why if why != "" else nothing, t, finding_id])
+        if action = "reject" then
+            for each b in findings.basis(db, finding_id)
+                store.exec(db, "insert into rejection_basis (decision_id, kind, ref_id, body_hash) values ($1, $2, $3, $4) on conflict (decision_id, kind, ref_id) do nothing", [decision_id, b.kind, b.ref_id, b.hash])
+            end for
+        end if
+        if action = "merge" then
+            findings._merge(db, finding_id, into, why)
+        end if
         wave = { findings: [], stages: [] }
         if action = "return_to_stage" then
             told = "returned to stage " + string(f.stage_no) + " by " + string(by) + ": " + why
@@ -287,6 +461,23 @@ library findings
         end if
         store.commit(db)
         return result.ok({ finding_id: finding_id, decision_id: decision_id, prior_status: f.status, status: target, stale_findings: wave.findings, stale_stages: wave.stages })
+    end function
+
+    ' Fold a finding into another: its evidence and links move to the target,
+    ' what rested on it rests on the target, and an opportunity records where
+    ' it went. The caller holds the transaction.
+    function _merge(db, finding_id, into, why)
+        store.exec(db, "update finding set status_reason = $1 where id = $2", ["merged into finding " + string(into) + (": " + why if why != "" else ""), finding_id])
+        store.exec(db, "update evidence set finding_id = $1 where finding_id = $2", [into, finding_id])
+        for each l in store.query(db, "select to_id, relation from finding_link where from_id = $1 and to_id != $2", [finding_id, into])
+            findings.link(db, into, l.to_id, l.relation)
+        end for
+        for each l in store.query(db, "select from_id, relation from finding_link where to_id = $1 and from_id != $2", [finding_id, into])
+            findings.link(db, l.from_id, into, l.relation)
+        end for
+        findings.link(db, finding_id, into, "duplicates")
+        store.exec(db, "update opportunity set merged_into = $1 where finding_id = $2", [into, finding_id])
+        return nothing
     end function
 
     ' ---- what a stage is given ---------------------------------------------------
@@ -439,6 +630,18 @@ library findings
                     scored = append(scored, replace(k, "_", " ") + " " + string(c.scores[k]))
                 end for
                 items = findings._add(items, c, "channel", c.name + " (" + replace(c.channel_class, "_", " ") + ")", [c.statement, "Causal path: " + c.causal_path, "Scores (1-5): " + join(scored, ", ")], c.audiences, side)
+            end for
+        else if stage_no = 9 then
+            for each o in output.opportunities
+                via = string(o.channel)
+                refs = o.audiences
+                if starts_with(via, "finding:") then
+                    refs = append(refs, via)
+                end if
+                side = { table: "opportunity", fields: { name: o.name, opp_type: o.opp_type, organization: o.organization, domain_key: identity.domain_key(o.domain), name_key: identity.name_key(o.organization if trim(o.organization) != "" else o.name),
+                         channel_finding_id: number(mid(via, 8, len(via))) if starts_with(via, "finding:") else nothing, likely_action: o.likely_action, timing: o.timing, effort: o.effort, cost_estimate: o.cost_estimate, contact_roles: o.contact_roles } }
+                items = findings._add(items, o, "opportunity", o.name + " (" + replace(o.opp_type, "_", " ") + ")",
+                    [o.statement, "Organization: " + o.organization + (" <" + o.domain + ">" if trim(o.domain) != "" else ""), "Why it fits: " + o.fit_rationale, "Likely action: " + o.likely_action, "Timing: " + o.timing, "Effort: " + o.effort + "; cost: " + o.cost_estimate, "Approach: " + o.contact_roles], refs, side)
             end for
         end if
         for each q in default(output["open_questions"], [])

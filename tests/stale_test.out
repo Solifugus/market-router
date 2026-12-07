@@ -26,5 +26,6 @@ event finding.public_stale finding:2
 event stage.stale stage:1 Needs Review
 event stage.stale stage:2 Needs Review
 event stage.stale stage:3 Needs Review
+event finding.resurfaced finding:26
 event stage.needs_review stage_run:2
 event stage.stale stage:1 Needs Review

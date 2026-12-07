@@ -1,6 +1,7 @@
 ' SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-gBASIC-exception
 ' Copyright 2026 Matthew C. Tedder
 ' committing a run's output: a run's own Proposed rows are replaced in place,
+' a rejected one is held back while nothing it rests on has changed,
 ' a finding a person decided is never touched (a new Proposed row stands
 ' beside it, linked supersedes), a rerun does not pile up copies, and an
 ' output that breaks halfway leaves nothing behind.

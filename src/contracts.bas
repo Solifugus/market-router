@@ -28,7 +28,8 @@ library contracts
     function seed_files()
         return ["stage-01-product-understanding.md", "stage-02-value-mapping.md", "stage-03-audience-discovery.md",
                 "stage-04-market-validation.md", "stage-05-alternatives-and-competition.md",
-                "stage-06-positioning-and-segment-selection.md", "stage-07-channel-and-route-discovery.md"]
+                "stage-06-positioning-and-segment-selection.md", "stage-07-channel-and-route-discovery.md",
+                "stage-09-opportunity-discovery.md"]
     end function
 
     ' ---- parsing -----------------------------------------------------------

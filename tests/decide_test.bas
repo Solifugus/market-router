@@ -52,7 +52,7 @@ print "key no-macos: " + json_encode(same_key) + " links " + json_encode(links)
 fid = p.data.finding_id
 show("analyst decides", ops.call(analyst, "finding.decide", { finding_id: fid, action: "approve" }))
 show("unknown action", ops.call(reviewer, "finding.decide", { finding_id: fid, action: "bless" }))
-show("not built", ops.call(reviewer, "finding.decide", { finding_id: fid, action: "merge" }))
+show("merge without into", ops.call(reviewer, "finding.decide", { finding_id: fid, action: "merge", reason: "same" }))
 show("missing", ops.call(reviewer, "finding.decide", { finding_id: 999, action: "approve" }))
 show("approve", ops.call(reviewer, "finding.decide", { finding_id: fid, action: "approve" }))
 show("approve again", ops.call(reviewer, "finding.decide", { finding_id: fid, action: "approve" }))

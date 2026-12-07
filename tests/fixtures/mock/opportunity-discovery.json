@@ -1,0 +1,117 @@
+{
+  "opportunities": [
+    {
+      "key": "opp-acme",
+      "statement": "Acme Data Consulting inherits client estates on every engagement and advertises migration discovery.",
+      "kind": "fact",
+      "confidence": 0.6,
+      "based_on": [
+        "{{finding:ch-consultancy-partners}}"
+      ],
+      "name": "Acme Data Consulting",
+      "opp_type": "direct_buyer",
+      "organization": "Acme Data Consulting LLC",
+      "domain": "acme-data.example.com",
+      "channel": "{{finding:ch-consultancy-partners}}",
+      "audiences": [
+        "{{finding:aud-data-consultancies}}"
+      ],
+      "fit_rationale": "Its service page describes discovery of unfamiliar client estates.",
+      "likely_action": "Offer a trial on one engagement",
+      "timing": "Next quarter",
+      "effort": "low",
+      "cost_estimate": "$0",
+      "contact_roles": "Practice lead",
+      "evidence": [
+        {
+          "url": "https://acme-data.example.com/services/discovery",
+          "title": "Data estate discovery",
+          "excerpt": "We map your databases and pipelines before we migrate them.",
+          "relation": "supports",
+          "publisher": "Acme Data Consulting"
+        }
+      ]
+    },
+    {
+      "key": "opp-acme-again",
+      "statement": "ACME Data Consulting runs database migrations for mid-sized firms.",
+      "kind": "inference",
+      "confidence": 0.5,
+      "based_on": [
+        "{{finding:aud-data-consultancies}}"
+      ],
+      "name": "ACME Data Consulting (migrations)",
+      "opp_type": "direct_buyer",
+      "organization": "The ACME Data-Consulting, Inc.",
+      "domain": "https://www.acme-data.example.com/",
+      "channel": "",
+      "audiences": [
+        "{{finding:aud-data-consultancies}}"
+      ],
+      "fit_rationale": "Migration work needs the same discovery.",
+      "likely_action": "Same as above",
+      "timing": "Next quarter",
+      "effort": "low",
+      "cost_estimate": "$0",
+      "contact_roles": "Practice lead",
+      "evidence": []
+    },
+    {
+      "key": "opp-datasat",
+      "statement": "A regional Data Saturday gathers DBAs and data consultants.",
+      "kind": "inference",
+      "confidence": 0.5,
+      "based_on": [
+        "{{finding:aud-data-consultancies}}"
+      ],
+      "name": "Data Saturday (regional)",
+      "opp_type": "conference",
+      "organization": "Data Saturday",
+      "domain": "",
+      "channel": "",
+      "audiences": [
+        "{{finding:aud-data-consultancies}}"
+      ],
+      "fit_rationale": "Consultants attend to learn about tools.",
+      "likely_action": "Propose a talk on inherited estates",
+      "timing": "Spring",
+      "effort": "medium",
+      "cost_estimate": "Travel",
+      "contact_roles": "Organizers",
+      "evidence": []
+    },
+    {
+      "key": "opp-dba-se",
+      "statement": "Database Administrators Stack Exchange hosts questions about opening huge dump files.",
+      "kind": "fact",
+      "confidence": 0.6,
+      "based_on": [
+        "{{finding:ch-dba-forums}}"
+      ],
+      "name": "Database Administrators Stack Exchange",
+      "opp_type": "community",
+      "organization": "Stack Exchange",
+      "domain": "dba.stackexchange.com",
+      "channel": "{{finding:ch-dba-forums}}",
+      "audiences": [
+        "{{finding:aud-independent-dba}}"
+      ],
+      "fit_rationale": "DBAs ask exactly the large-file question.",
+      "likely_action": "Answer questions where the tool genuinely helps",
+      "timing": "Ongoing",
+      "effort": "low",
+      "cost_estimate": "Time",
+      "contact_roles": "none: community answers",
+      "evidence": [
+        {
+          "url": "https://dba.stackexchange.com/questions/1/huge-dump",
+          "title": "How to inspect a 20 GB dump?",
+          "excerpt": "Every editor I tried runs out of memory.",
+          "relation": "supports",
+          "publisher": "Stack Exchange"
+        }
+      ]
+    }
+  ],
+  "open_questions": []
+}

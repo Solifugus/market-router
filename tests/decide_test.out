@@ -7,7 +7,7 @@ proposed: fact manual Proposed by ana run=nothing evidence=0
 key no-macos: [{"id":2,"created_by":"ana","status":"Proposed"},{"id":9,"created_by":"run:1","status":"Proposed"}] links [{"from_id":9,"to_id":2,"relation":"supersedes"}]
 analyst decides: forbidden  []
 unknown action: invalid action is one of approve, approve_public, reject, postpone, withdraw, request_evidence, mark_uncertain, return_to_stage, merge ["action is one of approve, approve_public, reject, postpone, withdraw, request_evidence, mark_uncertain, return_to_stage, merge"]
-not built: unready 'merge' is not built yet []
+merge without into: invalid into names the finding to merge into ["into names the finding to merge into"]
 missing: not_found no finding 999 []
 approve: ok {"finding_id":1,"decision_id":1,"prior_status":"Proposed","status":"Approved Internally","stale_findings":[],"stale_stages":[]}
 approve again: conflict finding 1 is already Approved Internally []

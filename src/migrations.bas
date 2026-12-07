@@ -8,14 +8,15 @@
 library migrations
 
     function version()
-        return 3
+        return 4
     end function
 
     function steps()
         return [
             { version: 1, name: "skeleton", statements: migrations._v1() },
             { version: 2, name: "research", statements: migrations._v2() },
-            { version: 3, name: "turns", statements: ["alter table model_run add column turns integer"] }
+            { version: 3, name: "turns", statements: ["alter table model_run add column turns integer"] },
+            { version: 4, name: "opportunities", statements: migrations._v4() }
         ]
     end function
 
@@ -53,6 +54,21 @@ library migrations
             "create table alternative (finding_id integer primary key references finding(id), product_id integer not null references product(id), name text not null, alt_type text not null check (alt_type in ('direct','partial','status_quo')), vendor text not null, pricing_note text not null, jobs_covered text not null, gaps text not null)",
             "create table channel (finding_id integer primary key references finding(id), product_id integer not null references product(id), name text not null, channel_class text not null, lifecycle text not null default 'Discovered' check (lifecycle in ('Discovered','Researching','Approved','Pursuing','Onboarding','Active','Paused','Rejected','Retired')), causal_path text not null, scores_json text not null)",
             "create table citation_refused (id integer serial primary key, stage_run_id integer not null references stage_run(id), finding_key text not null, url text not null, host text not null, tier integer not null, reason text not null, at integer not null)"
+        ]
+    end function
+
+    ' M7: opportunities with identity keys, rejected findings kept down
+    ' unless what they rest on changes, and optional embeddings for near
+    ' duplicates (HNSW, nearest-neighbour over the table alone).
+    function _v4()
+        return [
+            "create table opportunity (finding_id integer primary key references finding(id), product_id integer not null references product(id), name text not null, opp_type text not null, organization text not null, domain_key text not null, name_key text not null, channel_finding_id integer, likely_action text not null, timing text not null, effort text not null check (effort in ('low','medium','high')), cost_estimate text not null, contact_roles text not null, merged_into integer)",
+            "create index opportunity_domain on opportunity (product_id, domain_key)",
+            "create index opportunity_name on opportunity (product_id, name_key)",
+            "create table rejection_basis (decision_id integer not null references decision(id), kind text not null check (kind in ('finding','brief')), ref_id integer not null, body_hash text not null, primary key (decision_id, kind, ref_id))",
+            "create table finding_suppressed (id integer serial primary key, stage_run_id integer not null references stage_run(id), finding_key text not null, matched_finding_id integer not null, reason text not null, at integer not null)",
+            "create table opportunity_embedding (finding_id integer primary key references finding(id), model text not null, e vector(768))",
+            "create index opportunity_embedding_e on opportunity_embedding using hnsw (e vector_cosine_ops)"
         ]
     end function
 

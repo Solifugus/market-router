@@ -194,7 +194,7 @@ skeleton-first: a thin running whole before any part is thick.
   web tools without `--allowedTools` (findings.md); `research_cites` now
   refuses such an answer.
 
-### M7 — Opportunities, decisions, deduplication
+### M7 — Opportunities, decisions, deduplication ✅ DONE
 - Stage 9 contract and `opportunity` table; identity resolution by
   normalised domain and name keys, plus optional Ollama embeddings in a
   `vector(768)` column with HNSW (nearest-neighbour in a subquery, then the
@@ -202,6 +202,19 @@ skeleton-first: a thin running whole before any part is thick.
   `depends_on` input changed, and then with the reason.
 - **Accept:** `dedupe_test` green; the vector path skips when no embedding
   model is configured.
+- **Delivered.** 2026-12-07. Stage 9 contract, `opportunity` table and shaper;
+  `identity.bas`; migration 4 (`opportunity`, `rejection_basis`,
+  `finding_suppressed`, `opportunity_embedding` with HNSW); merge. The
+  resurfacing rule went wider than planned: it applies to every stage,
+  because a rejected finding was getting a fresh Proposed sibling on every
+  rerun. `dedupe_test` (22 golden tests in all) shows same-run duplicates
+  linked, a merge remembered, a rejected opportunity held back across a
+  rerun, then returning once an audience it rests on changes and saying
+  which finding changed, and the nearest-neighbour query using the index.
+  Live, Stage 9 on DBman found 13 cited opportunities for $0.76; three
+  events listed on Sessionize were linked as duplicates of one another,
+  which led to ignoring platform domains. Embeddings are stored and searched
+  but not yet computed: nothing calls Ollama for them.
 
 ### M8 — MCP parity and hardening
 - Resource templates (`market-router://products/{id}/stages/{no}`), `output`
