@@ -311,10 +311,25 @@ skeleton-first: a thin running whole before any part is thick.
   seller. Not done as written: the decisions were not made in the workbench
   window, which has still been driven only offscreen.
 
-### M12 — Next increment
-- Choose from Stage 8 (commercialization), Stages 11–12, the gCorp
-  publication package, the Agent panel on `agent.bas` over our own catalog,
-  or funding the API adapters. Written as present-tense decisions.
+### M12 — Stage 8, the commercialization plan
+- Chosen 2026-12-08 from Stage 8, Stages 11–12, the gCorp publication
+  package, the Agent panel and the API adapters: Transward's run left pricing
+  against Files.com and Diplomat as its sharpest open matter, and Stage 8 is
+  the gap between Stage 7 and Stage 9.
+- Stage 8 is a research contract (`stage-08-commercialization-plan.md`):
+  two to four plans across deployment, licensing, entry, acquisition and
+  support, each with pricing, unit-economics assumptions, adoption friction,
+  cost, revenue potential and risks; the free tier judged on design §4.8's
+  six questions; one recommendation (adopt a plan, pilot first, or delay).
+  Findings `commercial_plan`, `unit_assumption`, `free_tier`,
+  `commercial_recommendation`; the report gains a Commercialization section.
+  No side table yet: skeleton first.
+- **So far.** 2026-12-08. Live on Transward ($0.67, 110 s): three plans (the
+  brief's bands as stated; design-partner pilots converting at a founding
+  price; perpetual plus maintenance), nine unit-economics assumptions with
+  Files.com, escrow, pen-test and conversion-rate sources, a limited free
+  tier, six open questions; recommendation: pilot first. Still to do: the
+  creator's decisions on it, and Stage 9 rerun on it.
 
 ## What blocks on you, not on code
 
