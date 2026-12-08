@@ -273,7 +273,7 @@ skeleton-first: a thin running whole before any part is thick.
 
 ## Phase F — Real use
 
-### M11 — Transward end to end — IN PROGRESS (waiting on your decisions)
+### M11 — Transward end to end — DONE
 - `make live-transward`: a brief from `~/development/transward/docs/
   transward-design.md`; Stages 1–7, 9 and 10 live; decisions in the GUI; one
   report; one handoff export. Contracts and shapers revised from what broke.
@@ -296,6 +296,20 @@ skeleton-first: a thin running whole before any part is thick.
   labelled; rejections stay down and the stale wave works (tests). Still to
   do: a person's decisions in the workbench, a report after them, and a
   handoff export of approved opportunities.
+- **Done.** 2026-12-08. The creator answered Stage 1's open questions
+  (OpenSSH is the default engine and Transward's own the backup; FTPS, AS2,
+  HTTPS and cloud endpoints are partly built; no customers yet; WorkSplicer,
+  Inc. not yet incorporated), which became a revised brief. Stage 1 failed
+  once on `error_max_turns` and now allows three turns. All stages were rerun
+  ($4.15) and decided stage by stage with the creator, in conversation,
+  through `ops.call` as the local administrator: 184 approved, 1 rejected (a
+  duplicate), 2 postponed, 47 open questions left open. Report
+  `state/reports/transward-4.md`; handoff `state/exports/transward-1.json`,
+  8 tasks. Recommendation: proceed narrowly, with design-partner pilots of
+  Revision 1 among mid-market teams running vendor SFTP from scripts, and no
+  broad paid launch before customer evidence, a security review and a legal
+  seller. Not done as written: the decisions were not made in the workbench
+  window, which has still been driven only offscreen.
 
 ### M12 — Next increment
 - Choose from Stage 8 (commercialization), Stages 11–12, the gCorp
@@ -306,9 +320,7 @@ skeleton-first: a thin running whole before any part is thick.
 
 - ~~Creating `Solifugus/market-router` on GitHub (SSH remote, `master`).~~
   Done 2026-12-06: `git@github.com:Solifugus/market-router.git`.
-- The Ollama box (192.168.1.161) running on its GPU, with a larger
-  `OLLAMA_CONTEXT_LENGTH`: it answers today, but on CPU (567 s for Stage 1).
-- M11: checking `tests/fixtures/brief_transward.md` (drafted on 2026-12-07
-  from `transward-design.md`, inventing nothing), then your decisions on the
-  live findings in the workbench: approvals, rejections with reasons, and
-  which opportunities to hand to WorkSplicer.
+- The Ollama box (192.168.1.161): back on its GPU since 2026-12-08 (a reboot
+  after a driver update); a larger `OLLAMA_CONTEXT_LENGTH` is still open.
+- Transward's 47 open questions, several answerable only by you (the first
+  audience, the vendor-risk offer, server mode, the public domain).
