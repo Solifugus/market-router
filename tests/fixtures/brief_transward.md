@@ -2,7 +2,7 @@
 
 Transward is secure, auditable file transfer between an organization and its
 external vendors: "Every transfer witnessed." It manages the scheduled and
-event-driven SFTP exchanges an organization runs with its vendors, and keeps
+event-driven file exchanges an organization runs with its vendors, and keeps
 exactly what happened in every one.
 
 What it does:
@@ -31,12 +31,17 @@ What it does:
 - Optional encryption at rest with one key per vendor, and PGP wherever files
   are sent or received.
 
-How it is built and deployed: Transward implements the SSH and SFTP
-protocols itself in gBASIC, with the cryptographic primitives bound from
-OpenSSL, and keeps OpenSSH as a compatible fallback engine. Jobs export as
-OpenSSH scripts, so a customer is never locked in. The production deployment
-is a server inside the network (web interface, MCP, single sign-on, database,
-key vault) and an edge in the DMZ that talks to vendors; the server connects
+Protocols: SFTP over SSH today. FTPS, AS2, HTTPS and cloud-storage
+endpoints are planned and partly implemented, and will be complete soon.
+
+How it is built and deployed: Transward is written in gBASIC, the author's
+own programming language, which compiles fully to native code. Transfers run
+through OpenSSH by default; Transward also has its own SSH and SFTP engine,
+with the cryptographic primitives bound from OpenSSL, as a backup engine.
+Its storage is G-SQL, gBASIC's own database, and it keeps its own secrets
+vault. Jobs export as OpenSSH scripts, so a customer is never locked in. The production deployment
+is a server inside the network (web interface, MCP, single sign-on, the G-SQL
+database, the secrets vault) and an edge in the DMZ that talks to vendors; the server connects
 out to the edge, and the edge holds nothing readable. A small site can run
 on one machine, and the web interface defaults to localhost. An
 active/standby server pair is supported. Nothing phones home.
@@ -63,9 +68,24 @@ offline, constrains configuration only, and never stops a running transfer.
 Support uses the transcripts: a customer can send a diagnostics bundle,
 optionally pseudonymized, and security decisions always go to a person.
 
+AI's role is deliberately limited to diagnostics, education and
+configuration assistance; it never has full control of transfers or
+security settings.
+
 Maturity: the first revision is built and working; the second revision (the
-native engine, high availability, SSO and the server/edge split) is being
-built now. Licences are sold through the WorkSplicer, Inc. customer portal.
+native backup engine, high availability, SSO and the server/edge split) is being
+built now, with a goal of having it ready by 1 January 2027. There are no
+paying customers yet.
+
+Buyers: organizations that need reliable and secure file transfers with
+outside entities; the purchase is an IT decision.
+
+Selling: licences will be sold through the WorkSplicer, Inc. customer
+portal. WorkSplicer, Inc. is not yet incorporated; it is planned to begin
+selling the author's products early in 2027.
+
+FIPS: the Enterprise FIPS mode relies on a FIPS 140-validated OpenSSL
+module.
 
 What it is not: it does not implement SCP, has no internal scheduler, is not
 a general-purpose workflow engine, and does not try to replicate every

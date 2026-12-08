@@ -6,7 +6,7 @@ task_class: judgment
 tools: []
 sources: none
 max_cost_usd: 2.00
-max_turns: 1
+max_turns: 3
 ---
 ## Purpose
 
@@ -196,7 +196,8 @@ source type `creator`, tier 0). No external source is cited here.
 
 ## Stopping conditions
 
-One turn. The stage ends when the JSON is produced. It does not iterate with
+One answer. The stage ends when the JSON is produced; up to three turns let
+the model correct an answer the schema refuses. It does not iterate with
 the creator; the creator's answers arrive as a new product version.
 
 ## Prohibited behavior

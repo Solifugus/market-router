@@ -391,3 +391,16 @@ that repository's own process.
   the provider's, so the engine rightly did not retry it.
 - **Workaround:** the judgment contracts (Stages 2, 3, 6) allow three turns;
   Stage 1 keeps one, having never needed more.
+
+## 2026-12-08 — CC — while: rerunning Stage 1 on Transward's revised brief (M11; contract)
+- **Type:** stumble
+- **Severity:** low
+- **What:** Stage 1 failed with `error_max_turns` (54 s, $0.17) once the
+  brief grew by the creator's answers: the same failure Stage 6 had, which I
+  had fixed for the judgment stages only, reasoning that Stage 1 "never
+  needed more". A longer brief makes a longer answer, and one turn leaves no
+  room for Claude Code to correct its structured output.
+- **Workaround:** Stage 1 allows three turns too (contract version 2,
+  activated by the local administrator). Every structured-output contract
+  should have room for a correction; Stages 4, 5, 7 and 9 already do.
+
