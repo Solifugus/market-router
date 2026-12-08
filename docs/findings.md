@@ -426,3 +426,23 @@ that repository's own process.
 - **What:** `gbasic --doc contains` documents `contains(array, value)` only,
   but `contains("abc def", "c d")` answers true: it is also a substring
   test on text. Probed before relying on it.
+
+## 2026-12-08 — CC — while: building Stage 8 (M12; tests)
+- **Type:** stumble
+- **Severity:** medium
+- **What:** To diff four failing tests I ran them as `gbasic
+  tests/X_test.bas` instead of through `tests/run.sh`, so they ran against
+  the live `state/` with the live settings (provider claude-code), not a
+  temporary state with the mock. They queued four DBman runs (31-34, Stages
+  1-4) on claude-code, created a product "DBman Pro!" (id 3) and a Stage 1
+  contract draft (v3), and wrote audit rows; two runs' jobs were marked
+  running. No claude child survived (the tests died on runtime errors) and
+  no cost was recorded.
+- **Workaround:** the four runs cancelled through `run.cancel` as the local
+  administrator and one pump tick; DBman's stages are back to Needs Review.
+  Product 3 and the draft stay: the catalog has no delete for either, and
+  both are inert. The audit rows stay as a true record. A single test runs
+  only with its own state: `MARKET_ROUTER_STATE=$(mktemp -d)
+  MARKET_ROUTER_SETTINGS=/nonexistent MARKET_ROUTER_PROVIDER=mock gbasic
+  tests/X_test.bas`. A test that refuses to run against a state directory
+  holding a service token would make this mistake impossible; not built.

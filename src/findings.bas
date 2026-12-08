@@ -644,6 +644,19 @@ library findings
                 end for
                 items = findings._add(items, c, "channel", c.name + " (" + replace(c.channel_class, "_", " ") + ")", [c.statement, "Causal path: " + c.causal_path, "Scores (1-5): " + join(scored, ", ")], c.audiences, side)
             end for
+        else if stage_no = 8 then
+            for each p in output.plans
+                items = findings._add(items, p, "commercial_plan", p.name + " (" + join([replace(p.deployment, "_", " "), p.licensing, replace(p.entry, "_", " "), replace(p.acquisition, "_", " ")], ", ") + ")",
+                    [p.statement, "Plan key: " + string(p.key), "Pricing: " + p.pricing, "Support and upgrade: " + p.support_and_upgrade, "Assumptions: " + p.assumptions, "Adoption friction: " + p.adoption_friction, "Cost: " + p.cost, "Revenue potential: " + p.revenue_potential, "Risks: " + p.risks], p.audiences, nothing)
+            end for
+            for each u in output.unit_economics
+                items = findings._add(items, u, "unit_assumption", findings._title(u.statement), [u.statement, "Plan: " + u.plan], [], nothing)
+            end for
+            t = output.free_tier
+            items = findings._add(items, t, "free_tier", "Free tier: " + replace(t.verdict, "_", " "),
+                [t.statement, "Discoverability: " + t.discoverability, "Referral potential: " + t.referral_potential, "Upgrade triggers: " + t.upgrade_triggers, "Support cost: " + t.support_cost, "Infrastructure cost: " + t.infrastructure_cost, "Satisfies the entire need: " + t.satisfies_entire_need], [], nothing)
+            rec = output.recommendation
+            items = findings._add(items, rec, "commercial_recommendation", "Commercial plan: " + replace(rec.choice, "_", " ") + " " + rec.plan, [rec.statement, "Plan: " + rec.plan], [], nothing)
         else if stage_no = 9 then
             for each o in output.opportunities
                 via = string(o.channel)

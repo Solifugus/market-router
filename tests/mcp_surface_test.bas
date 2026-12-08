@@ -92,7 +92,7 @@ print "published " + string(count(listed)) + " of " + string(count(ops.catalog()
 print "-- every read answers what it declares"
 reads = [["health_readiness", {}], ["product_list", {}], ["product_get", { product_id: 1 }], ["stage_status", { product_id: 1, stage_no: 1 }],
          ["stage_status", { product_id: 1, stage_no: 2 }], ["run_status", { run_id: q.data.run_id }], ["run_list", { product_id: 1 }],
-         ["finding_list", { product_id: 1 }], ["finding_get", { finding_id: 1 }], ["contract_get", { stage_no: 1 }], ["contract_get", { stage_no: 8 }],
+         ["finding_list", { product_id: 1 }], ["finding_get", { finding_id: 1 }], ["contract_get", { stage_no: 1 }], ["contract_get", { stage_no: 11 }],
          ["event_recent", {}], ["audit_recent", {}], ["actor_list", {}]]
 for each r in reads
     res = call_tool(cfg, admin, r[0], r[1])

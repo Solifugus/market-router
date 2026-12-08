@@ -1,0 +1,87 @@
+{
+  "plans": [
+    {
+      "key": "plan-desktop-seat",
+      "statement": "A perpetual desktop licence per seat with a time-limited trial, sold direct from the website.",
+      "kind": "inference",
+      "confidence": 0.6,
+      "based_on": ["brief", "{{finding:seg-dbas}}"],
+      "name": "Desktop seat, direct",
+      "deployment": "desktop",
+      "licensing": "perpetual",
+      "entry": "trial",
+      "acquisition": "product_led",
+      "audiences": ["{{finding:aud-independent-dba}}"],
+      "pricing": "$99 per seat, a year of updates included.",
+      "support_and_upgrade": "Email support; a paid renewal for a further year of updates.",
+      "assumptions": "A DBA buys on their own card after a two-week trial that opens one large file.",
+      "adoption_friction": "Low: a download and a licence key.",
+      "revenue_potential": "medium",
+      "cost": "Payment processing and email support only.",
+      "risks": "Renewals lapse once the one large file is handled.",
+      "evidence": [
+        { "url": "https://www.jetbrains.com/datagrip/buy/", "title": "Buy DataGrip", "publisher": "JetBrains", "excerpt": "DataGrip for individual use.", "relation": "supports" }
+      ]
+    },
+    {
+      "key": "plan-practice-licence",
+      "statement": "A yearly practice licence for consultancies, sold through their practice leads.",
+      "kind": "prediction",
+      "confidence": 0.5,
+      "based_on": ["{{finding:seg-consultancies}}", "{{finding:ch-consultancy-partners}}"],
+      "name": "Consultancy practice licence",
+      "deployment": "desktop",
+      "licensing": "team",
+      "entry": "paid_only",
+      "acquisition": "direct",
+      "audiences": ["{{finding:aud-data-consultancies}}"],
+      "pricing": "$1,500 a year for up to ten consultants.",
+      "support_and_upgrade": "Named contact; updates while the licence runs.",
+      "assumptions": "One engagement pays for the licence.",
+      "adoption_friction": "Medium: a purchase order and a practice lead's sign-off.",
+      "revenue_potential": "high",
+      "cost": "A sales conversation per practice.",
+      "risks": "Few practices; a long first sale.",
+      "evidence": []
+    }
+  ],
+  "unit_economics": [
+    {
+      "key": "ue-trial-conversion",
+      "statement": "One trial in twenty converts to a paid seat.",
+      "kind": "prediction",
+      "confidence": 0.3,
+      "based_on": ["{{finding:seg-dbas}}"],
+      "plan": "plan-desktop-seat",
+      "evidence": []
+    }
+  ],
+  "free_tier": {
+    "key": "free-viewer",
+    "statement": "A free viewer that opens a large file read-only would spread the tool and would not satisfy the need to edit and migrate.",
+    "kind": "inference",
+    "confidence": 0.5,
+    "based_on": ["brief"],
+    "verdict": "offer_limited",
+    "discoverability": "High in forum answers about huge files.",
+    "referral_potential": "Medium: a viewer is easy to recommend.",
+    "upgrade_triggers": "The first edit or export.",
+    "support_cost": "Low if support is community-only.",
+    "infrastructure_cost": "None: it runs on the desktop.",
+    "satisfies_entire_need": "For a one-off look, yes; that is the danger.",
+    "evidence": []
+  },
+  "recommendation": {
+    "key": "rec-desktop-first",
+    "statement": "Sell the desktop seat first and test the practice licence with two consultancies.",
+    "kind": "inference",
+    "confidence": 0.5,
+    "based_on": ["{{finding:seg-dbas}}", "{{finding:seg-consultancies}}"],
+    "plan": "plan-desktop-seat",
+    "choice": "pilot_first",
+    "evidence": []
+  },
+  "open_questions": [
+    { "key": "q-renewal-rate", "question": "Would DBAs renew for updates alone?", "why_it_matters": "The perpetual plan's revenue rests on renewals.", "priority": "important" }
+  ]
+}

@@ -18,11 +18,18 @@ stage 6 (ok, budget 1.50): done -- 1 selling point, 1 limitation, 2 priority seg
 stage 7 (ok, budget 1.50): done -- 2 channel, 1 open question
   findings: channel/fact 1, channel/inference 1, open_question/unknown 1
   depends_on links: 4; evidence: [{"source_type":"creator","tier":0,"n":1},{"source_type":"web","tier":2,"n":1}]
+stage 8 (ok, budget 1.50): done -- 2 commercial plan, 1 unit assumption, 1 free tier, 1 commercial recomm
+  findings: commercial_plan/inference 1, commercial_plan/prediction 1, commercial_recommendation/inference 1, free_tier/inference 1, open_question/unknown 1, unit_assumption/prediction 1
+  depends_on links: 8; evidence: [{"source_type":"creator","tier":0,"n":3},{"source_type":"web","tier":3,"n":1}]
 refused citations: [{"finding_key":"sig-consultancy-postings","host":"www.linkedin.com","tier":4,"reason":"its terms forbid automated access; hiQ lost on breach of contract"}]
 audience: [{"market_type":"business","buyer_role":"Practice lead","willingness":"medium"},{"market_type":"business","buyer_role":"IT director","willingness":"medium"},{"market_type":"business","buyer_role":"Head of data governance","willingness":"unknown"},{"market_type":"professional","buyer_role":"The DBA","willingness":"low"}]
 alternative: [{"name":"DBeaver","alt_type":"direct","vendor":"DBeaver Corp"},{"name":"DataGrip","alt_type":"direct","vendor":"JetBrains"},{"name":"Scripts and spreadsheets","alt_type":"status_quo","vendor":"none"}]
 channel: Direct to consultancy practice leads (direct, Discovered) reach 2
 channel: Database forums and Q&A (forum, Discovered) reach 4
+stage 8: Desktop seat, direct (desktop, perpetual, trial, product led) | Plan key: plan-desktop-seat
+stage 8: Consultancy practice licence (desktop, team, paid only, direct) | Plan key: plan-practice-licence
+stage 8: Free tier: offer limited | Discoverability: High in forum answers about huge files.
+stage 8: Commercial plan: pilot first plan-desktop-seat | Plan: plan-desktop-seat
 a citation: https://jobs.example.com/data-consultant-1234 | Senior Data Consultant (multi-platform) | Example Jobs | tier 3 | public 0 | hash 64 chars | jobs.example.com: public web page, read as a person; internal use, short excerpt
-approve v2: 50 findings stale, stages [1,2,3,4,5,6,7]
+approve v2: 56 findings stale, stages [1,2,3,4,5,6,7,8]
 still live: []

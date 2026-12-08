@@ -47,7 +47,7 @@ rex = { kind: "person", name: "rex", actor: "rex", role: "reviewer", via: "test"
 ana = { kind: "person", name: "ana", actor: "ana", role: "analyst", via: "test", client: "" }
 brief{file} = "tests/fixtures/brief_dbman.md"
 x = ops.call(admin, "product.create", { name: "DBman", brief: read(brief) })
-for each no in [1, 2, 3, 4, 5, 6, 7, 9]
+for each no in [1, 2, 3, 4, 5, 6, 7, 8, 9]
     q = ops.call(admin, "stage.run", { product_id: 1, stage_no: no })
     db = store.connect(cfg)
     G = runs.tick(db, { children: {}, http: {}, buf: {} }, cfg)

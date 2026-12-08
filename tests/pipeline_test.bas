@@ -1,6 +1,6 @@
 ' SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-gBASIC-exception
 ' Copyright 2026 Matthew C. Tedder
-' the analysis loop on the mock: Stages 1 to 7 in order, each given the
+' the analysis loop on the mock: Stages 1 to 8 in order, each given the
 ' findings of the stages above it. Per stage: the run, what it found by
 ' category, the depends_on links that carry the stale wave, its evidence by
 ' source tier, refused citations, and the typed side tables.
@@ -17,7 +17,7 @@ admin = ops.system_caller("test")
 brief{file} = "tests/fixtures/brief_dbman.md"
 x = ops.call(admin, "product.create", { name: "DBman", brief: read(brief) })
 
-for each no in [1, 2, 3, 4, 5, 6, 7]
+for each no in [1, 2, 3, 4, 5, 6, 7, 8]
     q = ops.call(admin, "stage.run", { product_id: 1, stage_no: no })
     db = store.connect(cfg)
     if no = 4 then
@@ -47,6 +47,9 @@ print "audience: " + json_encode(store.query(db, "select a.market_type, a.buyer_
 print "alternative: " + json_encode(store.query(db, "select name, alt_type, vendor from alternative order by finding_id"))
 for each c in store.query(db, "select name, channel_class, lifecycle, scores_json from channel order by finding_id")
     print "channel: " + c.name + " (" + c.channel_class + ", " + c.lifecycle + ") reach " + string(decode(c.scores_json).reach)
+end for
+for each c in store.query(db, "select title, body from finding where stage_no = 8 and category in ('commercial_plan', 'free_tier', 'commercial_recommendation') order by id")
+    print "stage 8: " + c.title + " | " + split(c.body, chr(10))[1]
 end for
 ev = store.one(db, "select url, title, publisher, excerpt, tier, credibility, public_use_ok, content_hash from evidence where url like 'https://jobs.example.com/%'")
 print "a citation: " + ev.url + " | " + ev.title + " | " + ev.publisher + " | tier " + string(ev.tier) + " | public " + string(ev.public_use_ok) + " | hash " + string(len(ev.content_hash)) + " chars | " + ev.credibility
