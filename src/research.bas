@@ -24,10 +24,14 @@ library research
     end function
 
     ' Citations into { kept, refused }. A kept one is an evidence row's
-    ' fields; a refused one says which URL and why.
+    ' fields; a refused one says which URL and why. A page cited twice the
+    ' same way is one row, its passages joined within the excerpt limit; the
+    ' same page both supporting and contradicting stays two.
     function vet(cites, cfg, at)
         kept = []
         refused = []
+        seen = []
+        passages = []
         for each c in default(cites, [])
             url = trim(string(default(c["url"], "")))
             v = sources.classify(url, cfg.web_sources)
@@ -42,9 +46,18 @@ library research
             else if relation != "supports" and relation != "contradicts" then
                 refused = append(refused, { url: url, host: v.host, tier: v.tier, reason: "relation is supports or contradicts" })
             else
-                kept = append(kept, { url: url, title: left(title, 200), publisher: c["publisher"] if not is_unknown(c["publisher"]) else nothing,
-                                      excerpt: research.bounded(string(default(c["excerpt"], "")), cfg.excerpt_chars), relation: relation,
-                                      source_type: "web", tier: v.tier, credibility: v.name + ": " + v.reason, retrieved_at: at })
+                excerpt = trim(string(default(c["excerpt"], "")))
+                i = find(seen, relation + " " + url)
+                if is_nothing(i) then
+                    seen = append(seen, relation + " " + url)
+                    passages = append(passages, excerpt)
+                    kept = append(kept, { url: url, title: left(title, 200), publisher: c["publisher"] if not is_unknown(c["publisher"]) else nothing,
+                                          excerpt: research.bounded(excerpt, cfg.excerpt_chars), relation: relation,
+                                          source_type: "web", tier: v.tier, credibility: v.name + ": " + v.reason, retrieved_at: at })
+                else if excerpt != "" and not contains(passages[i], excerpt) then
+                    passages[i] = excerpt if passages[i] = "" else passages[i] + " … " + excerpt
+                    kept[i].excerpt = research.bounded(passages[i], cfg.excerpt_chars)
+                end if
             end if
         end for
         return { kept: kept, refused: refused }

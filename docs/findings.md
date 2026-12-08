@@ -404,3 +404,25 @@ that repository's own process.
   activated by the local administrator). Every structured-output contract
   should have room for a correction; Stages 4, 5, 7 and 9 already do.
 
+
+## 2026-12-08 — CC — while: reviewing Transward's findings with its creator (M11; evidence)
+- **Type:** stumble
+- **Severity:** low
+- **What:** Many findings showed the same source twice, which I took for a
+  double write. It was not: all 24 pairs in the live state came from one
+  run citing two different passages of one page (none had the same
+  excerpt), and some cite a page once as supporting and once as
+  contradicting. `research.vet` kept each citation as its own row, so the
+  handoff listed the page twice and the report numbered it twice on one
+  finding.
+- **Workaround:** `research.vet` joins a page cited twice the same way into
+  one row, its passages within `excerpt_chars`; supports and contradicts
+  stay apart. The report and the handoff collapse the rows already stored
+  the same way; the rows themselves are left as recorded.
+
+## 2026-12-08 — CC — while: the same fix (gBASIC; doc gap)
+- **Type:** doc gap
+- **Severity:** low
+- **What:** `gbasic --doc contains` documents `contains(array, value)` only,
+  but `contains("abc def", "c d")` answers true: it is also a substring
+  test on text. Probed before relying on it.

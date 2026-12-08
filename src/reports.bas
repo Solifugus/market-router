@@ -77,7 +77,10 @@ library reports
                     sources = append(sources, { n: count(urls), url: e.url, title: e.title, publisher: string(default(e.publisher, "")), retrieved: reports._day(e.retrieved_at) })
                     at = count(urls) - 1
                 end if
-                refs = append(refs, (at + 1) if e.relation = "supports" else -(at + 1))
+                ref = (at + 1) if e.relation = "supports" else -(at + 1)
+                if not contains(refs, ref) then
+                    refs = append(refs, ref)
+                end if
             end for
             category = f.category
             if f.stage_no = 1 and category = "limitation" then

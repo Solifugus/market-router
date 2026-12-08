@@ -44,6 +44,17 @@ off.web_sources = false
 w = research.vet(cites, off, 1700000000)
 print "web sources off: kept " + string(count(w.kept)) + " (tiers " + json_encode(map_tiers(w.kept)) + "), refused " + string(count(w.refused))
 
+' One page cited for two passages is one row; cited both ways it is two.
+twice = [{ url: "https://vendor.example.com/pricing", title: "Pricing", excerpt: "From $20 a month." },
+         { url: "https://vendor.example.com/pricing", title: "Pricing", excerpt: "Teams pay $90." },
+         { url: "https://vendor.example.com/pricing", title: "Pricing", excerpt: "From $20 a month." },
+         { url: "https://vendor.example.com/pricing", title: "Pricing", excerpt: "No free tier.", relation: "contradicts" },
+         { url: "https://github.com/x/y/issues/2", title: "Slow", excerpt: long },
+         { url: "https://github.com/x/y/issues/2", title: "Slow", excerpt: "Second passage." }]
+for each k in research.vet(twice, cfg, 1700000000).kept
+    print "same page: " + k.relation + " " + k.url + " | " + (k.excerpt if len(k.excerpt) < 80 else string(len(k.excerpt)) + " chars")
+end for
+
 ' Enforcement in a run: stages 1-3 on the ordinary mock, then a Stage 4
 ' answer whose only fact cites LinkedIn alone.
 admin = ops.system_caller("test")

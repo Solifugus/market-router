@@ -57,9 +57,19 @@ library handoff
         f = store.one(db, "select f.id, f.kind, f.status, f.title, f.body, f.confidence, f.stage_run_id from finding f where f.id = $1", [finding_id])
         o = store.one(db, "select name, opp_type, organization, domain_key, likely_action, timing, effort, cost_estimate, contact_roles, channel_finding_id from opportunity where finding_id = $1", [finding_id])
         approval = store.one(db, "select action, decided_by, decided_at, reason from decision where subject_kind = 'finding' and subject_id = $1 and action in ('approve', 'approve_public') order by id desc limit 1", [finding_id])
+        ' A page cited twice the same way (rows stored before research.vet
+        ' joined them) is one entry, its passages joined.
         evidence = []
+        seen = []
         for each e in store.query(db, "select url, title, publisher, excerpt, relation, retrieved_at, tier from evidence where finding_id = $1 and source_type = 'web' order by id", [finding_id])
-            evidence = append(evidence, { url: e.url, title: e.title, publisher: string(default(e.publisher, "")), relation: e.relation, retrieved: handoff._day(e.retrieved_at), excerpt: string(default(e.excerpt, "")) })
+            excerpt = string(default(e.excerpt, ""))
+            i = find(seen, e.relation + " " + e.url)
+            if is_nothing(i) then
+                seen = append(seen, e.relation + " " + e.url)
+                evidence = append(evidence, { url: e.url, title: e.title, publisher: string(default(e.publisher, "")), relation: e.relation, retrieved: handoff._day(e.retrieved_at), excerpt: excerpt })
+            else if excerpt != "" and not contains(evidence[i].excerpt, excerpt) then
+                evidence[i].excerpt = excerpt if evidence[i].excerpt = "" else evidence[i].excerpt + " … " + excerpt
+            end if
         end for
         why = []
         for each l in store.query(db, "select g.kind, g.category, g.title from finding_link k inner join finding g on g.id = k.to_id where k.from_id = $1 and k.relation = 'depends_on' order by g.id", [finding_id])

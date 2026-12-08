@@ -9,6 +9,9 @@ refused: tier 3 'https://vendor.example.com/about' the citation has no title
 refused: tier 3 'https://vendor.example.com/a' relation is supports or contradicts
 refused: tier 0 'ftp://files.example.com/x' not an http(s) URL with a host name
 web sources off: kept 2 (tiers [1,2]), refused 7
+same page: supports https://vendor.example.com/pricing | From $20 a month. … Teams pay $90.
+same page: contradicts https://vendor.example.com/pricing | No free tier.
+same page: supports https://github.com/x/y/issues/2 | 495 chars
 stage 4: failed after 2 attempts
   error: the answer does not fit the contract: facts left with no citation the source policy allows: sig-only-linkedin; refused: https://www.linkedin.com/jobs/view/1 (its terms forbid automated access; hiQ lost on breach of contract)
   the retry was told why: true
