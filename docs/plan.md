@@ -337,7 +337,12 @@ skeleton-first: a thin running whole before any part is thick.
   rejections among `rejected`), and Stage 9's contract uses it. Report
   `state/reports/transward-5.md` with the Commercialization section: 196
   approved, 3 provisional, 2 rejected, 55 unresolved, 39 sources. No new
-  handoff: nothing new was approved.
+  handoff: nothing new was approved. Stage 9 rerun again with its
+  decisions given ($0.59): three new opportunities and no duplicates (the
+  IBM Community AIX forum, a SunSecCon talk at SCaLE 24x with a 15 Dec 2026
+  deadline, a Chocolatey listing), all approved. Report
+  `state/reports/transward-6.md` (199 approved, 52 unresolved, 41 sources);
+  handoff `state/exports/transward-2.json`, 3 tasks.
 
 ## What blocks on you, not on code
 
