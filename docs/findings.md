@@ -446,3 +446,21 @@ that repository's own process.
   MARKET_ROUTER_SETTINGS=/nonexistent MARKET_ROUTER_PROVIDER=mock gbasic
   tests/X_test.bas`. A test that refuses to run against a state directory
   holding a service token would make this mistake impossible; not built.
+
+## 2026-12-08 — CC — while: rerunning Stage 9 on Transward after Stage 8 (M12; dedupe)
+- **Type:** surprise
+- **Severity:** low
+- **What:** The rerun (run 36, $0.80) proposed six opportunities that are all
+  ones the creator had already decided: four were matched (Show HN and the
+  WinSCP forum by domain, linked `duplicates`; the ACU conference and the
+  MCP Registry by key, `supersedes`), two were not. winget came back as
+  "Microsoft – Windows Package Manager" at `learn.microsoft.com/...`, a
+  shared platform host, so its domain key is empty by design and its name
+  key ("microsoft windows package manager") is not the earlier one's
+  ("microsoft"); the error-string guides came back as "Transward (own
+  content)" rather than the OpenSSH project. I first called the first a
+  normaliser bug; it is not. Exact keys miss a reworded name, which is what
+  the optional embedding path is for, and it is off here.
+- **Workaround:** a person merges them. Worth considering: a rerun of Stage
+  9 tells the model which opportunities are already decided, so it looks
+  for new ones instead of re-finding the old.
