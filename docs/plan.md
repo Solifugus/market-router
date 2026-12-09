@@ -328,8 +328,16 @@ skeleton-first: a thin running whole before any part is thick.
   brief's bands as stated; design-partner pilots converting at a founding
   price; perpetual plus maintenance), nine unit-economics assumptions with
   Files.com, escrow, pen-test and conversion-rate sources, a limited free
-  tier, six open questions; recommendation: pilot first. Still to do: the
-  creator's decisions on it, and Stage 9 rerun on it.
+  tier, six open questions; recommendation: pilot first. The creator
+  decided it: 12 approved (the free tier with diagnostics opt-in and
+  community-only support), the perpetual plan rejected, the pilot
+  conversion rate marked uncertain. Stage 9 rerun on it ($0.80) re-found
+  six opportunities already decided, all merged: a stage was never shown
+  its own decisions. Now a run is given them (`decided`, and its own
+  rejections among `rejected`), and Stage 9's contract uses it. Report
+  `state/reports/transward-5.md` with the Commercialization section: 196
+  approved, 3 provisional, 2 rejected, 55 unresolved, 39 sources. No new
+  handoff: nothing new was approved.
 
 ## What blocks on you, not on code
 

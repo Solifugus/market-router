@@ -668,7 +668,14 @@ library findings
             items = findings._add(items, t, "free_tier", "Free tier: " + replace(t.verdict, "_", " "),
                 [t.statement, "Discoverability: " + t.discoverability, "Referral potential: " + t.referral_potential, "Upgrade triggers: " + t.upgrade_triggers, "Support cost: " + t.support_cost, "Infrastructure cost: " + t.infrastructure_cost, "Satisfies the entire need: " + t.satisfies_entire_need], [], nothing)
             rec = output.recommendation
-            items = findings._add(items, rec, "commercial_recommendation", "Commercial plan: " + replace(rec.choice, "_", " ") + " " + rec.plan, [rec.statement, "Plan: " + rec.plan], [], nothing)
+            named = rec.plan
+            for each p in output.plans
+                if p.key = rec.plan then
+                    named = p.name
+                end if
+            end for
+            choice = { adopt: "Adopt", pilot_first: "Pilot first", delay: "Delay" }[rec.choice]
+            items = findings._add(items, rec, "commercial_recommendation", choice + ": " + named, [rec.statement, "Plan: " + rec.plan], [], nothing)
         else if stage_no = 9 then
             for each o in output.opportunities
                 via = string(o.channel)
