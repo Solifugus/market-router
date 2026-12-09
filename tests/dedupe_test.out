@@ -52,3 +52,8 @@ stage 9 done
 embed_model: '' -> skipped: no embedding model is configured
 nearest to Acme's vector: [{"finding_id":51,"d":0},{"finding_id":54,"d":1}]
 the inner query uses the index: true
+-- what a rerun of stage 9 is told
+approve: ok
+a rerun of stage 9 is told it decided: #51 [Approved Internally · opportunity] Acme Data Consulting (direct buyer)
+and that it rejected: #53 [stage 9 · opportunity] Data Saturday (regional) (conference) -- rejected: conference talks are a later step
+its own findings are not citable: true

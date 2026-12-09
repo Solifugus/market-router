@@ -123,3 +123,12 @@ print "nearest to Acme's vector: " + json_encode(near)
 plan = store.query(db, "explain select finding_id from opportunity_embedding order by e <=> $1 limit 2", [unit(0)])[0].plan
 print "the inner query uses the index: " + string(contains(lower(string(plan)), "hnsw"))
 store.close(db)
+
+print "-- what a rerun of stage 9 is told"
+print "approve: " + ops.call(rex, "finding.decide", { finding_id: acme, action: "approve" }).outcome
+db = store.connect(cfg)
+given = findings.upstream(db, 1, 9)
+store.close(db)
+print "a rerun of stage 9 is told it decided: " + given.decided
+print "and that it rejected: " + split(given.rejected, chr(10))[count(split(given.rejected, chr(10))) - 1]
+print "its own findings are not citable: " + string(not contains(given.ids, acme))

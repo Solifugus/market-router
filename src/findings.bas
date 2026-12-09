@@ -497,7 +497,9 @@ library findings
 
     ' The findings a stage rests on: the live findings of every stage
     ' upstream of it over stage_dependency, one line each, and the rejected
-    ' ones with their reasons. Answers { text, rejected, ids, keys } where
+    ' ones with their reasons; the stage's own findings a person rejected
+    ' join `rejected`, and those approved or postponed are `decided`, so a
+    ' rerun looks past them. Answers { text, rejected, decided, ids, keys } where
     ' `keys` maps a finding's key to its id (the mock's fixtures use it).
     function upstream(db, product_id, stage_no)
         above = []
@@ -515,8 +517,17 @@ library findings
         rejected = []
         ids = []
         known = {}
+        decided = []
         for each f in store.query(db, "select f.id, f.stage_no, s.name as stage_name, f.kind, f.status, f.status_reason, f.category, f.key, f.title, f.body from finding f inner join stage s on s.no = f.stage_no where f.product_id = $1 order by f.stage_no, f.category, f.id", [product_id])
-            if contains(above, f.stage_no) then
+            if f.stage_no = stage_no and f.category != "open_question" then
+                ' The stage's own earlier findings a person decided: shown so a
+                ' rerun looks for new ones, never citable (no finding: id).
+                if f.status = "Rejected" then
+                    rejected = append(rejected, "#" + string(f.id) + " [stage " + string(f.stage_no) + " · " + f.category + "] " + f.title + " -- rejected: " + string(default(f.status_reason, "")))
+                else if contains(["Approved Internally", "Approved for Public Use", "Postponed"], f.status) then
+                    decided = append(decided, "#" + string(f.id) + " [" + f.status + " · " + f.category + "] " + f.title)
+                end if
+            else if contains(above, f.stage_no) then
                 line = "finding:" + string(f.id) + " (key " + f.key + ") [stage " + string(f.stage_no) + " " + f.stage_name + " · " + f.kind + " · " + f.status + " · " + f.category + "] " + replace(f.body, chr(10), " ")
                 if f.status = "Rejected" then
                     rejected = append(rejected, line + " -- rejected: " + string(default(f.status_reason, "")))
@@ -527,7 +538,8 @@ library findings
                 end if
             end if
         end for
-        return { text: join(lines, chr(10)) if count(lines) > 0 else "(none)", rejected: join(rejected, chr(10)) if count(rejected) > 0 else "(none)", ids: ids, keys: known }
+        return { text: join(lines, chr(10)) if count(lines) > 0 else "(none)", rejected: join(rejected, chr(10)) if count(rejected) > 0 else "(none)",
+                 decided: join(decided, chr(10)) if count(decided) > 0 else "(none)", ids: ids, keys: known }
     end function
 
     ' ---- shaping stage output ---------------------------------------------------
