@@ -3,12 +3,14 @@
 ' audit: one row per attempt at a change, naming the actor, the surface it
 ' came through and the client; none for a read; never a secret.
 load config from "../src/config.bas"
+load sandbox from "../src/sandbox.bas"
 load bootstrap from "../src/bootstrap.bas"
 load store from "../src/store.bas"
 load ops from "../src/ops.bas"
 load mcpserver from "../src/mcpserver.bas"
 
 cfg = config.build()
+x = sandbox.require(cfg, "tests/audit_test.bas")
 b = bootstrap.prepare(cfg)
 admin = ops.system_caller("cli")
 analyst = { kind: "person", name: "ana", actor: "ana", role: "analyst", via: "gui", client: "workbench" }

@@ -4,6 +4,7 @@
 ' tier, missing a URL or a title -- and a fact whose only citations are
 ' refused fails the run, with the reason, after its corrective retry.
 load config from "../src/config.bas"
+load sandbox from "../src/sandbox.bas"
 load bootstrap from "../src/bootstrap.bas"
 load store from "../src/store.bas"
 load ops from "../src/ops.bas"
@@ -19,6 +20,7 @@ function map_tiers(kept)
 end function
 
 cfg = config.build()
+x = sandbox.require(cfg, "tests/research_test.bas")
 b = bootstrap.prepare(cfg)
 print "backends: " + research.backends()[0].name + " with " + join(research.claude_web().tools, ", ")
 

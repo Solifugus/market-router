@@ -5,12 +5,14 @@
 ' is not retried, the run timeout, cancelling a live child, recovering a job
 ' after a restart, idempotency, and one budget shared by every attempt.
 load config from "../src/config.bas"
+load sandbox from "../src/sandbox.bas"
 load bootstrap from "../src/bootstrap.bas"
 load store from "../src/store.bas"
 load ops from "../src/ops.bas"
 load runs from "../src/runs.bas"
 
 cfg = config.build()
+x = sandbox.require(cfg, "tests/runs_test.bas")
 b = bootstrap.prepare(cfg)
 cfg.claude_command = "gbasic tests/fixtures/fake_claude.bas"
 cfg.retry_backoff = 0

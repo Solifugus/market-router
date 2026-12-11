@@ -17,6 +17,7 @@
 load mcp
 load config from "config.bas"
 load bootstrap from "bootstrap.bas"
+load sandbox from "sandbox.bas"
 load workbench from "workbench.bas"
 
 window wb( title: "Market Router", width: 1100, height: 720 )
@@ -631,6 +632,7 @@ end function
 
 ' Drive the window as a person would, by keyboard, and print what it shows.
 function self_test(cfg)
+    x = sandbox.require(cfg, "gui.bas --self-test")
     here = directory_name(program_file())
     b = bootstrap.prepare(cfg)
     svc = spawn_service(here, cfg.state_dir)

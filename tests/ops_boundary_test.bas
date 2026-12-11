@@ -5,11 +5,13 @@
 ' ops.call and through MCP. Driven by the catalog, so a new operation is
 ' covered by being declared.
 load config from "../src/config.bas"
+load sandbox from "../src/sandbox.bas"
 load bootstrap from "../src/bootstrap.bas"
 load ops from "../src/ops.bas"
 load mcpserver from "../src/mcpserver.bas"
 
 cfg = config.build()
+x = sandbox.require(cfg, "tests/ops_boundary_test.bas")
 b = bootstrap.prepare(cfg)
 roles = ["viewer", "analyst", "reviewer", "administrator"]
 

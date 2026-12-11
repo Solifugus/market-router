@@ -3,12 +3,14 @@
 ' The walking skeleton: brief -> product -> stage run (mock) -> pump ->
 ' findings -> review surface, all through ops.call.
 load config from "../src/config.bas"
+load sandbox from "../src/sandbox.bas"
 load bootstrap from "../src/bootstrap.bas"
 load store from "../src/store.bas"
 load ops from "../src/ops.bas"
 load runs from "../src/runs.bas"
 
 cfg = config.build()
+x = sandbox.require(cfg, "tests/skeleton_test.bas")
 b = bootstrap.prepare(cfg)
 admin = ops.system_caller("test")
 brief{file} = "tests/fixtures/brief_dbman.md"

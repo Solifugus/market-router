@@ -3,10 +3,12 @@
 ' product versions: revise makes a draft, approve promotes it and supersedes
 ' the one before, and each approval is an event a client can poll for.
 load config from "../src/config.bas"
+load sandbox from "../src/sandbox.bas"
 load bootstrap from "../src/bootstrap.bas"
 load ops from "../src/ops.bas"
 
 cfg = config.build()
+x = sandbox.require(cfg, "tests/versions_test.bas")
 b = bootstrap.prepare(cfg)
 admin = ops.system_caller("test")
 brief = "A desktop environment for engineers working across several databases."

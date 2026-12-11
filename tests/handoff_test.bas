@@ -5,6 +5,7 @@
 ' token or setting is in the package; WorkSplicer's outcomes come back as
 ' outcome rows and, where they say something about the market, evidence.
 load config from "../src/config.bas"
+load sandbox from "../src/sandbox.bas"
 load bootstrap from "../src/bootstrap.bas"
 load store from "../src/store.bas"
 load ops from "../src/ops.bas"
@@ -41,6 +42,7 @@ function event_kinds(events)
 end function
 
 cfg = config.build()
+x = sandbox.require(cfg, "tests/handoff_test.bas")
 b = bootstrap.prepare(cfg)
 admin = ops.system_caller("test")
 rex = { kind: "person", name: "rex", actor: "rex", role: "reviewer", via: "test", client: "" }

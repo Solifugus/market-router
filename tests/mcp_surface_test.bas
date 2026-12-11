@@ -6,6 +6,7 @@
 ' stage; an organization sees only its own; a token can be rotated, by its
 ' holder or an administrator only; oversized requests and inputs are refused.
 load config from "../src/config.bas"
+load sandbox from "../src/sandbox.bas"
 load bootstrap from "../src/bootstrap.bas"
 load store from "../src/store.bas"
 load ops from "../src/ops.bas"
@@ -39,6 +40,7 @@ function map_ops(rows)
 end function
 
 cfg = config.build()
+x = sandbox.require(cfg, "tests/mcp_surface_test.bas")
 b = bootstrap.prepare(cfg)
 admin = ops.system_caller("mcp")
 brief{file} = "tests/fixtures/brief_dbman.md"

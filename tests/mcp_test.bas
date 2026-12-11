@@ -2,11 +2,13 @@
 ' Copyright 2026 Matthew C. Tedder
 ' MCP in-process: JSON-RPC lines through mcpserver.handle_line, no socket.
 load config from "../src/config.bas"
+load sandbox from "../src/sandbox.bas"
 load bootstrap from "../src/bootstrap.bas"
 load ops from "../src/ops.bas"
 load mcpserver from "../src/mcpserver.bas"
 
 cfg = config.build()
+x = sandbox.require(cfg, "tests/mcp_test.bas")
 b = bootstrap.prepare(cfg)
 admin = ops.system_caller("mcp")
 viewer = { kind: "person", name: "v", actor: "v", role: "viewer", via: "mcp", client: "test" }

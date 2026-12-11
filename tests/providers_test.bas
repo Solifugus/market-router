@@ -3,12 +3,14 @@
 ' providers: each request builder and answer reader on canned bytes, and the
 ' model ladder. Nothing here starts a process or opens a connection.
 load config from "../src/config.bas"
+load sandbox from "../src/sandbox.bas"
 load bootstrap from "../src/bootstrap.bas"
 load store from "../src/store.bas"
 load contracts from "../src/contracts.bas"
 load providers from "../src/providers.bas"
 
 cfg = config.build()
+x = sandbox.require(cfg, "tests/providers_test.bas")
 b = bootstrap.prepare(cfg)
 db = store.connect(cfg)
 cv = contracts.active(db, 1)

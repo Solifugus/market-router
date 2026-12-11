@@ -3,12 +3,14 @@
 ' a person's hand: proposing a finding, deciding findings with decision rows,
 ' a rerun that leaves a person's proposal alone, and cancelling runs.
 load config from "../src/config.bas"
+load sandbox from "../src/sandbox.bas"
 load bootstrap from "../src/bootstrap.bas"
 load store from "../src/store.bas"
 load ops from "../src/ops.bas"
 load runs from "../src/runs.bas"
 
 cfg = config.build()
+x = sandbox.require(cfg, "tests/decide_test.bas")
 b = bootstrap.prepare(cfg)
 analyst = { kind: "person", name: "ana", actor: "ana", role: "analyst", via: "test", client: "" }
 reviewer = { kind: "person", name: "rex", actor: "rex", role: "reviewer", via: "test", client: "" }

@@ -5,9 +5,11 @@
 ' wrote -- and the pump completing a mock run on its own timer.
 load mcp
 load config from "../src/config.bas"
+load sandbox from "../src/sandbox.bas"
 load bootstrap from "../src/bootstrap.bas"
 
 cfg = config.build()
+x = sandbox.require(cfg, "tests/loopback_test.bas")
 b = bootstrap.prepare(cfg)
 token = bootstrap.local_token(cfg)
 

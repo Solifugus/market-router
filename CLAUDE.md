@@ -31,6 +31,9 @@ implementation rulings, `docs/findings.md` the friction log.
   `tests/run.sh`: each `tests/*_test.bas` beside its `.out`, byte for byte,
   with its own temporary `MARKET_ROUTER_STATE` and `MARKET_ROUTER_SETTINGS`
   pointed at nothing. Live checks are `make spikes` and `make live-*`.
+  Every test that opens state calls `sandbox.require(cfg, ...)` first, and
+  refuses (status 78) a provider other than mock or a state directory that
+  already holds a database or token; a new test does the same.
 - **Every `.bas` file starts with**
   `' SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-gBASIC-exception`
   and `' Copyright 2026 Matthew C. Tedder`.

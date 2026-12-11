@@ -2,11 +2,13 @@
 ' Copyright 2026 Matthew C. Tedder
 ' ops: the one door -- authorization, input checking, audit.
 load config from "../src/config.bas"
+load sandbox from "../src/sandbox.bas"
 load bootstrap from "../src/bootstrap.bas"
 load store from "../src/store.bas"
 load ops from "../src/ops.bas"
 
 cfg = config.build()
+x = sandbox.require(cfg, "tests/ops_test.bas")
 b = bootstrap.prepare(cfg)
 print "prepared: token " + string(b.token_made) + ", contracts " + string(count(b.contracts))
 

@@ -5,6 +5,7 @@
 ' category, the depends_on links that carry the stale wave, its evidence by
 ' source tier, refused citations, and the typed side tables.
 load config from "../src/config.bas"
+load sandbox from "../src/sandbox.bas"
 load bootstrap from "../src/bootstrap.bas"
 load store from "../src/store.bas"
 load ops from "../src/ops.bas"
@@ -12,6 +13,7 @@ load runs from "../src/runs.bas"
 load findings from "../src/findings.bas"
 
 cfg = config.build()
+x = sandbox.require(cfg, "tests/pipeline_test.bas")
 b = bootstrap.prepare(cfg)
 admin = ops.system_caller("test")
 brief{file} = "tests/fixtures/brief_dbman.md"

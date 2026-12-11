@@ -3,6 +3,7 @@
 ' jsonschema: the subset the contracts use, one keyword at a time, and the
 ' Stage 1 contract's own schema against the mock answer and broken copies.
 load config from "../src/config.bas"
+load sandbox from "../src/sandbox.bas"
 load bootstrap from "../src/bootstrap.bas"
 load store from "../src/store.bas"
 load contracts from "../src/contracts.bas"
@@ -41,6 +42,7 @@ show("unknown keyword ignored", { type: "string", pattern: "^x" }, "abc")
 
 ' The Stage 1 contract against its fixture, and against broken copies.
 cfg = config.build()
+x = sandbox.require(cfg, "tests/jsonschema_test.bas")
 b = bootstrap.prepare(cfg)
 db = store.connect(cfg)
 cv = contracts.active(db, 1)

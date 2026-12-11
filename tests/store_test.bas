@@ -2,10 +2,12 @@
 ' Copyright 2026 Matthew C. Tedder
 ' store: connect, migrate, convert at the boundary, read a refusal by code.
 load config from "../src/config.bas"
+load sandbox from "../src/sandbox.bas"
 load store from "../src/store.bas"
 load stages from "../src/stages.bas"
 
 cfg = config.build()
+x = sandbox.require(cfg, "tests/store_test.bas")
 db = store.connect(cfg)
 m = store.migrate(db)
 print "migrated " + string(m.start_version) + " -> " + string(m.end_version) + ", applied " + string(m.applied)

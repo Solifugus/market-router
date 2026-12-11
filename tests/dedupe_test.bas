@@ -6,6 +6,7 @@
 ' something it rests on changes, and then says what; near duplicates by
 ' embedding are skipped while no embedding model is configured.
 load config from "../src/config.bas"
+load sandbox from "../src/sandbox.bas"
 load bootstrap from "../src/bootstrap.bas"
 load store from "../src/store.bas"
 load ops from "../src/ops.bas"
@@ -50,6 +51,7 @@ for each d in ["acme-data.example.com", "https://www.Acme-Data.example.com/about
 end for
 
 cfg = config.build()
+x = sandbox.require(cfg, "tests/dedupe_test.bas")
 b = bootstrap.prepare(cfg)
 admin = ops.system_caller("test")
 rex = { kind: "person", name: "rex", actor: "rex", role: "reviewer", via: "test", client: "" }

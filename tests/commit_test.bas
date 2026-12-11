@@ -6,6 +6,7 @@
 ' beside it, linked supersedes), a rerun does not pile up copies, and an
 ' output that breaks halfway leaves nothing behind.
 load config from "../src/config.bas"
+load sandbox from "../src/sandbox.bas"
 load bootstrap from "../src/bootstrap.bas"
 load store from "../src/store.bas"
 load ops from "../src/ops.bas"
@@ -13,6 +14,7 @@ load runs from "../src/runs.bas"
 load findings from "../src/findings.bas"
 
 cfg = config.build()
+x = sandbox.require(cfg, "tests/commit_test.bas")
 b = bootstrap.prepare(cfg)
 admin = ops.system_caller("test")
 rex = { kind: "person", name: "rex", actor: "rex", role: "reviewer", via: "test", client: "" }

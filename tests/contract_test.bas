@@ -4,10 +4,12 @@
 ' edited, activation archives the former active version, and a run made
 ' afterwards records the new version.
 load config from "../src/config.bas"
+load sandbox from "../src/sandbox.bas"
 load bootstrap from "../src/bootstrap.bas"
 load ops from "../src/ops.bas"
 
 cfg = config.build()
+x = sandbox.require(cfg, "tests/contract_test.bas")
 b = bootstrap.prepare(cfg)
 admin = ops.system_caller("test")
 

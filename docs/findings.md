@@ -464,3 +464,13 @@ that repository's own process.
 - **Workaround:** a person merges them. Worth considering: a rerun of Stage
   9 tells the model which opportunities are already decided, so it looks
   for new ones instead of re-finding the old.
+
+## 2026-12-11 — CC — follow-up: tests against the live state (M12; tests)
+- **Type:** stumble (closed)
+- **Severity:** low
+- **What:** The guard the 2026-12-08 entry called "not built" is built:
+  `src/sandbox.bas`. Every test that opens state, and `gui.bas
+  --self-test`, calls `sandbox.require(cfg, who)` before anything else and
+  exits 78 unless the provider is mock and the state directory holds no
+  database and no token. Checked by hand against the live state: three
+  refusals, nothing opened.

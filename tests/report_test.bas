@@ -6,6 +6,7 @@
 ' report made through the catalog is dated, kept, and never rewritten by a
 ' later one.
 load config from "../src/config.bas"
+load sandbox from "../src/sandbox.bas"
 load bootstrap from "../src/bootstrap.bas"
 load store from "../src/store.bas"
 load ops from "../src/ops.bas"
@@ -13,6 +14,7 @@ load runs from "../src/runs.bas"
 load reports from "../src/reports.bas"
 
 cfg = config.build()
+x = sandbox.require(cfg, "tests/report_test.bas")
 b = bootstrap.prepare(cfg)
 
 print "-- from the fixture snapshot"
