@@ -399,12 +399,14 @@ skeleton-first: a thin running whole before any part is thick.
 - 2026-12-12. 27 tests. No live run: Transward's stages are decided, and a
   rerun would only pile proposals beside the decisions. Transward has no
   strategy set; setting it is the creator's call.
+- Stages 2-8 take `decided` too (Stage 9 did; 11 and 12 were built with
+  it), so a rerun of a decided stage looks past its decisions instead of
+  proposing them again. Stage 1 does not: its reruns re-read a revised brief.
 
 ### M15 — Next increment
 - To choose. Candidates: the workbench used by a person on the desktop (the
   first time), and fixing what that shows; the strategic configuration
-  editable in the workbench and starting a stale wave; the `decided` input
-  for every stage, not Stage 9 alone; the Agent panel on `agent.bas` over
+  editable in the workbench and starting a stale wave; the Agent panel on `agent.bas` over
   our own catalog; the gCorp publication package.
 
 ## What blocks on you, not on code

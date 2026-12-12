@@ -32,3 +32,5 @@ stage 12: done -- 1 assumption change, 1 comparison, 1 next action
 research on ollama: stage 4's contract uses WebSearch, WebFetch, which only claude-code provides; ollama cannot run it
 judgment on anthropic, unfunded: ok
   then: failed: anthropic is configured but unfunded: set ANTHROPIC_API_KEY in the service's environment
+-- a rerun is told what its stage decided
+stage 2 rerun lists #17 as decided: true; no placeholder left true

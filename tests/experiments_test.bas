@@ -108,3 +108,15 @@ G = runs.tick(db, { children: {}, http: {}, buf: {} }, cfg)
 r = store.one(db, "select status, error from stage_run where stage_no = 6 order by id desc limit 1")
 print "  then: " + r.status + ": " + r.error
 store.close(db)
+
+print "-- a rerun is told what its stage decided"
+db = store.connect(cfg)
+f2 = store.one(db, "select id from finding where stage_no = 2 and category != 'open_question' and status = 'Proposed' order by id limit 1")
+store.close(db)
+x = ops.call(rex, "finding.decide", { finding_id: f2.id, action: "approve" })
+s = run_stage(cfg, admin, 2)
+db = store.connect(cfg)
+m = store.one(db, "select request_json from model_run order by id desc limit 1")
+u = decode(m.request_json).user
+print "stage 2 rerun lists #" + string(f2.id) + " as decided: " + string(contains(u, "#" + string(f2.id) + " [Approved Internally")) + "; no placeholder left " + string(not contains(u, "{{"))
+store.close(db)

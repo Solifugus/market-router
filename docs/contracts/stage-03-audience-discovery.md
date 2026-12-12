@@ -22,6 +22,9 @@ Discover plausible audiences without assuming the creator knows them: businesses
   Approved ones are a person's decision; Proposed ones are not yet.
 - `rejected`: findings a person rejected, with the reason. Do not propose
   them again unless the reason no longer holds, and then say why.
+- `decided`: this stage's own earlier findings a person approved or
+  postponed, one per line as `#<id> [status · category] title`. They are
+  settled: do not propose them again, under any name.
 - `today`: the date of the run.
 
 ## Allowed tools and sources
@@ -65,6 +68,10 @@ Findings from earlier stages:
 Rejected findings (do not resurface without cause):
 
 {{rejected}}
+
+Already decided in this stage (settled; do not propose again under any name, and do not cite these):
+
+{{decided}}
 
 Today is {{today}}.
 
