@@ -311,7 +311,7 @@ skeleton-first: a thin running whole before any part is thick.
   seller. Not done as written: the decisions were not made in the workbench
   window, which has still been driven only offscreen.
 
-### M12 — Stage 8, the commercialization plan
+### M12 — Stages 8, 11 and 12 — DONE
 - Chosen 2026-12-08 from Stage 8, Stages 11–12, the gCorp publication
   package, the Agent panel and the API adapters: Transward's run left pricing
   against Files.com and Diplomat as its sharpest open matter, and Stage 8 is
@@ -343,6 +343,35 @@ skeleton-first: a thin running whole before any part is thick.
   deadline, a Chocolatey listing), all approved. Report
   `state/reports/transward-6.md` (199 approved, 52 unresolved, 41 sources);
   handoff `state/exports/transward-2.json`, 3 tasks.
+- Tests refuse to run outside a sandbox (`src/sandbox.bas`, status 78).
+- Stage 11 (`stage-11-experiments-and-activation.md`, judgment): bounded
+  experiments with design §4.11's ten fields and `tests`, the findings each
+  would confirm or refute (table `experiment`, `experiment_test`; schema 8).
+  A person approves one and records its result with `experiment.conclude`
+  (review): supported or refuted becomes `experiment` evidence on every
+  finding it tested, and `experiment.completed` is emitted.
+  `experiment.list` reads them. Stage 12 (`stage-12-monitoring-and-learning.md`,
+  judgment, on demand) is given `signals` (`findings.signals`: WorkSplicer
+  outcomes, concluded experiments, stale stages, web sources older than 90
+  days) and proposes `assumption_change` (linked `contradicts` or `supports`
+  to the finding it challenges), `comparison` (prediction against actual,
+  linked the same way) and `next_action`. The report gains Experiments and
+  Monitoring sections. `experiments_test` covers the loop on the mock.
+- **Done.** 2026-12-12. Live on Transward: Stage 11 ($0.48, 67 s) proposed
+  eight experiments, every field filled and every `tests` link to a real
+  finding; Stage 12 ($0.39, 7 s) with no signals proposed no change and one
+  `wait` action, as its contract asks. M12 total live spend $2.94.
+- Seen, not built: open questions repeat across stages (the endpoint
+  definition and the pre-incorporation legal form were asked by Stages 8
+  and 11), so a stage should be told the open questions already asked; and
+  Stage 12 with `(none)` signals could skip the model (a $0.39 floor for a
+  fixed answer). `experiment.conclude` has no workbench action yet.
+
+### M13 — Next increment
+- To choose. Candidates: the workbench used by a person on the desktop (the
+  first time), and fixing what that shows; open questions shared across
+  stages; Stage 12 without a model when nothing happened; the Agent panel;
+  the gCorp publication package; the API adapters.
 
 ## What blocks on you, not on code
 
