@@ -382,10 +382,30 @@ skeleton-first: a thin running whole before any part is thick.
 - 2026-12-12. Contracts 2-12 activated in the live state at their new
   versions.
 
-### M14 — Next increment
+### M14 — The MVP's two missing items — DONE
+- Checked design §16.2 against the build: two items were missing.
+- Item 5, the Anthropic and OpenAI API adapters, "configured but unfunded":
+  `anthropic` and `openai` providers over `llm` and `http`, refused before
+  any request without a key, a model or a price (`price_<name>`), priced
+  conservatively; a contract with tools refused on any provider but
+  claude-code; `max_output_tokens` for every HTTP provider (Ollama had
+  llm's 1024). Tests unset the keys.
+- Item 2, visible organization and product goals and constraints (design
+  §9): `strategy_version`, `strategy.get`, `strategy.set_defaults`
+  (administer), `strategy.set_goals` (review); every contract takes
+  `{{strategy}}`, every run records `strategy_ref`, the report and the
+  workbench's Product tab show it. Schema 9; contracts re-activated live
+  (Stage 1 as v4 by id: the stray v3 draft of 2026-12-08 is still there).
+- 2026-12-12. 27 tests. No live run: Transward's stages are decided, and a
+  rerun would only pile proposals beside the decisions. Transward has no
+  strategy set; setting it is the creator's call.
+
+### M15 — Next increment
 - To choose. Candidates: the workbench used by a person on the desktop (the
-  first time), and fixing what that shows; the Agent panel on `agent.bas`
-  over our own catalog; the gCorp publication package; the API adapters.
+  first time), and fixing what that shows; the strategic configuration
+  editable in the workbench and starting a stale wave; the `decided` input
+  for every stage, not Stage 9 alone; the Agent panel on `agent.bas` over
+  our own catalog; the gCorp publication package.
 
 ## What blocks on you, not on code
 
