@@ -188,6 +188,9 @@ library findings
             end for
         end for
         findings.retire_unreproduced(db, run)
+        if held > 0 then
+            summary = summary + "; " + string(held) + " held back as already known"
+        end if
         t = store.now_epoch()
         for each r in default(refused, [])
             store.exec(db, "insert into citation_refused (stage_run_id, finding_key, url, host, tier, reason, at) values ($1, $2, $3, $4, $5, $6, $7)", [run.id, r.key, r.url, r.host, r.tier, r.reason, t])
@@ -216,6 +219,19 @@ library findings
     ' { item, skip, reason, matched, link, resurfaced }.
     function _resolve(db, run, item)
         out = { item: item, skip: false, reason: "", matched: 0, link: nothing, resurfaced: "" }
+        ' An open question another stage already asked, word for word once
+        ' case and punctuation are set aside, is not asked twice.
+        if item.category = "open_question" then
+            q = findings.question_key(item.body)
+            for each o in store.query(db, "select id, stage_no, body from finding where product_id = $1 and category = 'open_question' and stage_no != $2 and status != 'Withdrawn' order by id", [run.product_id, run.stage_no])
+                if findings.question_key(o.body) = q then
+                    out.skip = true
+                    out.matched = o.id
+                    out.reason = "already asked by stage " + string(o.stage_no) + " as finding:" + string(o.id)
+                    return out
+                end if
+            end for
+        end if
         merged = store.one(db, "select id, status_reason from finding where product_id = $1 and stage_no = $2 and key = $3 and status = 'Withdrawn' and status_reason like 'merged into %' order by id desc limit 1", [run.product_id, run.stage_no, item.key])
         if not is_nothing(merged) then
             out.skip = true
@@ -259,6 +275,14 @@ library findings
             end if
         end if
         return out
+    end function
+
+    ' An open question's comparable form: its first line, lower case, words
+    ' only.
+    function question_key(body)
+        q = lower(split(string(body), chr(10))[0])
+        q = replace(q, regex("[^a-z0-9]+"), " ")
+        return trim(q)
     end function
 
     ' The opportunity already known as this organization: same domain when

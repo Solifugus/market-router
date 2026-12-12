@@ -31,6 +31,12 @@
       "question": "Can trial starts be counted without phoning home?",
       "why_it_matters": "The experiment needs a count.",
       "priority": "important"
+    },
+    {
+      "key": "q-renewals-again",
+      "question": "Would DBAs renew -- for updates alone?",
+      "why_it_matters": "Asked by Stage 8 already.",
+      "priority": "minor"
     }
   ]
 }

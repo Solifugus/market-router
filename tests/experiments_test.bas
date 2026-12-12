@@ -56,6 +56,11 @@ store.close(db)
 
 print "-- Stage 11"
 print run_stage(cfg, admin, 11)
+db = store.connect(cfg)
+for each h in store.query(db, "select finding_key, reason from finding_suppressed order by id")
+    print "  held back " + h.finding_key + ": " + h.reason
+end for
+store.close(db)
 xs = ops.call(ana, "experiment.list", { product_id: 1 }).data.experiments
 e = xs[0]
 print "experiment #" + string(e.finding_id) + " " + e.status + " (" + e.finding_status + "): " + e.hypothesis

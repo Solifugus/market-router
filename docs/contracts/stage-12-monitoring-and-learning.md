@@ -52,6 +52,8 @@ Rules:
   hyphenated, and unique within each list.
 - Where the inputs are silent on something this stage needs, write an open
   question instead of a guess.
+- An open question already among the findings above is not asked again,
+  in any wording; where it matters here, rest an item on it with `based_on`.
 
 The creator's brief:
 

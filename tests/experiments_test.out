@@ -2,7 +2,8 @@ signals before anything happens: (none)
 stage 12: done -- 1 next action
   asked no model: none, cost 0
 -- Stage 11
-stage 11: done -- 1 experiment, 1 open question
+stage 11: done -- 1 experiment, 2 open question; 1 held back as already known
+  held back q-renewals-again: already asked by stage 8 as finding:56
 experiment #62 Planned (Proposed): At least one in twenty DBAs who start a trial buys a seat.
   tests [51,53] = ue-trial-conversion 53, plan-desktop-seat 51
   success: Two or more paid seats from 40 trials. | ceiling: $0 cash; ten hours | sample: 40 trial starts | responsible: Product owner
