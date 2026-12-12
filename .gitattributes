@@ -1,0 +1,19 @@
+# Written in gBASIC (github.com/Solifugus/gbasic). Linguist has no gBASIC
+# language and its .bas heuristic mislabels these as FreeBASIC, so opt out
+# of language statistics rather than publish a wrong label.
+#
+# The rule that does it, from Linguist's heuristics.yml, is a positive match on
+# gBASIC's most ordinary line rather than a fallback:
+#
+#     - language: FreeBASIC
+#       and:
+#       - pattern: '(?i)^[ \t]*return '
+#       - negative_pattern: '(?i)[ \t]*gosub '
+#
+# gBASIC cannot be named instead: docs/overrides.md says a language "not yet
+# mentioned in languages.yml will not be included in the language statistics,
+# even if you specify something like `*.mycola linguist-language=MyCoolLang
+# linguist-detectable`". `.gbas`, gBASIC's extension since 2026-12-12, is
+# claimed by no language there and so needs no override at all.
+*.bas    linguist-detectable=false
+*.gb     linguist-detectable=false
