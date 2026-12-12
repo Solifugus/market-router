@@ -8,7 +8,7 @@
 library migrations
 
     function version()
-        return 7
+        return 8
     end function
 
     function steps()
@@ -22,7 +22,10 @@ library migrations
             { version: 7, name: "handoff", statements: [
                 "create table handoff (id integer serial primary key, organization_id integer not null, product_id integer not null references product(id), n integer not null, path text not null, hash text not null, tasks integer not null, exported_by text not null, exported_at integer not null, unique (product_id, n))",
                 "create table handoff_item (handoff_id integer not null references handoff(id), finding_id integer not null unique references finding(id), primary key (handoff_id, finding_id))",
-                "create table opportunity_outcome (id integer serial primary key, finding_id integer not null references finding(id), outcome text not null, summary text not null, occurred_on text not null, reported_by text not null, at integer not null)"] }
+                "create table opportunity_outcome (id integer serial primary key, finding_id integer not null references finding(id), outcome text not null, summary text not null, occurred_on text not null, reported_by text not null, at integer not null)"] },
+            { version: 8, name: "experiments", statements: [
+                "create table experiment (finding_id integer primary key references finding(id), product_id integer not null references product(id), hypothesis text not null, target text not null, intervention text not null, success_measure text not null, failure_measure text not null, duration text not null, cost_ceiling text not null, minimum_sample text not null, stopping_conditions text not null, responsible_role text not null, downstream_decisions text not null, status text not null default 'Planned' check (status in ('Planned','Concluded')), result text check (result in ('supported','refuted','inconclusive')), result_summary text, concluded_on text, concluded_by text)",
+                "create table experiment_test (experiment_id integer not null references experiment(finding_id), finding_id integer not null references finding(id), primary key (experiment_id, finding_id))"] }
         ]
     end function
 

@@ -1,7 +1,7 @@
 no stage: invalid stage_no is 1 through 12 ["stage_no is 1 through 12"]
-no contract yet: unready stage 11 has no active contract to draft from []
-draft: ok {"contract_version_id":10,"version_no":2,"existing":false}
-draft again: ok {"contract_version_id":10,"version_no":2,"existing":true}
+no contract yet: unready stage 10 has no active contract to draft from []
+draft: ok {"contract_version_id":12,"version_no":2,"existing":false}
+draft again: ok {"contract_version_id":12,"version_no":2,"existing":true}
 history: v1:active v2:draft
 edit active: conflict version 1 is active; only a draft is edited (contract.draft makes one) []
 old version line: invalid front matter says version 1; this draft is version 2 ["front matter says version 1; this draft is version 2"]
@@ -10,12 +10,12 @@ no sections: invalid front matter lacks 'key' ["front matter lacks 'key'"]
 update: ok v2 checksum changed=true
 activate active: conflict version 1 is active; only a draft is activated []
 activate missing: not_found no contract version 77 []
-activate: ok {"contract_version_id":10,"version_no":2,"stage_no":1,"archived_id":1}
+activate: ok {"contract_version_id":12,"version_no":2,"stage_no":1,"archived_id":1}
 history: v1:archived v2:active
 edit archived: conflict version 1 is archived; only a draft is edited (contract.draft makes one) []
 edit now active: conflict version 2 is active; only a draft is edited (contract.draft makes one) []
-next draft: ok {"contract_version_id":11,"version_no":3,"existing":false}
+next draft: ok {"contract_version_id":13,"version_no":3,"existing":false}
 history: v1:archived v2:active v3:draft
 reseeded: false; history: v1:archived v2:active v3:draft
-run contract version id 10, stage shows v2
+run contract version id 12, stage shows v2
 event contract.activated {"stage_no":1,"version_no":2,"archived":1}

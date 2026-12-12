@@ -1,0 +1,43 @@
+{
+  "assumption_changes": [
+    {
+      "key": "ac-trial-rate",
+      "statement": "The trial experiment refuted the one-in-twenty conversion assumption.",
+      "kind": "inference",
+      "confidence": 0.6,
+      "based_on": [
+        "{{finding:x-trial-conversion}}"
+      ],
+      "challenges": "{{finding:ue-trial-conversion}}",
+      "direction": "weakened"
+    }
+  ],
+  "comparisons": [
+    {
+      "key": "cmp-practice",
+      "statement": "The practice licence was predicted to sell; the first approach was declined.",
+      "kind": "fact",
+      "confidence": 0.7,
+      "based_on": [
+        "{{finding:opp-acme}}"
+      ],
+      "prediction": "{{finding:plan-practice-licence}}",
+      "actual": "Acme declined: they standardised on another tool.",
+      "verdict": "missed"
+    }
+  ],
+  "next_actions": [
+    {
+      "key": "na-rerun-validation",
+      "statement": "Rerun Market Validation with the experiment's result before choosing a plan.",
+      "kind": "inference",
+      "confidence": 0.6,
+      "based_on": [
+        "{{finding:x-trial-conversion}}"
+      ],
+      "action": "rerun_stage",
+      "stage_no": 4
+    }
+  ],
+  "open_questions": []
+}

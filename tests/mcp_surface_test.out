@@ -1,5 +1,5 @@
 -- tools against the catalog
-published 31 of 31; 14 declare an output; problems: []
+published 33 of 33; 15 declare an output; problems: []
 -- every read answers what it declares
 health_readiness {}: ok, 6 fields
 product_list {}: ok, 1 fields
@@ -11,7 +11,7 @@ run_list {"product_id":1}: ok, 1 fields
 finding_list {"product_id":1}: ok, 1 fields
 finding_get {"finding_id":1}: ok, 19 fields
 contract_get {"stage_no":1}: ok, 3 fields
-contract_get {"stage_no":11}: ok, 2 fields
+contract_get {"stage_no":10}: ok, 2 fields
 event_recent {}: ok, 2 fields
 audit_recent {}: ok, 2 fields
 actor_list {}: ok, 1 fields

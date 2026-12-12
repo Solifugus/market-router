@@ -38,7 +38,7 @@ library reports
 
     ' The sections, each the categories it gathers in order (design §8.3:
     ' executive summary, audience and validation, competition, channels,
-    ' commercialization plan comparison).
+    ' commercialization plan comparison, experiments, change report).
     function sections()
         return [
             { key: "summary", title: "Executive summary", categories: ["summary", "recommendation", "positioning", "priority_segment", "selling_point", "excluded_segment", "limitation", "product_change"] },
@@ -48,6 +48,8 @@ library reports
             { key: "channels", title: "Channels", categories: ["channel"] },
             { key: "commercial", title: "Commercialization", categories: ["commercial_recommendation", "commercial_plan", "free_tier", "unit_assumption"] },
             { key: "opportunities", title: "Opportunities", categories: ["opportunity"] },
+            { key: "experiments", title: "Experiments", categories: ["experiment"] },
+            { key: "monitoring", title: "Monitoring and learning", categories: ["assumption_change", "comparison", "next_action"] },
             { key: "product", title: "Product understanding", categories: ["capability", "limitation_stage1", "platform", "maturity", "operations", "pricing_constraint", "known_alternative", "restriction", "proof", "assumption"] },
             { key: "questions", title: "Open questions", categories: ["open_question"] }
         ]

@@ -25,8 +25,8 @@ r2 = ops.call(admin, "stage.run", { product_id: 1, stage_no: 1 })
 print "while queued: " + r2.outcome + " " + r2.message
 r3 = ops.call(admin, "stage.run", { product_id: 1, stage_no: 1, idempotency_key: "first" })
 print "same key: " + r3.outcome + " run_id=" + string(r3.data.run_id) + " existing=" + string(r3.data.existing)
-r4 = ops.call(admin, "stage.run", { product_id: 1, stage_no: 11 })
-print "stage 11: " + r4.outcome + " " + r4.message
+r4 = ops.call(admin, "stage.run", { product_id: 1, stage_no: 10 })
+print "stage 10: " + r4.outcome + " " + r4.message
 st = ops.call(admin, "stage.status", { product_id: 1, stage_no: 1 })
 print "status before pump: " + st.data.status
 

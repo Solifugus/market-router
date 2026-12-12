@@ -1,0 +1,27 @@
+signals before anything happens: (none)
+-- Stage 11
+stage 11: done -- 1 experiment, 1 open question
+experiment #61 Planned (Proposed): At least one in twenty DBAs who start a trial buys a seat.
+  tests [51,53] = ue-trial-conversion 53, plan-desktop-seat 51
+  success: Two or more paid seats from 40 trials. | ceiling: $0 cash; ten hours | sample: 40 trial starts | responsible: Product owner
+-- concluding
+not yet approved: experiment 61 is Proposed; only an approved experiment is concluded
+an analyst concludes: forbidden
+odd result: result is supported, refuted or inconclusive
+no summary: summary says what was observed
+not an experiment: no experiment 1
+conclude: ok {"finding_id":61,"result":"refuted","concluded_on":"2027-02-15","evidence_on":[51,53]}
+again: experiment 61 is already concluded
+  evidence on #51: contradicts mr://experiment/61 | Experiment 61: refuted (2027-02-15) | No paid seat from 41 trials.
+  evidence on #53: contradicts mr://experiment/61 | Experiment 61: refuted (2027-02-15) | No paid seat from 41 trials.
+  event experiment.completed {"product_id":1,"result":"refuted","tested":[51,53]}
+listed: Concluded
+signals now: Experiment finding:61 (At least one in twenty DBAs who start a trial buys a seat.) concluded 2027-02-15: refuted: No paid seat from 41 trials. Tested finding:51, finding:53.
+-- Stage 12
+stage 12: done -- 1 assumption change, 1 comparison, 1 next action
+  #63 assumption_change/inference: weakened: The trial experiment refuted the one-in-twenty conversion assumption.
+  #64 comparison/fact: missed: The practice licence was predicted to sell; the first approach was declined.
+  #65 next_action/inference: rerun stage 4: Rerun Market Validation with the experiment's result before choosing a plan.
+  link: assumption_change contradicts ue-trial-conversion
+  link: comparison contradicts plan-practice-licence
+  stage 12 was told the experiment: true

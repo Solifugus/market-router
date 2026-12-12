@@ -25,7 +25,7 @@ export 2: dbman-2.json with 1 task: market-router:opportunity:59
   'ANTHROPIC...' present: false
   'You are one stage...' present: false
   'Instruction template...' present: false
-  'You are the Opportunity ...' present: false
+  'You are the Monitoring a...' present: false
   'mr://...' present: false
   'budget...' present: false
   'claude-code...' present: false

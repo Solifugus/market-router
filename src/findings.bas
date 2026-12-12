@@ -99,7 +99,7 @@ library findings
     ' A typed side-table row for a finding (Phase D): `side` is
     ' { table, fields }, replaced whole when the finding is.
     function _side(db, run, finding_id, side)
-        if not contains(["audience", "alternative", "channel", "opportunity"], side.table) then
+        if not contains(["audience", "alternative", "channel", "opportunity", "experiment"], side.table) then
             error { message: "no side table '" + string(side.table) + "'", source: "findings", code: 65 }
         end if
         cols = ["finding_id", "product_id"]
@@ -174,6 +174,18 @@ library findings
             if is_record(item["side"]) then
                 findings._side(db, run, fid, item.side)
             end if
+            ' What an experiment tests, and the finding a monitoring item
+            ' supports or contradicts.
+            for each b in default(item["tests"], [])
+                if starts_with(string(b), "finding:") then
+                    store.exec(db, "insert into experiment_test (experiment_id, finding_id) values ($1, $2) on conflict (experiment_id, finding_id) do nothing", [fid, number(mid(string(b), 8, len(string(b))))])
+                end if
+            end for
+            for each l in default(item["links"], [])
+                if starts_with(string(l.ref), "finding:") then
+                    findings.link(db, fid, number(mid(string(l.ref), 8, len(string(l.ref)))), l.relation)
+                end if
+            end for
         end for
         findings.retire_unreproduced(db, run)
         t = store.now_epoch()
@@ -542,6 +554,33 @@ library findings
                  decided: join(decided, chr(10)) if count(decided) > 0 else "(none)", ids: ids, keys: known }
     end function
 
+    ' What has happened since the analysis, for Monitoring and Learning
+    ' (design §4.12): WorkSplicer outcomes, concluded experiments, stale
+    ' stages, and cited sources older than `stale_days`. "(none)" when
+    ' nothing has.
+    function signals(db, product_id, stale_days = 90)
+        lines = []
+        for each o in store.query(db, "select o.finding_id, o.outcome, o.summary, o.occurred_on, f.title from opportunity_outcome o inner join finding f on f.id = o.finding_id where f.product_id = $1 order by o.id", [product_id])
+            lines = append(lines, "WorkSplicer outcome on finding:" + string(o.finding_id) + " (" + o.title + "), " + o.occurred_on + ": " + replace(o.outcome, "_", " ") + (": " + o.summary if o.summary != "" else ""))
+        end for
+        for each x in store.query(db, "select x.finding_id, x.hypothesis, x.result, x.result_summary, x.concluded_on from experiment x where x.product_id = $1 and x.status = 'Concluded' order by x.concluded_on, x.finding_id", [product_id])
+            tested = []
+            for each t in store.query(db, "select finding_id from experiment_test where experiment_id = $1 order by finding_id", [x.finding_id])
+                tested = append(tested, "finding:" + string(t.finding_id))
+            end for
+            lines = append(lines, "Experiment finding:" + string(x.finding_id) + " (" + x.hypothesis + ") concluded " + x.concluded_on + ": " + x.result + (": " + string(x.result_summary) if string(default(x.result_summary, "")) != "" else "") + (" Tested " + join(tested, ", ") + "." if count(tested) > 0 else ""))
+        end for
+        for each st in store.query(db, "select stage_no, stale_reason from stage_state where product_id = $1 and status = 'Stale' order by stage_no", [product_id])
+            lines = append(lines, "Stage " + string(st.stage_no) + " is stale: " + string(default(st.stale_reason, "")))
+        end for
+        cutoff = store.now_epoch() - stale_days * 86400
+        old = store.one(db, "select count(*) as n, min(e.retrieved_at) as oldest from evidence e inner join finding f on f.id = e.finding_id where f.product_id = $1 and e.source_type = 'web' and f.status != 'Withdrawn' and e.retrieved_at < $2", [product_id, cutoff])
+        if number(old.n) > 0 then
+            lines = append(lines, string(old.n) + " cited web sources are older than " + string(stale_days) + " days; the oldest was retrieved " + left(string(from_epoch(old.oldest)), 10) + ".")
+        end if
+        return join(lines, chr(10)) if count(lines) > 0 else "(none)"
+    end function
+
     ' ---- shaping stage output ---------------------------------------------------
 
     ' Stage 1's output into the flat item list. Every list of statements maps
@@ -687,6 +726,29 @@ library findings
                          channel_finding_id: number(mid(via, 8, len(via))) if starts_with(via, "finding:") else nothing, likely_action: o.likely_action, timing: o.timing, effort: o.effort, cost_estimate: o.cost_estimate, contact_roles: o.contact_roles } }
                 items = findings._add(items, o, "opportunity", o.name + " (" + replace(o.opp_type, "_", " ") + ")",
                     [o.statement, "Organization: " + o.organization + (" <" + o.domain + ">" if trim(o.domain) != "" else ""), "Why it fits: " + o.fit_rationale, "Likely action: " + o.likely_action, "Timing: " + o.timing, "Effort: " + o.effort + "; cost: " + o.cost_estimate, "Approach: " + o.contact_roles], refs, side)
+            end for
+        else if stage_no = 11 then
+            for each x in output.experiments
+                side = { table: "experiment", fields: { hypothesis: x.hypothesis, target: x.target, intervention: x.intervention, success_measure: x.success_measure, failure_measure: x.failure_measure,
+                         duration: x.duration, cost_ceiling: x.cost_ceiling, minimum_sample: x.minimum_sample, stopping_conditions: x.stopping_conditions, responsible_role: x.responsible_role, downstream_decisions: x.downstream_decisions } }
+                items = findings._add(items, x, "experiment", findings._title(x.hypothesis),
+                    [x.statement, "Hypothesis: " + x.hypothesis, "Tests: " + join(x.tests, ", "), "Target: " + x.target, "Intervention: " + x.intervention, "Success: " + x.success_measure, "Failure: " + x.failure_measure,
+                     "Duration: " + x.duration + "; cost ceiling: " + x.cost_ceiling + "; minimum sample: " + x.minimum_sample, "Stop when: " + x.stopping_conditions, "Responsible: " + x.responsible_role, "Decisions it changes: " + x.downstream_decisions], x.tests, side)
+                items[count(items) - 1].tests = x.tests
+            end for
+        else if stage_no = 12 then
+            for each c in output.assumption_changes
+                items = findings._add(items, c, "assumption_change", c.direction + ": " + findings._title(c.statement), [c.statement, "Challenges: " + c.challenges], [c.challenges], nothing)
+                items[count(items) - 1].links = [{ ref: c.challenges, relation: "supports" if c.direction = "strengthened" else "contradicts" }]
+            end for
+            for each c in output.comparisons
+                items = findings._add(items, c, "comparison", c.verdict + ": " + findings._title(c.statement), [c.statement, "Prediction: " + c.prediction, "Actual: " + c.actual], [c.prediction], nothing)
+                if c.verdict != "unclear" then
+                    items[count(items) - 1].links = [{ ref: c.prediction, relation: "supports" if c.verdict = "held" else "contradicts" }]
+                end if
+            end for
+            for each a in output.next_actions
+                items = findings._add(items, a, "next_action", replace(a.action, "_", " ") + (" " + string(a.stage_no) if a.action = "rerun_stage" else "") + ": " + findings._title(a.statement), [a.statement], [], nothing)
             end for
         end if
         for each q in default(output["open_questions"], [])

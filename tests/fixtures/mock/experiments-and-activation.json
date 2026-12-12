@@ -1,0 +1,36 @@
+{
+  "experiments": [
+    {
+      "key": "x-trial-conversion",
+      "statement": "A two-week trial offered in three forum answers shows whether DBAs convert at all.",
+      "kind": "prediction",
+      "confidence": 0.5,
+      "based_on": [
+        "{{finding:ue-trial-conversion}}"
+      ],
+      "hypothesis": "At least one in twenty DBAs who start a trial buys a seat.",
+      "tests": [
+        "{{finding:ue-trial-conversion}}",
+        "{{finding:plan-desktop-seat}}"
+      ],
+      "target": "Independent DBAs reached through database forums",
+      "intervention": "Answer three large-file questions with the plain fix and a trial link.",
+      "success_measure": "Two or more paid seats from 40 trials.",
+      "failure_measure": "No paid seat from 40 trials.",
+      "duration": "Six weeks",
+      "cost_ceiling": "$0 cash; ten hours",
+      "minimum_sample": "40 trial starts",
+      "stopping_conditions": "Stop at 40 trials or six weeks, whichever comes first.",
+      "responsible_role": "Product owner",
+      "downstream_decisions": "Whether the desktop seat plan stands, or the practice licence leads."
+    }
+  ],
+  "open_questions": [
+    {
+      "key": "q-trial-tracking",
+      "question": "Can trial starts be counted without phoning home?",
+      "why_it_matters": "The experiment needs a count.",
+      "priority": "important"
+    }
+  ]
+}

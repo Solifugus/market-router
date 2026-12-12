@@ -2,7 +2,8 @@
 ' Copyright 2026 Matthew C. Tedder
 '
 ' handlers_review -- what a person adds and decides: approving a product
-' version, proposing a finding, deciding one (design §4.10, §7.3). Each takes
+' version, proposing a finding, deciding one (design §4.10, §7.3), and
+' concluding an experiment (§4.11). Each takes
 ' (db, caller, input) and answers a result; ops.call has already checked
 ' the caller and typed the input.
 library handlers_review
@@ -92,6 +93,74 @@ library handlers_review
 
     function finding_decide(db, caller, input)
         return findings.decide(db, input.finding_id, input.action, default(input["reason"], ""), caller.actor, number(default(input["into"], 0)))
+    end function
+
+    ' The experiments of a product, each with what it tests and, once
+    ' concluded, its result.
+    function experiment_list(db, caller, input)
+        out = []
+        for each x in store.query(db, "select x.finding_id, f.status as finding_status, f.title, x.hypothesis, x.target, x.intervention, x.success_measure, x.failure_measure, x.duration, x.cost_ceiling, x.minimum_sample, x.stopping_conditions, x.responsible_role, x.downstream_decisions, x.status, x.result, x.result_summary, x.concluded_on, x.concluded_by from experiment x inner join finding f on f.id = x.finding_id where x.product_id = $1 and f.status != 'Withdrawn' order by x.finding_id", [input.product_id])
+            tests = []
+            for each t in store.query(db, "select finding_id from experiment_test where experiment_id = $1 order by finding_id", [x.finding_id])
+                tests = append(tests, t.finding_id)
+            end for
+            x.tests = tests
+            out = append(out, x)
+        end for
+        return result.ok({ experiments: out })
+    end function
+
+    ' A person records how an approved experiment came out. A supported or
+    ' refuted result becomes evidence on every finding it tested (supports or
+    ' contradicts), which Monitoring and Learning reads; inconclusive is kept
+    ' without evidence. Concluded once.
+    function experiment_conclude(db, caller, input)
+        x = store.one(db, "select x.finding_id, x.product_id, x.hypothesis, x.status, f.status as finding_status from experiment x inner join finding f on f.id = x.finding_id where x.finding_id = $1", [input.finding_id])
+        if is_nothing(x) then
+            return result.not_found("no experiment " + string(input.finding_id))
+        end if
+        if not contains(["Approved Internally", "Approved for Public Use"], x.finding_status) then
+            return result.conflict("experiment " + string(x.finding_id) + " is " + x.finding_status + "; only an approved experiment is concluded")
+        end if
+        if x.status = "Concluded" then
+            return result.conflict("experiment " + string(x.finding_id) + " is already concluded")
+        end if
+        if not contains(["supported", "refuted", "inconclusive"], input.result) then
+            return result.invalid(["result is supported, refuted or inconclusive"])
+        end if
+        summary = trim(string(default(input["summary"], "")))
+        if summary = "" then
+            return result.invalid(["summary says what was observed"])
+        end if
+        on_day = trim(string(default(input["occurred_on"], "")))
+        if on_day != "" and is_unknown(match(on_day, "^[0-9]{4}-[0-9]{2}-[0-9]{2}$")) then
+            return result.invalid(["occurred_on is a date, YYYY-MM-DD"])
+        end if
+        t = store.now_epoch()
+        if on_day = "" then
+            on_day = left(string(from_epoch(t)), 10)
+        end if
+        relation = { supported: "supports", refuted: "contradicts", inconclusive: "" }[input.result]
+        tested = []
+        store.begin(db)
+        on error goto next
+        store.exec(db, "update experiment set status = 'Concluded', result = $1, result_summary = $2, concluded_on = $3, concluded_by = $4 where finding_id = $5", [input.result, summary, on_day, string(caller.actor), x.finding_id])
+        for each tf in store.query(db, "select finding_id from experiment_test where experiment_id = $1 order by finding_id", [x.finding_id])
+            tested = append(tested, tf.finding_id)
+            if relation != "" then
+                eid = store.insert_row(db, "insert into evidence (product_id, finding_id, relation, url, title, source_type, tier, retrieved_at, excerpt, public_use_ok, content_hash, created_at) values ($1, $2, $3, $4, $5, 'experiment', 0, $6, $7, 0, $8, $9)",
+                    [x.product_id, tf.finding_id, relation, "mr://experiment/" + string(x.finding_id), "Experiment " + string(x.finding_id) + ": " + input.result + " (" + on_day + ")", t, left(summary, 500), hex_encode(sha256(string(x.finding_id) + input.result + summary)), t])
+            end if
+        end for
+        ev = audit.emit(db, "experiment.completed", "finding", x.finding_id, { product_id: x.product_id, result: input.result, tested: tested })
+        e = error
+        if e then
+            store.rollback(db)
+            on error stop
+            error e
+        end if
+        store.commit(db)
+        return result.ok({ finding_id: x.finding_id, result: input.result, concluded_on: on_day, evidence_on: tested if relation != "" else [] })
     end function
 
 end library

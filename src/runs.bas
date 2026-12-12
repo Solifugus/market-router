@@ -139,7 +139,7 @@ library runs
         store.exec(db, "update stage_run set status = 'running' where id = $1", [run.id])
         version = store.one(db, "select brief from product_version where id = $1", [run.product_version_id])
         given = findings.upstream(db, run.product_id, run.stage_no)
-        p = providers.prompt(cv, { brief: string(version.brief), answers: "(none)", findings: given.text, rejected: given.rejected, decided: given.decided, today: left(string(now()), 10) })
+        p = providers.prompt(cv, { brief: string(version.brief), answers: "(none)", findings: given.text, rejected: given.rejected, decided: given.decided, signals: findings.signals(db, run.product_id), today: left(string(now()), 10) })
         p.finding_ids = given.ids
         refused = store.one(db, "select error from model_run where job_id = $1 and status = 'failed' order by id desc limit 1", [job.id])
         if not is_nothing(refused) and runs.correctable(string(refused.error)) then

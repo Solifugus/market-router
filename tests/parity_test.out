@@ -18,4 +18,4 @@ report (Ctrl+Shift+M): report.create as report_create
 actions naming an operation the catalog lacks: []
 GUI and server spell tools alike: true
 commands the workbench reaches: product.create, stage.run, product.revise, product_version.approve, run.cancel, finding.decide, report.create, handoff.export
-commands with no GUI action yet: finding.propose, contract.draft, contract.update_draft, contract.activate, actor.create, actor.disable, actor.enable, outcome.accept, actor.rotate_token
+commands with no GUI action yet: finding.propose, contract.draft, contract.update_draft, contract.activate, actor.create, actor.disable, actor.enable, experiment.conclude, outcome.accept, actor.rotate_token
