@@ -23,7 +23,7 @@ function taken(label, t)
 end function
 
 ' ---- the prompt ----
-p = providers.prompt(cv, { brief: "BRIEF-TEXT-HERE", answers: "(none)" })
+p = providers.prompt(cv, { brief: "BRIEF-TEXT-HERE", answers: "(none)", strategy: "(none set)" })
 print "prompt: user has brief " + string(contains(p.user, "BRIEF-TEXT-HERE")) + ", no placeholder left " + string(not contains(p.user, "{{")) + ", schema " + p.schema.type + " requires " + string(count(p.schema.required)) + " fields"
 print "system: " + left(p.system, 60)
 

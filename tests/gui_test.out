@@ -31,6 +31,7 @@ Ctrl+Shift+M: Report 1: <counts>; dbman-1.pdf and .md in the state directory.
 Ctrl+N: tab 1, name field focused true -> Name the product and paste the creator's brief, then Create.
 create: Created Transward as product 2; version 1 is a draft. products now 2: Transward (v1)
   Versions: v1 draft; approve enabled true
+  Strategic configuration: none set (strategy.set_goals over MCP).
 back to: DBman (v1) Step 1 of 12 — Product Understanding brief starts '# DBman  DBman is a desktop en'
 approve v1: Approved version 1.
 Ctrl+S unchanged: Not saved: conflict: the brief is unchanged from version 1

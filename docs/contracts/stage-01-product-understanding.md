@@ -18,6 +18,8 @@ truth; this stage detects ambiguity and organises that truth.
 ## Required inputs
 
 - `brief`: the creator's description of the product, as written.
+- `strategy`: the strategic configuration (design §9), field by field, each
+  marked organization or product; `(none set)` when nothing is.
 - `answers`: the creator's answers to open questions from earlier runs, each
   numbered, or none.
 
@@ -58,6 +60,10 @@ Rules:
 The creator's brief:
 
 {{brief}}
+
+The strategic configuration: the organization's defaults and this product's goals and constraints. Weigh every recommendation against it, and say where a finding conflicts with it:
+
+{{strategy}}
 
 The creator's answers to earlier questions:
 

@@ -250,6 +250,17 @@ rewritten, not narrated.
   short for a stage answer; whether it ever cut one is not checked). A contract with tools (the research stages) runs only on
   claude-code (or the mock): `stage.run` refuses any other provider for it.
   `tests/run.sh` unsets both keys.
+- **The strategic configuration** (design §9) is `strategy_version` rows:
+  the organization's defaults at `product_id` 0, a product's goals at its
+  id, each change a new version (the same values again make none). Both
+  levels take the same thirteen fields (§9.1 and §9.2 together); a product's
+  value overrides the organization's, and `strategy.get` and the report say
+  what it overrides. Every stage is given it as `strategy` and its run
+  records the versions (`stage_run.strategy_ref`, "organization v1 ·
+  product v3"). Defaults need administer, a product's goals review. A
+  change does not yet start a stale wave; the next run of each stage sees
+  it. §9.3 (campaign and experiment settings) is the experiment's own
+  fields (Stage 11).
 - **The finding is the spine.** Audiences, alternatives, channels and
   opportunities are typed side tables keyed by `finding_id` (migration 2
   added `audience`, `alternative` and `channel`); a finding's body carries the

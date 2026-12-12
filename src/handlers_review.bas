@@ -3,7 +3,8 @@
 '
 ' handlers_review -- what a person adds and decides: approving a product
 ' version, proposing a finding, deciding one (design §4.10, §7.3), and
-' concluding an experiment (§4.11). Each takes
+' concluding an experiment (§4.11), and setting the strategic configuration
+' (§9): organization defaults and a product's goals and constraints. Each takes
 ' (db, caller, input) and answers a result; ops.call has already checked
 ' the caller and typed the input.
 library handlers_review
@@ -14,6 +15,7 @@ library handlers_review
     load stages from "stages.bas"
     load findings from "findings.bas"
     load handlers_core from "handlers_core.bas"
+    load strategy from "strategy.bas"
 
     ' A draft becomes the product's approved version; the one approved
     ' before it is superseded. Only a draft is approved.
@@ -93,6 +95,54 @@ library handlers_review
 
     function finding_decide(db, caller, input)
         return findings.decide(db, input.finding_id, input.action, default(input["reason"], ""), caller.actor, number(default(input["into"], 0)))
+    end function
+
+    function _org(caller)
+        return number(default(caller["organization_id"], 1))
+    end function
+
+    ' The strategic configuration: the organization's defaults, and with a
+    ' product_id its goals over them, field by field.
+    function strategy_get(db, caller, input)
+        pid = number(default(input["product_id"], 0))
+        if pid != 0 and is_nothing(store.one(db, "select id from product where id = $1", [pid])) then
+            return result.not_found("no product " + string(pid))
+        end if
+        e = strategy.effective(db, handlers_review._org(caller), pid)
+        return result.ok({ organization: e.organization, product: e.product, effective: e.effective, ref: e.ref, text: e.text })
+    end function
+
+    function _strategy_set(db, caller, product_id, values, what)
+        bad = strategy.problems(values)
+        if count(bad) > 0 then
+            return result.invalid(bad)
+        end if
+        store.begin(db)
+        on error goto next
+        saved = strategy.save(db, handlers_review._org(caller), product_id, values, string(caller.actor))
+        if saved.changed then
+            ev = audit.emit(db, "strategy.changed", "product" if product_id != 0 else "organization", product_id if product_id != 0 else handlers_review._org(caller), { level: what, version_no: saved.version_no, fields: keys(values) })
+        end if
+        e = error
+        if e then
+            store.rollback(db)
+            on error stop
+            error e
+        end if
+        store.commit(db)
+        eff = strategy.effective(db, handlers_review._org(caller), product_id)
+        return result.ok({ level: what, version_no: saved.version_no, changed: saved.changed, ref: eff.ref, effective: eff.effective })
+    end function
+
+    function strategy_set_defaults(db, caller, input)
+        return handlers_review._strategy_set(db, caller, 0, input.values, "organization")
+    end function
+
+    function strategy_set_goals(db, caller, input)
+        if is_nothing(store.one(db, "select id from product where id = $1", [input.product_id])) then
+            return result.not_found("no product " + string(input.product_id))
+        end if
+        return handlers_review._strategy_set(db, caller, input.product_id, input.values, "product")
     end function
 
     ' The experiments of a product, each with what it tests and, once

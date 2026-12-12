@@ -1,0 +1,32 @@
+nothing set: ref none; text (none set)
+-- setting
+a reviewer sets the defaults: forbidden
+defaults: ok v1 changed true (organization v1)
+the same again: ok v1 changed false (organization v1)
+a viewer sets goals: forbidden
+an unknown field: invalid 'mood' is not a strategy field (desired_outcome, readiness, timing, budget_range, support_capacity, support_tolerance, markets, excluded, deployment_constraints, pricing_constraints, sales_cycles, revenue, constraints)
+an odd outcome: invalid desired_outcome is one of revenue, adoption, feedback, partnerships, market_share
+not text: invalid timing is text
+goals: ok v1 changed true (organization v1 · product v1)
+goals, timing added: ok v2 changed true (organization v1 · product v2)
+goals, exclusion cleared: ok v3 changed true (organization v1 · product v3)
+no such product: not_found no product 9
+effective (organization v1 · product v3):
+  desired_outcome = feedback [product]
+  timing = Q1 2027 [product]
+  support_capacity = One person, evenings. [organization]
+  markets = North America [organization]
+  pricing_constraints = Free while in beta. [product, over 'Under $100 a seat.']
+organization only: organization v1; no such product: no product 9
+-- a stage run is given it
+prompt holds: true, no placeholder left true
+run done records organization v1 · product v3
+the run keeps what it was given: organization v1 · product v3; now organization v1 · product v4
+-- the report
+Strategic configuration: organization v1 · product v4:
+- Desired outcome: feedback (product)
+- Target timing: Q2 2027 (product)
+- Team and support capacity: One person, evenings. (organization)
+- Preferred markets and geographies: North America (organization)
+- Pricing constraints: Free while in beta. (product; overrides the organization's: Under $100 a seat.)
+events: [{"kind":"strategy.changed","payload_json":"{\"level\":\"organization\",\"version_no\":1,\"fields\":[\"support_capacity\",\"pricing_constraints\",\"markets\"]}"},{"kind":"strategy.changed","payload_json":"{\"level\":\"product\",\"version_no\":1,\"fields\":[\"desired_outcome\",\"pricing_constraints\",\"excluded\"]}"},{"kind":"strategy.changed","payload_json":"{\"level\":\"product\",\"version_no\":2,\"fields\":[\"timing\"]}"},{"kind":"strategy.changed","payload_json":"{\"level\":\"product\",\"version_no\":3,\"fields\":[\"excluded\"]}"},{"kind":"strategy.changed","payload_json":"{\"level\":\"product\",\"version_no\":4,\"fields\":[\"timing\"]}"}]

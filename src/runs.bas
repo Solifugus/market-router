@@ -18,6 +18,7 @@ library runs
     load config from "config.bas"
     load result from "result.bas"
     load research from "research.bas"
+    load strategy from "strategy.bas"
     load http
 
     ' ---- enqueue -----------------------------------------------------------
@@ -85,7 +86,7 @@ library runs
     end function
 
     function get(db, run_id)
-        r = store.one(db, "select id, product_id, product_version_id, stage_no, contract_version_id, status, idempotency_key, requested_by, via, provider, budget_usd, cost_usd, summary, error, created_at, started_at, finished_at from stage_run where id = $1", [run_id])
+        r = store.one(db, "select id, product_id, product_version_id, stage_no, contract_version_id, status, idempotency_key, requested_by, via, provider, budget_usd, cost_usd, summary, error, strategy_ref, created_at, started_at, finished_at from stage_run where id = $1", [run_id])
         if is_nothing(r) then
             return nothing
         end if
@@ -152,7 +153,10 @@ library runs
         version = store.one(db, "select brief from product_version where id = $1", [run.product_version_id])
         given = findings.upstream(db, run.product_id, run.stage_no)
         sig = findings.signals(db, run.product_id)
-        p = providers.prompt(cv, { brief: string(version.brief), answers: "(none)", findings: given.text, rejected: given.rejected, decided: given.decided, signals: sig, today: left(string(now()), 10) })
+        org = store.one(db, "select organization_id from product where id = $1", [run.product_id])
+        strat = strategy.effective(db, org.organization_id, run.product_id)
+        store.exec(db, "update stage_run set strategy_ref = $1 where id = $2", [strat.ref, run.id])
+        p = providers.prompt(cv, { brief: string(version.brief), answers: "(none)", findings: given.text, rejected: given.rejected, decided: given.decided, signals: sig, strategy: strat.text, today: left(string(now()), 10) })
         p.finding_ids = given.ids
         ' Monitoring with nothing to monitor has one answer; no model is asked.
         if run.stage_no = 12 and sig = "(none)" then

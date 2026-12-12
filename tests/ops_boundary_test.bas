@@ -56,7 +56,13 @@ function typed_args(t)
     out = {}
     for each f in t.input
         if f[2] then
-            out[f[0]] = 1 if f[1] = "integer" or f[1] = "number" else "x"
+            if f[1] = "integer" or f[1] = "number" then
+                out[f[0]] = 1
+            else if f[1] = "record" then
+                out[f[0]] = {}
+            else
+                out[f[0]] = "x"
+            end if
         end if
     end for
     return out

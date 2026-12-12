@@ -1,4 +1,4 @@
-refresh (F5): product.list, product.get, finding.list, stage.status as product_list, product_get, finding_list, stage_status
+refresh (F5): product.list, product.get, strategy.get, finding.list, stage.status as product_list, product_get, strategy_get, finding_list, stage_status
 prev (Alt+Left): stage.status, finding.list as stage_status, finding_list
 next (Alt+Right): stage.status, finding.list as stage_status, finding_list
 goto_stage (Alt+1 .. Alt+9): stage.status, finding.list as stage_status, finding_list
@@ -19,4 +19,4 @@ report (Ctrl+Shift+M): report.create as report_create
 actions naming an operation the catalog lacks: []
 GUI and server spell tools alike: true
 commands the workbench reaches: product.create, stage.run, product.revise, product_version.approve, run.cancel, finding.decide, report.create, handoff.export, experiment.conclude
-commands with no GUI action yet: finding.propose, contract.draft, contract.update_draft, contract.activate, actor.create, actor.disable, actor.enable, outcome.accept, actor.rotate_token
+commands with no GUI action yet: finding.propose, contract.draft, contract.update_draft, contract.activate, actor.create, actor.disable, actor.enable, strategy.set_defaults, strategy.set_goals, outcome.accept, actor.rotate_token

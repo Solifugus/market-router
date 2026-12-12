@@ -17,6 +17,7 @@ library reports
     load gpdf
     load store from "store.bas"
     load stages from "stages.bas"
+    load strategy from "strategy.bas"
 
     ' ---- the snapshot ----------------------------------------------------------
 
@@ -57,7 +58,7 @@ library reports
 
     ' The model as it stands at `as_of` (epoch seconds), as a record.
     function snapshot(db, product_id, as_of, cfg)
-        p = store.one(db, "select id, slug, name from product where id = $1", [product_id])
+        p = store.one(db, "select id, organization_id, slug, name from product where id = $1", [product_id])
         v = store.one(db, "select id, version_no, status, label from product_version where product_id = $1 order by version_no desc limit 1", [product_id])
         fresh = []
         used = []
@@ -97,6 +98,7 @@ library reports
         for each c in store.query(db, "select c.finding_id, c.scores_json from channel c where c.product_id = $1", [product_id])
             scores[string(c.finding_id)] = decode(c.scores_json)
         end for
+        strat = strategy.effective(db, p.organization_id, product_id)
         counts = { approved: 0, provisional: 0, rejected: 0, unresolved: 0, stale: 0 }
         for each i in items
             counts[i.standing] = counts[i.standing] + 1
@@ -104,6 +106,7 @@ library reports
         return { as_of: as_of, as_of_day: reports._day(as_of),
                  product: { id: p.id, slug: p.slug, name: p.name, version_no: v.version_no, version_status: v.status, label: v.label },
                  settings: { provider: cfg.provider, web_sources: "on" if cfg.web_sources else "off" },
+                 strategy: { ref: strat.ref, effective: strat.effective },
                  contracts: used, freshness: fresh, counts: counts, items: items, channel_scores: scores, sources: sources }
     end function
 
@@ -171,6 +174,14 @@ library reports
             used = append(used, "stage " + string(c.stage_no) + " " + c.key + " v" + string(c.version_no))
         end for
         out = append(out, "Contracts: " + (join(used, ", ") if count(used) > 0 else "none run"))
+        st = snap["strategy"]
+        if is_record(st) then
+            out = append(out, "")
+            out = append(out, "Strategic configuration: " + (st.ref if count(st.effective) > 0 else "none set") + (":" if count(st.effective) > 0 else "."))
+            for each r in st.effective
+                out = append(out, "- " + r.label + ": " + r.value + " (" + r.source + ("; overrides the organization's: " + r.overrides if r.overrides != "" else "") + ")")
+            end for
+        end if
         out = append(out, "")
         k = snap.counts
         out = append(out, "Conclusions: " + string(k.approved) + " approved, " + string(k.provisional) + " provisional, " + string(k.unresolved) + " unresolved, " + string(k.rejected) + " rejected, " + string(k.stale) + " stale. Each is labelled fact, inference, prediction, decision or unknown, with its status; only approved ones are a person's decision.")

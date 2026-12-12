@@ -15,6 +15,8 @@ Find conventional and unconventional repeatable routes that place the product be
 ## Required inputs
 
 - `brief`: the creator's description of the product, as written.
+- `strategy`: the strategic configuration (design §9), field by field, each
+  marked organization or product; `(none set)` when nothing is.
 - `findings`: the live findings of the earlier stages this stage rests on, one
   per line as `finding:<id> (key …) [stage · kind · status · category] text`.
   Approved ones are a person's decision; Proposed ones are not yet.
@@ -72,6 +74,10 @@ Rules:
 The creator's brief:
 
 {{brief}}
+
+The strategic configuration: the organization's defaults and this product's goals and constraints. Weigh every recommendation against it, and say where a finding conflicts with it:
+
+{{strategy}}
 
 Findings from earlier stages:
 

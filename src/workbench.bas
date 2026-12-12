@@ -14,7 +14,7 @@ library workbench
     ' to ops.catalog().
     function actions()
         return [
-            { name: "refresh", label: "Refresh", shortcut: "F5", ops: ["product.list", "product.get", "finding.list", "stage.status"] },
+            { name: "refresh", label: "Refresh", shortcut: "F5", ops: ["product.list", "product.get", "strategy.get", "finding.list", "stage.status"] },
             { name: "prev", label: "Previous stage", shortcut: "Alt+Left", ops: ["stage.status", "finding.list"] },
             { name: "next", label: "Next stage", shortcut: "Alt+Right", ops: ["stage.status", "finding.list"] },
             { name: "goto_stage", label: "Stage 1-9", shortcut: "Alt+1 .. Alt+9", ops: ["stage.status", "finding.list"] },
@@ -42,6 +42,19 @@ library workbench
             out = append(out, "v" + string(v.version_no) + " " + v.status + (" (" + v.label + ")" if v.label != "" else ""))
         end for
         return "Versions: " + join(out, " · ")
+    end function
+
+    ' The Product tab's line about the strategic configuration (design §9),
+    ' set over MCP with strategy.set_goals and strategy.set_defaults.
+    function strategy_line(st)
+        if count(st.effective) = 0 then
+            return "Strategic configuration: none set (strategy.set_goals over MCP)."
+        end if
+        parts = []
+        for each r in st.effective
+            parts = append(parts, r.label + ": " + r.value + (" [product]" if r.source = "product" else ""))
+        end for
+        return "Strategic configuration (" + st.ref + "): " + join(parts, " · ")
     end function
 
     function latest_draft(versions)
