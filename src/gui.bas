@@ -477,7 +477,11 @@ function decide_finding(action)
     wb.write("reason", "")
     refresh_findings()
     wb.select("findings", at)
-    say("Finding " + string(id) + ": " + r.data.prior_status + " -> " + r.data.status + ".")
+    if r.data.prior_status = r.data.status then
+        say("Finding " + string(id) + ": " + replace(action, "_", " ") + " recorded; still " + r.data.status + ".")
+    else
+        say("Finding " + string(id) + ": " + r.data.prior_status + " -> " + r.data.status + ".")
+    end if
     return nothing
 end function
 

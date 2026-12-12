@@ -367,11 +367,25 @@ skeleton-first: a thin running whole before any part is thick.
   Stage 12 with `(none)` signals could skip the model (a $0.39 floor for a
   fixed answer). `experiment.conclude` has no workbench action yet.
 
-### M13 — Next increment
+### M13 — Tool fixes from M12's live runs — DONE
+- Open questions are asked once: contracts 2-12 say an open question already
+  among the findings is not asked again, and one another stage asked in the
+  same words (case and punctuation aside) is held back with the reason; a
+  run's summary counts what was held back. Live, Stage 11 rerun ($0.45)
+  repeated none of Stage 8's questions.
+- Stage 12 with no signals answers `wait` without a model (model `none`,
+  cost 0, still validated against the contract). Live: 0 s, $0.
+- The workbench concludes an experiment: Ctrl+Shift+C or the button, the
+  result typed in Reason as `refuted: what was observed`; enabled on
+  experiments only. The self-test drives it on its second product.
+  A decision that keeps the status now says so.
+- 2026-12-12. Contracts 2-12 activated in the live state at their new
+  versions.
+
+### M14 — Next increment
 - To choose. Candidates: the workbench used by a person on the desktop (the
-  first time), and fixing what that shows; open questions shared across
-  stages; Stage 12 without a model when nothing happened; the Agent panel;
-  the gCorp publication package; the API adapters.
+  first time), and fixing what that shows; the Agent panel on `agent.bas`
+  over our own catalog; the gCorp publication package; the API adapters.
 
 ## What blocks on you, not on code
 

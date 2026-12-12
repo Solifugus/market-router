@@ -18,7 +18,7 @@ Ctrl+Shift+A: true -> Finding 14: Proposed -> Approved Internally. row shows App
 reject, no reason: Type a reason first: reject keeps one. focus on reason true
 reject: Finding 2: Proposed -> Rejected. row shows Rejected; reason field now ''
 postpone: Finding 3: Proposed -> Postponed.
-request evidence: Finding 4: Proposed -> Proposed.
+request evidence: Finding 4: request evidence recorded; still Proposed.
 rejected detail: ["fact · Rejected · capability · key multi-engine · confidence 1","Reason: not what the brief says"]
 Ctrl+I: Contract for stage 1. Contract product-understanding v1 (active)
 Alt+Left: Step 1 of 12 — Product Understanding
