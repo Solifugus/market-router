@@ -14,6 +14,11 @@
 '   ollama       a local model over the OpenAI wire format, through the llm
 '                library's request/answer halves, JSON mode spliced into the
 '                body. Unpriced: its cost is never estimated.
+'   anthropic,   the paid APIs through the same halves (llm.anthropic,
+'   openai       llm.openai), the key from ANTHROPIC_API_KEY or OPENAI_API_KEY
+'                and never stored; priced from settings (price_<name>), and
+'                refused without a key, a model or a price: configured, and
+'                unfunded until the operator funds them (design §16.2).
 '   mock         a fixture file named for the stage, for tests.
 '
 ' Every reader answers a TAKEN record:
@@ -24,9 +29,10 @@
 library providers
 
     load llm
+    load config from "config.bas"
 
     function names()
-        return ["mock", "claude-code", "ollama"]
+        return ["mock", "claude-code", "ollama", "anthropic", "openai"]
     end function
 
     function _taken()
@@ -180,42 +186,84 @@ library providers
         return nothing
     end function
 
-    ' ---- ollama ----------------------------------------------------------------
+    ' ---- ollama, anthropic, openai: one request, one reply over http ----------
 
-    function ollama_model(cfg, model)
-        return llm.local(cfg.ollama_url, model)
+    ' The providers the run engine reaches with http.start rather than a child.
+    function over_http()
+        return ["ollama", "anthropic", "openai"]
     end function
 
-    ' The request for http.start. The schema goes in the system turn and as
-    ' the body's response_format, which constrains what Ollama decodes.
-    function ollama_request(cfg, model, p)
-        m = providers.ollama_model(cfg, model)
+    ' The environment variable a paid provider's key is read from, by the run
+    ' engine; the key is handed in and never stored, in settings, the
+    ' database or a log ("" for ollama).
+    function key_var(provider)
+        return { anthropic: "ANTHROPIC_API_KEY", openai: "OPENAI_API_KEY" }[provider] if contains(["anthropic", "openai"], provider) else ""
+    end function
+
+    ' A model handle.
+    function http_model(cfg, provider, model, key = "")
+        if provider = "anthropic" then
+            m = llm.anthropic(model, key)
+        else if provider = "openai" then
+            m = llm.openai(model, key)
+        else
+            m = llm.local(cfg.ollama_url, model)
+        end if
+        m.max_tokens = number(default(cfg["max_output_tokens"], 8192))
+        m.temperature = 0
+        return m
+    end function
+
+    ' Why a run on a paid provider cannot start, or "": its key, its model
+    ' and its price must all be set, or its cost and budget are unknowable.
+    function unready(cfg, provider, model, key)
+        if provider = "anthropic" or provider = "openai" then
+            if trim(string(key)) = "" then
+                return provider + " is configured but unfunded: set " + providers.key_var(provider) + " in the service's environment"
+            end if
+            if trim(string(model)) = "" then
+                return provider + " has no model: set " + provider + "_model"
+            end if
+            if is_nothing(config.price(cfg, provider)) then
+                return provider + " has no price: set price_" + provider + " to INPUT/OUTPUT dollars per million tokens, or its budget cannot be kept"
+            end if
+        end if
+        return ""
+    end function
+
+    ' The request for http.start. The schema goes in the system turn, and
+    ' where the wire format has one (openai, ollama) as the body's
+    ' response_format, which constrains what is decoded.
+    function http_request(cfg, provider, model, p, key = "")
+        m = providers.http_model(cfg, provider, model, key)
         system = p.system + chr(10) + chr(10) + "The JSON Schema your answer must match:" + chr(10) + json_encode(p.schema)
         req = llm.request(m, system, [llm.message("user", [llm.text(p.user)])])
-        body = decode(req.body)
-        body.response_format = { type: "json_schema", json_schema: { name: "stage_output", schema: p.schema } }
-        body.temperature = 0
-        req.body = json_encode(body)
+        if provider != "anthropic" then
+            body = decode(req.body)
+            body.response_format = { type: "json_schema", json_schema: { name: "stage_output", schema: p.schema } }
+            req.body = json_encode(body)
+        end if
         req.timeout = cfg.run_timeout + 30
         return req
     end function
 
     ' A finished transfer into a TAKEN record. `st` is the handle's status
     ' record: a transport failure has no status, and a 5xx or 429 is worth
-    ' another try; any other refusal is not.
-    function ollama_take(cfg, model, st, body)
+    ' another try; any other refusal is not. A priced provider's cost is its
+    ' tokens at the settings' price.
+    function http_take(cfg, provider, model, st, body)
         if default(st["transport_ok"], false) != true then
-            return providers.refused("ollama unreachable: " + string(default(st["error"], "no response")), true)
+            return providers.refused(provider + " unreachable: " + string(default(st["error"], "no response")), true)
         end if
         status = number(default(st["status"], 0))
         if status != 200 then
-            return providers.refused("ollama answered HTTP " + string(status) + ": " + left(string(body), 300), status >= 500 or status = 429)
+            return providers.refused(provider + " answered HTTP " + string(status) + ": " + left(string(body), 300), status >= 500 or status = 429)
         end if
         on error goto next
-        out = llm.answer(providers.ollama_model(cfg, model), { status: status, body: body })
+        out = llm.answer(providers.http_model(cfg, provider, model, "unused"), { status: status, body: body })
         e = error
         if e then
-            return providers.refused("ollama's answer could not be read: " + e.message, true)
+            return providers.refused(provider + "'s answer could not be read: " + e.message, true)
         end if
         t = providers._taken()
         t.text = providers._unfenced(string(out.text))
@@ -223,6 +271,15 @@ library providers
         if is_record(u) then
             t.tokens_input = providers._count(u["input"])
             t.tokens_output = providers._count(u["output"])
+            t.tokens_cache_read = providers._count(u["cache_read"])
+            t.tokens_cache_write = providers._count(u["cache_write"])
+        end if
+        ' Cache reads are priced as input and cache writes at 1.25 times it:
+        ' never below what was spent, so a budget is not overrun unseen.
+        price = config.price(cfg, provider)
+        if not is_nothing(price) and not is_nothing(t.tokens_input) and not is_nothing(t.tokens_output) then
+            cached = default(t.tokens_cache_read, 0) * price.input + default(t.tokens_cache_write, 0) * price.input * 1.25
+            t.cost_usd = string(round((t.tokens_input * price.input + cached + t.tokens_output * price.output) / 1000000, 6))
         end if
         t.model = string(default(out["model"], model))
         return t

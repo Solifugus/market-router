@@ -25,6 +25,11 @@ library config
             ollama_model: "llama3.1:8b",
             claude_model: "",
             claude_command: "claude",
+            anthropic_model: "claude-sonnet-5-5",
+            openai_model: "",
+            price_anthropic: "",
+            price_openai: "",
+            max_output_tokens: "8192",
             provider_judgment: "",
             provider_bulk: "",
             provider_research: "",
@@ -116,6 +121,10 @@ library config
             ollama_model: s.ollama_model,
             claude_model: s.claude_model,
             claude_command: s.claude_command,
+            anthropic_model: s.anthropic_model,
+            openai_model: s.openai_model,
+            prices: { anthropic: s.price_anthropic, openai: s.price_openai },
+            max_output_tokens: number(s.max_output_tokens),
             ladder: {
                 judgment: { provider: s.provider_judgment, model: s.model_judgment },
                 bulk: { provider: s.provider_bulk, model: s.model_bulk },
@@ -154,10 +163,29 @@ library config
         if provider = "ollama" then
             return cfg.ollama_model
         end if
+        if provider = "anthropic" then
+            return cfg.anthropic_model
+        end if
+        if provider = "openai" then
+            return cfg.openai_model
+        end if
         if provider = "claude-code" then
             return cfg.claude_model if cfg.claude_model != "" else "default"
         end if
         return "mock"
+    end function
+
+    ' A paid API provider's price, from its setting "INPUT/OUTPUT" in US
+    ' dollars per million tokens ("3/15"): { input, output }, or nothing when
+    ' unset or unreadable. Without one a run's cost, and so its budget,
+    ' cannot be known, and the run is refused.
+    function price(cfg, provider)
+        text = trim(string(default(cfg.prices[provider], "")))
+        if is_unknown(match(text, "^[0-9]+([.][0-9]+)?/[0-9]+([.][0-9]+)?$")) then
+            return nothing
+        end if
+        parts = split(text, "/")
+        return { input: number(parts[0]), output: number(parts[1]) }
     end function
 
     function budget_for(cfg, task_class)

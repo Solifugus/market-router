@@ -235,6 +235,21 @@ rewritten, not narrated.
   `judgment`, `bulk` and `research`; empty falls back to `provider` and that
   provider's own model setting. `claude_command` names the CLI (tests point it
   at `tests/fixtures/fake_claude.bas`).
+- **The paid APIs are configured, unfunded** (design §16.2). `anthropic` and
+  `openai` run through `llm.anthropic`/`llm.openai` over `http`, as Ollama
+  does: one request, the schema in the system turn (and as `response_format`
+  where the wire has one), validated and retried like any answer. A run is
+  refused before any request unless the key (`ANTHROPIC_API_KEY`,
+  `OPENAI_API_KEY`, read from the service's environment and handed in, never
+  stored), the model (`anthropic_model`, default `claude-sonnet-5-5`;
+  `openai_model`) and the price (`price_<name>`, `INPUT/OUTPUT` dollars per
+  million tokens) are all set: without a price the cost, and so the budget,
+  is unknowable. Cache reads are priced as input and cache writes at 1.25
+  times it, never below what was spent. `max_output_tokens` (8192) caps every
+  HTTP provider's answer, Ollama's too (the llm default of 1024 cut long
+  answers short). A contract with tools (the research stages) runs only on
+  claude-code (or the mock): `stage.run` refuses any other provider for it.
+  `tests/run.sh` unsets both keys.
 - **The finding is the spine.** Audiences, alternatives, channels and
   opportunities are typed side tables keyed by `finding_id` (migration 2
   added `audience`, `alternative` and `channel`); a finding's body carries the

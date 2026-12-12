@@ -55,7 +55,7 @@ taken("claude no structure", providers.claude_take(json_encode({ type: "result",
 
 ' ---- ollama ----
 cfg.ollama_url = "http://127.0.0.1:9"
-req = providers.ollama_request(cfg, "llama3.1:8b", p)
+req = providers.http_request(cfg, "ollama", "llama3.1:8b", p)
 body = decode(req.body)
 roles = []
 for each msg in body.messages
@@ -65,11 +65,40 @@ print "ollama request: " + req.method + " " + req.url + " model=" + body.model +
 print "  system carries the schema: " + string(contains(body.messages[0].content, "\"product_summary\""))
 answer = json_encode({ id: "c1", model: "llama3.1:8b", choices: [{ index: 0, finish_reason: "stop", message: { role: "assistant", content: "<think>hm</think>```json\n{\"product_summary\": \"y\"}\n```" } }],
                        usage: { prompt_tokens: 111, completion_tokens: 22, total_tokens: 133 } })
-taken("ollama ok", providers.ollama_take(cfg, "llama3.1:8b", { transport_ok: true, status: 200 }, answer))
-taken("ollama down", providers.ollama_take(cfg, "llama3.1:8b", { transport_ok: false, error: "Couldn't connect to server" }, ""))
-taken("ollama 500", providers.ollama_take(cfg, "llama3.1:8b", { transport_ok: true, status: 500 }, "{\"error\":\"model crashed\"}"))
-taken("ollama 404", providers.ollama_take(cfg, "llama3.1:8b", { transport_ok: true, status: 404 }, "{\"error\":\"model 'x' not found\"}"))
-taken("ollama garbled", providers.ollama_take(cfg, "llama3.1:8b", { transport_ok: true, status: 200 }, "not json"))
+taken("ollama ok", providers.http_take(cfg, "ollama", "llama3.1:8b", { transport_ok: true, status: 200 }, answer))
+taken("ollama down", providers.http_take(cfg, "ollama", "llama3.1:8b", { transport_ok: false, error: "Couldn't connect to server" }, ""))
+taken("ollama 500", providers.http_take(cfg, "ollama", "llama3.1:8b", { transport_ok: true, status: 500 }, "{\"error\":\"model crashed\"}"))
+taken("ollama 404", providers.http_take(cfg, "ollama", "llama3.1:8b", { transport_ok: true, status: 404 }, "{\"error\":\"model 'x' not found\"}"))
+taken("ollama garbled", providers.http_take(cfg, "ollama", "llama3.1:8b", { transport_ok: true, status: 200 }, "not json"))
+
+' ---- anthropic and openai: configured, unfunded until a key and a price ----
+paid = cfg
+paid.max_output_tokens = 8192
+for each pv in ["anthropic", "openai"]
+    print pv + " without a key: " + providers.unready(paid, pv, "m-1", "")
+    print pv + " without a model: " + providers.unready(paid, pv, "", "test-key")
+    print pv + " without a price: " + providers.unready(paid, pv, "m-1", "test-key")
+end for
+paid.prices = { anthropic: "3/15", openai: "2.5/10" }
+print "anthropic ready: '" + providers.unready(paid, "anthropic", "m-1", "test-key") + "'; ollama needs none: '" + providers.unready(paid, "ollama", "", "") + "'"
+a = providers.http_request(paid, "anthropic", "claude-sonnet-5-5", p, "test-key")
+ab = decode(a.body)
+print "anthropic request: " + a.url + " key header " + string(a.headers["x-api-key"] = "test-key") + " version " + a.headers["anthropic-version"] + " model=" + ab.model + " max_tokens=" + string(ab.max_tokens) + " schema in system " + string(contains(ab.system, "\"product_summary\"")) + " response_format " + string(has(ab, "response_format"))
+o = providers.http_request(paid, "openai", "gpt-x", p, "test-key")
+ob = decode(o.body)
+print "openai request: " + o.url + " bearer " + string(o.headers["authorization"] = "Bearer test-key") + " format=" + ob.response_format.type + " max_tokens=" + string(ob.max_tokens)
+print "the stored prompt holds no key: " + string(not contains(json_encode(p), "test-key"))
+reply = json_encode({ id: "msg_1", type: "message", role: "assistant", model: "claude-sonnet-5-5", stop_reason: "end_turn",
+                      content: [{ type: "text", text: "{\"product_summary\": \"z\"}" }], usage: { input_tokens: 1000, output_tokens: 200 } })
+taken("anthropic ok", providers.http_take(paid, "anthropic", "claude-sonnet-5-5", { transport_ok: true, status: 200 }, reply))
+taken("anthropic 401", providers.http_take(paid, "anthropic", "claude-sonnet-5-5", { transport_ok: true, status: 401 }, "{\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"}}"))
+taken("anthropic 529", providers.http_take(paid, "anthropic", "claude-sonnet-5-5", { transport_ok: true, status: 529 }, "{\"type\":\"error\",\"error\":{\"type\":\"overloaded_error\"}}"))
+oreply = json_encode({ id: "c2", model: "gpt-x", choices: [{ index: 0, finish_reason: "stop", message: { role: "assistant", content: "{\"product_summary\": \"w\"}" } }],
+                       usage: { prompt_tokens: 400, completion_tokens: 100, total_tokens: 500 } })
+taken("openai ok", providers.http_take(paid, "openai", "gpt-x", { transport_ok: true, status: 200 }, oreply))
+cached = json_encode({ id: "c3", model: "gpt-x", choices: [{ index: 0, finish_reason: "stop", message: { role: "assistant", content: "{}" } }],
+                       usage: { prompt_tokens: 400, completion_tokens: 100, total_tokens: 500, prompt_tokens_details: { cached_tokens: 300 } } })
+taken("openai cached", providers.http_take(paid, "openai", "gpt-x", { transport_ok: true, status: 200 }, cached))
 
 ' ---- the model ladder ----
 lad = config.build()

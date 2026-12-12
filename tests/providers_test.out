@@ -12,11 +12,26 @@ claude chatter: ok=false retryable=true cost=nothing tokens=nothing/nothing/noth
 claude no structure: ok=false retryable=true cost=0.01 tokens=nothing/nothing/nothing/nothing model= ref= text= error=claude answered without structured_output
 ollama request: POST http://127.0.0.1:9/v1/chat/completions model=llama3.1:8b roles=system,user format=json_schema schema=object temperature=0 timeout=630
   system carries the schema: true
-ollama ok: ok=true retryable=false cost=nothing tokens=111/22/nothing/nothing model=llama3.1:8b ref= text={"product_summary": "y"}
+ollama ok: ok=true retryable=false cost=nothing tokens=111/22/0/0 model=llama3.1:8b ref= text={"product_summary": "y"}
 ollama down: ok=false retryable=true cost=nothing tokens=nothing/nothing/nothing/nothing model= ref= text= error=ollama unreachable: Couldn't connect to server
 ollama 500: ok=false retryable=true cost=nothing tokens=nothing/nothing/nothing/nothing model= ref= text= error=ollama answered HTTP 500: {"error":"model crashed"}
 ollama 404: ok=false retryable=false cost=nothing tokens=nothing/nothing/nothing/nothing model= ref= text= error=ollama answered HTTP 404: {"error":"model 'x' not found"}
 ollama garbled: ok=false retryable=true cost=nothing tokens=nothing/nothing/nothing/nothing model= ref= text= error=ollama's answer could not be read: decode error: expected value at byte 0
+anthropic without a key: anthropic is configured but unfunded: set ANTHROPIC_API_KEY in the service's environment
+anthropic without a model: anthropic has no model: set anthropic_model
+anthropic without a price: anthropic has no price: set price_anthropic to INPUT/OUTPUT dollars per million tokens, or its budget cannot be kept
+openai without a key: openai is configured but unfunded: set OPENAI_API_KEY in the service's environment
+openai without a model: openai has no model: set openai_model
+openai without a price: openai has no price: set price_openai to INPUT/OUTPUT dollars per million tokens, or its budget cannot be kept
+anthropic ready: ''; ollama needs none: ''
+anthropic request: https://api.anthropic.com/v1/messages key header true version 2023-06-01 model=claude-sonnet-5-5 max_tokens=8192 schema in system true response_format false
+openai request: https://api.openai.com/v1/chat/completions bearer true format=json_schema max_tokens=8192
+the stored prompt holds no key: true
+anthropic ok: ok=true retryable=false cost=0.006 tokens=1000/200/0/0 model=claude-sonnet-5-5 ref= text={"product_summary": "z"}
+anthropic 401: ok=false retryable=false cost=nothing tokens=nothing/nothing/nothing/nothing model= ref= text= error=anthropic answered HTTP 401: {"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}
+anthropic 529: ok=false retryable=true cost=nothing tokens=nothing/nothing/nothing/nothing model= ref= text= error=anthropic answered HTTP 529: {"type":"error","error":{"type":"overloaded_error"}}
+openai ok: ok=true retryable=false cost=0.002 tokens=400/100/0/0 model=gpt-x ref= text={"product_summary": "w"}
+openai cached: ok=true retryable=false cost=0.002 tokens=100/100/300/0 model=gpt-x ref= text={}
 ladder judgment: claude-code claude-opus-5-5; on ollama: llama3.1:8b; on claude-code: claude-opus-5-5
 ladder bulk: ollama llama3.1:8b; on ollama: llama3.1:8b; on claude-code: default
 ladder research: mock mock; on ollama: llama3.1:8b; on claude-code: default

@@ -1,5 +1,5 @@
 product 1 version 1
-bad provider: invalid provider is one of mock, claude-code, ollama
+bad provider: invalid provider is one of mock, claude-code, ollama, anthropic, openai
 run: ok run_id=1 existing=false
 while queued: conflict run 1 of stage 1 is still in progress
 same key: ok run_id=1 existing=true

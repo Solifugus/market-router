@@ -28,3 +28,7 @@ stage 12: done -- 1 assumption change, 1 comparison, 1 next action
   link: assumption_change contradicts ue-trial-conversion
   link: comparison contradicts plan-practice-licence
   stage 12 was told the experiment: true
+-- providers a stage cannot use
+research on ollama: stage 4's contract uses WebSearch, WebFetch, which only claude-code provides; ollama cannot run it
+judgment on anthropic, unfunded: ok
+  then: failed: anthropic is configured but unfunded: set ANTHROPIC_API_KEY in the service's environment

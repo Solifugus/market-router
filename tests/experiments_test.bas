@@ -99,3 +99,12 @@ end for
 m = store.one(db, "select request_json from model_run order by id desc limit 1")
 print "  stage 12 was told the experiment: " + string(contains(decode(m.request_json).user, "concluded 2027-02-15: refuted"))
 store.close(db)
+
+print "-- providers a stage cannot use"
+print "research on ollama: " + ops.call(admin, "stage.run", { product_id: 1, stage_no: 4, provider: "ollama" }).message
+print "judgment on anthropic, unfunded: " + ops.call(admin, "stage.run", { product_id: 1, stage_no: 6, provider: "anthropic" }).outcome
+db = store.connect(cfg)
+G = runs.tick(db, { children: {}, http: {}, buf: {} }, cfg)
+r = store.one(db, "select status, error from stage_run where stage_no = 6 order by id desc limit 1")
+print "  then: " + r.status + ": " + r.error
+store.close(db)

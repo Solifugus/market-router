@@ -54,6 +54,11 @@ library runs
         if not contains(providers.names(), provider) then
             return { ok: false, outcome: "invalid", message: "provider is one of " + join(providers.names(), ", "), run: nothing }
         end if
+        ' A contract's tools (web research) run only inside Claude Code.
+        tools = decode(cv.tools_json)
+        if count(tools) > 0 and not contains(["claude-code", "mock"], provider) then
+            return { ok: false, outcome: "invalid", message: "stage " + string(stage_no) + "'s contract uses " + join(tools, ", ") + ", which only claude-code provides; " + provider + " cannot run it", run: nothing }
+        end if
         budget = string(default(opts["budget_usd"], ""))
         if budget = "" then
             ' The settings' budget for the class, never above the contract's own ceiling.
@@ -96,7 +101,7 @@ library runs
     ' ---- the pump ----------------------------------------------------------
     '
     ' G holds what only this process can touch: G.children (claude-code
-    ' children, by job id) and G.http (ollama transfers, by handle id), each
+    ' children, by job id) and G.http (ollama, anthropic and openai transfers, by handle id), each
     ' { job_id, model_run_id, started, ... }. Rows say everything else.
 
     ' One turn of the pump: honour cancels, poll children, time out what has
@@ -191,17 +196,26 @@ library runs
             G.children[string(job.id)] = { child: child, job_id: job.id, model_run_id: model_run_id, started: monotonic(), out: [], err: [] }
             return G
         end if
-        if run.provider = "ollama" then
+        if contains(providers.over_http(), run.provider) then
+            key = "" if providers.key_var(run.provider) = "" else trim(string(default(env(providers.key_var(run.provider)), "")))
+            why = providers.unready(cfg, run.provider, model, key)
+            if why = "" and number(run.budget_usd) - runs.spent(db, run.id) <= 0 then
+                why = "the run's budget of $" + run.budget_usd + " is spent"
+            end if
+            if why != "" then
+                runs.settle(db, cfg, job.id, model_run_id, providers.refused(why, false))
+                return G
+            end if
             on error goto next
-            h = http.start(providers.ollama_request(cfg, model, p))
+            h = http.start(providers.http_request(cfg, run.provider, model, p, key))
             e = error
             on error stop
             if e then
-                runs.settle(db, cfg, job.id, model_run_id, providers.refused("ollama could not be reached: " + e.message, true))
+                runs.settle(db, cfg, job.id, model_run_id, providers.refused(run.provider + " could not be reached: " + e.message, true))
                 return G
             end if
             store.exec(db, "update model_run set external_ref = $1 where id = $2", ["http:" + string(h.id), model_run_id])
-            G.http[string(h.id)] = { handle: h, job_id: job.id, model_run_id: model_run_id, model: model, started: monotonic(), body: [] }
+            G.http[string(h.id)] = { handle: h, job_id: job.id, model_run_id: model_run_id, provider: run.provider, model: model, started: monotonic(), body: [] }
             return G
         end if
         runs.settle(db, cfg, job.id, model_run_id, providers.refused("no provider '" + run.provider + "'", false))
@@ -262,7 +276,7 @@ library runs
         st = ev.handle.poll()
         released = ev.handle.release()
         G.http = remove_key(G.http, key)
-        runs.settle(db, cfg, x.job_id, x.model_run_id, providers.ollama_take(cfg, x.model, st, join(x.body, "")))
+        runs.settle(db, cfg, x.job_id, x.model_run_id, providers.http_take(cfg, x.provider, x.model, st, join(x.body, "")))
         return G
     end function
 

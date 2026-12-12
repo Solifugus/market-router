@@ -8,6 +8,8 @@ cd "$(dirname "$0")/.." || exit 2
 export QT_QPA_PLATFORM=offscreen
 export MARKET_ROUTER_SETTINGS=/nonexistent/settings.md
 export MARKET_ROUTER_PROVIDER=mock
+# No test reaches a paid API, whatever the shell holds.
+unset ANTHROPIC_API_KEY OPENAI_API_KEY
 pass=0
 fail=0
 for bas in tests/*_test.bas; do
