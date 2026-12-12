@@ -48,6 +48,11 @@ for each no in [1, 2, 3, 4, 5, 6, 7, 8, 9]
     s = run_stage(cfg, admin, no)
 end for
 print "signals before anything happens: " + signals_now(cfg)
+print run_stage(cfg, admin, 12)
+db = store.connect(cfg)
+m = store.one(db, "select model, cost_usd from model_run order by id desc limit 1")
+print "  asked no model: " + m.model + ", cost " + string(m.cost_usd)
+store.close(db)
 
 print "-- Stage 11"
 print run_stage(cfg, admin, 11)
@@ -80,7 +85,7 @@ print "signals now: " + signals_now(cfg)
 print "-- Stage 12"
 print run_stage(cfg, admin, 12)
 db = store.connect(cfg)
-for each f in store.query(db, "select id, category, kind, title from finding where stage_no = 12 order by id")
+for each f in store.query(db, "select id, category, kind, title from finding where stage_no = 12 and status != 'Withdrawn' order by id")
     print "  #" + string(f.id) + " " + f.category + "/" + f.kind + ": " + f.title
 end for
 for each l in store.query(db, "select f.category, l.relation, g.key from finding_link l inner join finding f on f.id = l.from_id inner join finding g on g.id = l.to_id where f.stage_no = 12 and l.relation != 'depends_on' order by f.id")

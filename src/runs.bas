@@ -127,6 +127,13 @@ library runs
         return G
     end function
 
+    ' Stage 12's answer when there are no signals: no change, one wait.
+    function nothing_happened()
+        return { assumption_changes: [], comparisons: [], open_questions: [],
+                 next_actions: [{ key: "wait-for-signals", statement: "Nothing has happened since the analysis: no WorkSplicer outcomes, experiment results, stale stages or aged sources. Wait for one before changing any assumption.",
+                                  kind: "inference", confidence: 1, based_on: ["brief"], action: "wait", stage_no: 12 }] }
+    end function
+
     ' Start one attempt of a job on its provider. The mock answers at once;
     ' a claude-code child and an ollama transfer are left in G for the pump.
     function start(db, G, cfg, job)
@@ -139,8 +146,18 @@ library runs
         store.exec(db, "update stage_run set status = 'running' where id = $1", [run.id])
         version = store.one(db, "select brief from product_version where id = $1", [run.product_version_id])
         given = findings.upstream(db, run.product_id, run.stage_no)
-        p = providers.prompt(cv, { brief: string(version.brief), answers: "(none)", findings: given.text, rejected: given.rejected, decided: given.decided, signals: findings.signals(db, run.product_id), today: left(string(now()), 10) })
+        sig = findings.signals(db, run.product_id)
+        p = providers.prompt(cv, { brief: string(version.brief), answers: "(none)", findings: given.text, rejected: given.rejected, decided: given.decided, signals: sig, today: left(string(now()), 10) })
         p.finding_ids = given.ids
+        ' Monitoring with nothing to monitor has one answer; no model is asked.
+        if run.stage_no = 12 and sig = "(none)" then
+            model_run_id = store.insert_row(db, "insert into model_run (stage_run_id, job_id, provider, model, task_class, contract_version_id, attempt, request_json, status, started_at) values ($1, $2, $3, 'none', $4, $5, $6, $7, 'running', $8)",
+                [run.id, job.id, run.provider, cv.task_class, cv.id, attempt, json_encode(p), t])
+            taken = providers.mock_take(json_encode(runs.nothing_happened()))
+            taken.model = "none"
+            runs.settle(db, cfg, job.id, model_run_id, taken)
+            return G
+        end if
         refused = store.one(db, "select error from model_run where job_id = $1 and status = 'failed' order by id desc limit 1", [job.id])
         if not is_nothing(refused) and runs.correctable(string(refused.error)) then
             p = providers.corrected(p, string(refused.error))
