@@ -60,6 +60,8 @@ window wb( title: "Market Router", width: 1100, height: 720 )
         item act_reject( label: "Reject (needs a reason)", shortcut: "Ctrl+Shift+R" )
         item act_postpone( label: "Postpone", shortcut: "Ctrl+Shift+P" )
         item act_evidence( label: "Request evidence (needs a reason)", shortcut: "Ctrl+Shift+E" )
+        separator()
+        item act_conclude( label: "Conclude experiment (Reason: 'refuted: what you saw')", shortcut: "Ctrl+Shift+C" )
     end menu
 
     column( margin: 10, spacing: 6 )
@@ -92,6 +94,7 @@ window wb( title: "Market Router", width: 1100, height: 720 )
                     button reject( text: "Reject", tip: "Ctrl+Shift+R" )
                     button postpone( text: "Postpone", tip: "Ctrl+Shift+P" )
                     button evidence( text: "Request evidence", tip: "Ctrl+Shift+E" )
+                    button conclude( text: "Conclude experiment", tip: "Ctrl+Shift+C; Reason holds 'supported', 'refuted' or 'inconclusive', a colon, and what was observed" )
                 end row
             end tab
             tab "Product"
@@ -147,6 +150,12 @@ window wb( title: "Market Router", width: 1100, height: 720 )
     end on
     on act_cancel.pressed
         cancel_run()
+    end on
+    on act_conclude.pressed
+        conclude_experiment()
+    end on
+    on conclude.pressed
+        conclude_experiment()
     end on
     on act_refresh.pressed
         refresh_all()
@@ -397,6 +406,7 @@ function show_finding()
     f = call_op("finding.get", { finding_id: id })
     if f.ok then
         wb.write("detail", workbench.finding_text(f.data))
+        wb.set("conclude", "enabled", f.data.category = "experiment")
     else
         say(f.message)
     end if
@@ -468,6 +478,34 @@ function decide_finding(action)
     refresh_findings()
     wb.select("findings", at)
     say("Finding " + string(id) + ": " + r.data.prior_status + " -> " + r.data.status + ".")
+    return nothing
+end function
+
+' An approved experiment's result, typed in the Reason field as
+' "refuted: what was observed" (supported, refuted or inconclusive).
+function conclude_experiment()
+    at = wb.selected("findings")
+    id = chosen_id()
+    if id = 0 then
+        say("Choose an experiment first.")
+        return nothing
+    end if
+    text = trim(wb.read("reason"))
+    colon = find(text, ":")
+    if is_nothing(colon) then
+        say("Type the result in Reason first: 'supported: …', 'refuted: …' or 'inconclusive: …', then what was observed.")
+        drew = wb.invoke("reason", "focus")
+        return nothing
+    end if
+    r = call_op("experiment.conclude", { finding_id: id, result: lower(trim(left(text, colon))), summary: trim(mid(text, colon + 1, len(text))) })
+    if not r.ok then
+        say(r.message)
+        return nothing
+    end if
+    wb.write("reason", "")
+    refresh_findings()
+    wb.select("findings", at)
+    say("Experiment " + string(id) + " concluded " + r.data.result + "; evidence on " + string(count(r.data.evidence_on)) + " findings it tested.")
     return nothing
 end function
 
@@ -731,6 +769,41 @@ function self_test(cfg)
     print "Ctrl+Shift+V: " + G.said
     print "  stage 1 in the menu: " + wb.read("stage_1", "text") + "; line " + wb.read("stage_line", "text")
     print "  strip " + wb.read("strip", "text") + "; approve enabled " + string(wb.read("approve_version", "enabled"))
+
+    ' On the second product, untouched by the decisions above: Stages 1-9
+    ' and 11 on the mock, then an experiment concluded by keyboard.
+    wb.set("product", "index", 1)
+    for each no in [1, 2, 3, 4, 5, 6, 7, 8, 9, 11]
+        goto_stage(no)
+        x = wb.key("findings", "Ctrl+R")
+        wait_for_run()
+        if not starts_with(G.said, "Run ") or contains(G.said, "failed") then
+            print "  stage " + string(no) + ": " + G.said
+        end if
+    end for
+    print "stage 11: " + wb.read("header", "text") + " rows " + string(count(shown))
+    row = 0
+    for each f, i in shown
+        if f.category = "experiment" then
+            row = i
+        end if
+    end for
+    wb.select("findings", 1 - row)
+    print "conclude button on " + shown[1 - row].category + ": " + string(wb.read("conclude", "enabled"))
+    wb.select("findings", row)
+    print "conclude button on " + shown[row].category + ": " + string(wb.read("conclude", "enabled"))
+    x = wb.key("findings", "Ctrl+Shift+C")
+    print "conclude, no result: " + G.said
+    wb.write("reason", "refuted: No paid seat from 41 trials.")
+    x = wb.key("findings", "Ctrl+Shift+C")
+    print "conclude before approval: " + G.said
+    x = wb.key("findings", "Ctrl+Shift+A")
+    wb.write("reason", "maybe: unclear")
+    x = wb.key("findings", "Ctrl+Shift+C")
+    print "conclude, odd result: " + G.said
+    wb.write("reason", "Refuted: No paid seat from 41 trials.")
+    x = wb.key("findings", "Ctrl+Shift+C")
+    print "Ctrl+Shift+C: " + G.said + " reason field now '" + wb.read("reason") + "'"
 
     mcp.close(G.mcp)
     stopped = process.stop(svc.child, { force_after: 3 })

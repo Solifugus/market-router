@@ -38,5 +38,12 @@ Ctrl+S: Saved version 2 as a draft; approve it to make it the product's truth. V
 Ctrl+Shift+V: Approved version 2; stale now: stages 1, 2 (23 findings).
   stage 1 in the menu: 1  [!]  Product Understanding (Stale); line [!] Stale · stale: product version 2 was approved; this rested on an earlier version · contract v1 · last run 1 done on mock ($0)
   strip >1[!] 2[!] 3[ ] 4[ ] 5[ ] 6[ ] 7[ ] 8[ ] 9[ ] 10[ ] 11[ ] 12[ ]; approve enabled false
+stage 11: Step 11 of 12 — Experiments and Activation rows 2
+conclude button on open_question: false
+conclude button on experiment: true
+conclude, no result: Type the result in Reason first: 'supported: …', 'refuted: …' or 'inconclusive: …', then what was observed.
+conclude before approval: conflict: experiment 85 is Proposed; only an approved experiment is concluded
+conclude, odd result: invalid: result is supported, refuted or inconclusive
+Ctrl+Shift+C: Experiment 85 concluded refuted; evidence on 2 findings it tested. reason field now ''
 service stopped: true
 exit: 0

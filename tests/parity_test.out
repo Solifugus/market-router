@@ -8,6 +8,7 @@ approve (Ctrl+Shift+A): finding.decide as finding_decide
 reject (Ctrl+Shift+R): finding.decide as finding_decide
 postpone (Ctrl+Shift+P): finding.decide as finding_decide
 request_evidence (Ctrl+Shift+E): finding.decide as finding_decide
+conclude_experiment (Ctrl+Shift+C): experiment.conclude as experiment_conclude
 inspect_contract (Ctrl+I): contract.get as contract_get
 cancel_run (Ctrl+Shift+X): run.cancel as run_cancel
 new_product (Ctrl+N): product.create, product.list as product_create, product_list
@@ -17,5 +18,5 @@ handoff (Ctrl+Shift+H): handoff.export as handoff_export
 report (Ctrl+Shift+M): report.create as report_create
 actions naming an operation the catalog lacks: []
 GUI and server spell tools alike: true
-commands the workbench reaches: product.create, stage.run, product.revise, product_version.approve, run.cancel, finding.decide, report.create, handoff.export
-commands with no GUI action yet: finding.propose, contract.draft, contract.update_draft, contract.activate, actor.create, actor.disable, actor.enable, experiment.conclude, outcome.accept, actor.rotate_token
+commands the workbench reaches: product.create, stage.run, product.revise, product_version.approve, run.cancel, finding.decide, report.create, handoff.export, experiment.conclude
+commands with no GUI action yet: finding.propose, contract.draft, contract.update_draft, contract.activate, actor.create, actor.disable, actor.enable, outcome.accept, actor.rotate_token

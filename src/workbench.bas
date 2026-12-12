@@ -24,6 +24,7 @@ library workbench
             { name: "reject", label: "Reject", shortcut: "Ctrl+Shift+R", ops: ["finding.decide"] },
             { name: "postpone", label: "Postpone", shortcut: "Ctrl+Shift+P", ops: ["finding.decide"] },
             { name: "request_evidence", label: "Request evidence", shortcut: "Ctrl+Shift+E", ops: ["finding.decide"] },
+            { name: "conclude_experiment", label: "Conclude experiment", shortcut: "Ctrl+Shift+C", ops: ["experiment.conclude"] },
             { name: "inspect_contract", label: "Inspect contract", shortcut: "Ctrl+I", ops: ["contract.get"] },
             { name: "cancel_run", label: "Cancel run", shortcut: "Ctrl+Shift+X", ops: ["run.cancel"] },
             { name: "new_product", label: "New product", shortcut: "Ctrl+N", ops: ["product.create", "product.list"] },
