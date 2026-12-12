@@ -474,3 +474,15 @@ that repository's own process.
   exits 78 unless the provider is mock and the state directory holds no
   database and no token. Checked by hand against the live state: three
   refusals, nothing opened.
+
+## 2026-12-12 — CC — while: building the API adapters (M14; providers)
+- **Type:** surprise
+- **Severity:** low
+- **What:** `llm.local`, `llm.anthropic` and `llm.openai` handles default
+  to `max_tokens: 1024`, and the Ollama provider never raised it, so every
+  Ollama stage run asked for at most 1024 output tokens: short for a stage
+  answer of twenty findings. Not checked whether a past Ollama run was cut
+  by it. Also found: `ANTHROPIC_API_KEY` is set in the shell the tests run
+  from, so a test of the "unfunded" refusal passed or failed by who ran it.
+- **Workaround:** `max_output_tokens` (8192) on every HTTP provider's
+  handle; `tests/run.sh` unsets `ANTHROPIC_API_KEY` and `OPENAI_API_KEY`.

@@ -246,8 +246,8 @@ rewritten, not narrated.
   million tokens) are all set: without a price the cost, and so the budget,
   is unknowable. Cache reads are priced as input and cache writes at 1.25
   times it, never below what was spent. `max_output_tokens` (8192) caps every
-  HTTP provider's answer, Ollama's too (the llm default of 1024 cut long
-  answers short). A contract with tools (the research stages) runs only on
+  HTTP provider's answer, Ollama's too (it had the llm default of 1024,
+  short for a stage answer; whether it ever cut one is not checked). A contract with tools (the research stages) runs only on
   claude-code (or the mock): `stage.run` refuses any other provider for it.
   `tests/run.sh` unsets both keys.
 - **The finding is the spine.** Audiences, alternatives, channels and
